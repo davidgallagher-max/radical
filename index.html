@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Radical">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Serif+TC:wght@400;600;900&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 /* Radical is one page with several full-screen views (Read, Words, Word, Review, History, Settings).
    Read and Words are the two tabs; the others open on top with a Back button. */
@@ -109,7 +109,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.menuback,.menupanel{animation:none}}
 
 /* ---- tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--bot);height:calc(var(--tabh) + var(--bot))}
 .tabbar button{all:unset;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;font-size:.84rem;font-weight:500;color:var(--muted);position:relative}
 .tabbar button[aria-current="page"]{color:var(--accent)}
@@ -1369,7 +1369,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
    flash card panel go two columns. Pages that open on top (cards, word page) keep their own layout. */
 @media (orientation:landscape) and (max-height:540px){
   :root{--rail:max(58px,env(safe-area-inset-right,0px))}
-  .tabbar{left:auto;top:0;width:var(--rail);height:auto;grid-template-columns:1fr;grid-template-rows:auto repeat(4,52px) auto;align-content:space-evenly;
+  .tabbar{left:auto;top:0;width:var(--rail);height:auto;grid-template-columns:1fr;grid-template-rows:auto repeat(3,52px) auto;align-content:space-evenly;
     border-top:0;border-left:1px solid var(--line);padding:var(--top) 0 var(--bot) 0}
   .tabbar .tl{display:none}
   .tabbar .badge{top:2px;left:calc(50% + 6px)}
@@ -1394,6 +1394,174 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
   #wikiScreen .excol{display:grid;gap:12px;align-content:start;grid-column:auto}
   .revpanel>*{grid-column:1/-1}
   .revpanel>p.note{order:2}
+}
+/* ---- v138: Today, the guides, setup, the dock */
+:root{--goldm:linear-gradient(180deg,#EED38A 0%,#C1903A 32%,#83591A 70%,#AD7F33 100%);--jade:linear-gradient(180deg,#B9EBD9 0%,#7FD3B6 32%,#3FB48A 70%,#6CC5A3 100%);--font-num:"Fraunces",Georgia,serif;--seal:#B9604C;--seal2:#E7A898}
+:root[data-theme="dark"]{--goldm:linear-gradient(180deg,#F2DC9C 0%,#D1A24B 30%,#9C6E25 68%,#C4954A 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--goldm:linear-gradient(180deg,#F2DC9C 0%,#D1A24B 30%,#9C6E25 68%,#C4954A 100%)}}
+.gface{display:inline-block;width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.gface svg{display:block;width:100%;height:100%}
+.gface.big{width:64px;height:64px}.gface.sm{width:44px;height:44px}.gface.xs{width:26px;height:26px;box-shadow:none;vertical-align:middle}
+.glrow{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.gbub{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:9px 14px 11px;font-size:1rem;line-height:1.45;color:var(--fg)}
+.gbub .gnm{display:block;font-family:var(--font-zh);font-weight:600;font-size:.95rem;color:var(--gold2);cursor:pointer;margin-bottom:1px}
+.hhead{display:flex;justify-content:flex-end;margin:0 0 6px}
+.hpill{font:inherit;font-size:.85rem;font-weight:700;color:var(--accent);background:none;border:1.5px solid var(--accent);border-radius:99px;padding:3px 11px;cursor:pointer}
+#todayScreen .todayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#todayScreen .tdate{font-family:var(--font-brand);font-weight:600;color:var(--muted);letter-spacing:.04em}
+#todayScreen.folding .inner{animation:tfold .38s ease forwards}
+@keyframes tfold{to{opacity:0;transform:translateY(40px) scale(.96)}}
+.thero{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:14px 16px 16px;margin:0 0 14px}
+.thhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.pchip{font:inherit;font-size:.88rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;min-width:0;max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip i{font-style:normal;color:var(--muted);font-size:.8rem}
+.tcount{font-family:var(--font-num);font-weight:700;font-size:1.5rem}.tcount small{font-size:.95rem;color:var(--muted)}
+.anyo{margin:0 0 8px;font-size:.85rem;color:var(--muted)}
+.eyebrow{font-weight:700;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.tlist{display:grid;gap:8px;margin:0 0 12px}
+.trow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:10px 12px;cursor:pointer}
+.trow .ri{width:36px;height:36px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-family:var(--font-zh);font-weight:600;color:var(--accent);font-size:1.05rem;flex:none}
+.trow .tt{flex:1;min-width:0;display:grid}
+.trow .tt b{font-family:var(--font-brand);font-weight:800;font-size:1.05rem;line-height:1.25}
+.trow .tt small{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--muted);font-size:.9rem;font-weight:700;flex:none}
+.trow.done .tick{background:var(--goldm);border:0;color:#1A1006}
+.trow.done .tt b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold2)}
+.tbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.tbar u{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bigbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:68px;border:0;border-radius:34px;background:var(--jade);color:#0B1A14;font:inherit;font-weight:700;font-size:1.2rem;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 0 #23795B,0 10px 20px rgba(0,0,0,.25);padding:8px 16px}
+.bigbtn small{font-weight:500;font-size:.8rem;opacity:.75;margin-top:2px}
+.bigbtn.gold{background:var(--goldm);color:#1A1006;box-shadow:inset 0 1px 0 rgba(255,246,214,.85),0 4px 0 #6E4A12,0 10px 22px rgba(209,162,75,.25)}
+.bigbtn:disabled{opacity:.5}
+.donebar{display:flex;align-items:center;gap:12px;width:100%;font:inherit;color:var(--fg);text-align:left;padding:10px 16px;border:1.5px solid var(--seal2);border-radius:22px;margin:0 0 12px;background:color-mix(in srgb,var(--seal) 10%,transparent);cursor:pointer}
+.donebar .dcb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--seal2),var(--seal));display:grid;place-items:center;font-style:normal;font-size:.8rem;color:#2A0F0A;flex:none}
+.donebar b{font-family:var(--font-brand);font-weight:800;white-space:nowrap}
+.donebar span{flex:1;min-width:0;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donebar em{font-style:normal;color:var(--seal2)}
+.seals{display:flex;gap:12px;align-items:center}
+.seal{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-family:var(--font-zh);font-weight:900;font-size:1.05rem;position:relative}
+.seal.fin{background:color-mix(in srgb,var(--seal) 40%,transparent);color:var(--seal2);transform:rotate(-6deg)}
+.seal.fin::after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:15px;height:15px;border-radius:50%;background:var(--goldm);color:#1A1006;font:700 9px/15px var(--font-ui);text-align:center}
+.seal.cur{background:var(--goldm);color:#1A1006;box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--gold2),0 0 14px color-mix(in srgb,var(--gold1) 45%,transparent)}
+.seal.fut{border:1.5px dashed var(--line);color:var(--muted);opacity:.7}
+.rounds .thhead{margin-bottom:14px}
+.tdrop{margin:-2px 0 2px 6px}.seel{font-size:.9rem;color:var(--accent)}
+.tdlist{display:grid;gap:6px;margin-top:6px}
+.tdrow{display:flex;align-items:center;gap:12px;font:inherit;color:var(--fg);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}
+.tdrow>b{font-family:var(--font-zh);font-size:1.4rem;min-width:52px;font-weight:600}
+.tdrow span{flex:1;min-width:0;display:grid}.tdrow i{font-style:normal}.tdrow small{color:var(--muted)}
+.tdrow em{font-style:normal;color:var(--accent)}.tdrow.fin{opacity:.5}
+.weekwrap{margin:4px 0 14px}
+.week{display:flex;justify-content:space-between;margin:0 4px}
+.week .wd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.78rem;color:var(--muted)}
+.week .wd i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.85rem}
+.week .wd i.ok{background:var(--goldm);border:0;color:#1A1006}
+.week .wd i.hr{background:linear-gradient(135deg,var(--gold2) 50%,transparent 50%);border-color:var(--gold3)}
+.week .wd i.hc{background:linear-gradient(135deg,transparent 50%,var(--gold2) 50%);border-color:var(--gold3)}
+.week .wd i.tod{border-color:var(--gold2)}
+.wkey{display:flex;justify-content:center;gap:16px;font-size:.78rem;color:var(--muted);margin-top:8px}
+.wkey i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid var(--gold3);vertical-align:-1px;margin-right:5px}
+.wkey i.hr{background:linear-gradient(135deg,var(--gold2) 50%,transparent 50%)}.wkey i.hc{background:linear-gradient(135deg,transparent 50%,var(--gold2) 50%)}
+.ttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.ttile{border-radius:20px;padding:12px 6px 11px;text-align:center;background:var(--surface);border:1px solid var(--line)}
+.ttile b{display:block;font-family:var(--font-num);font-weight:700;font-size:1.9rem;line-height:1;font-variant-numeric:lining-nums}
+.ttile span{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.ttile.c b{color:var(--accent)}.ttile.mz b{color:var(--gold2)}.ttile.n b{color:var(--accent2,var(--accent))}
+/* the dock: the guide's face, bottom right, with the plan's gold ring */
+.gdock{position:fixed;right:12px;bottom:calc(var(--tabh) + var(--bot) + 12px);z-index:7;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:opacity .25s,transform .25s}
+.gdock[hidden]{display:none}
+.gdock .gface{width:44px;height:44px;position:absolute;left:4px;top:4px}
+.gdock .gring{position:absolute;inset:0;width:52px;height:52px;transform:rotate(-90deg)}
+.gdock .gring circle{fill:none;stroke-width:2.6}.gdock .g0{stroke:var(--line)}.gdock .g1{stroke:var(--gold2);stroke-linecap:round;transition:stroke-dasharray .5s}
+.gdock .gdot{position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--cinnabar);border:2px solid var(--bg);display:none}
+.gdock.dot .gdot{display:block}
+.gdock.tuck{opacity:.35}
+.gdock.land{animation:gland .5s ease}
+@keyframes gland{from{transform:translateY(-60vh) scale(1.4);opacity:.3}}
+.revbar.hasdock{padding-right:70px}
+body.hasdock .screen>.inner{padding-bottom:64px}
+.planmid .sheetcard{padding-top:8px}
+.planmid .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px;touch-action:none;padding:8px 40px;background-clip:content-box;box-sizing:content-box}
+.sheet.out{opacity:0;transition:opacity .2s}
+/* plans and courses */
+.plans .bk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--fg);padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer}
+.plans .bk.on{border-color:var(--gold2)}
+.plans .bi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-family:var(--font-zh);font-weight:900;font-size:1.25rem;flex:none}
+.plans .bi.bkb{background:color-mix(in srgb,var(--accent2,#55A3FB) 15%,transparent);color:var(--accent2,var(--accent))}.plans .bi.crs{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.plans .bt{flex:1;min-width:0;display:grid}.plans .bt em{font-style:normal;color:var(--gold2);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.plans .bt small{color:var(--muted)}
+.plans .bc{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;flex:none}
+.plans .bk.on .bc{background:var(--goldm);border:0;color:#1A1006}
+.plans .bk.add{justify-content:center;border-style:dashed;color:var(--accent);font-weight:700}
+.plans .sheethead{display:flex;align-items:center;justify-content:space-between}.plans .sheethead h3{margin:0}
+.plans .cflab{margin:6px 0 0;font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.plans .seg2.three{display:grid;grid-template-columns:repeat(3,1fr)}
+.plans .lvls{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.plans .lvls button,.plans .seg2 button{font:inherit;padding:9px 0;border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);cursor:pointer}
+.plans .lvls button[aria-pressed="true"],.plans .seg2 button[aria-pressed="true"]{border:2px solid var(--accent);color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.plans .step{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.plans .step button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:1.2rem;cursor:pointer}
+.plans .step b{text-align:center}.plans .step b small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+/* book end */
+.bookend{display:grid;gap:8px;margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.bookend .note{margin:0}
+.storynext{margin:16px 0 4px}
+.bookendsheet .suopt{width:100%}
+/* setup */
+.setup{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(var(--top) + 14px) 18px calc(var(--bot) + 20px);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.setup[hidden]{display:none}
+.sutop{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;margin-bottom:14px;min-height:32px}
+.sudots{display:flex;justify-content:center;gap:6px}.sudots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.sudots i.on{background:var(--gold2)}
+.suback{justify-self:start}
+.subody{flex:1;display:grid;gap:10px;align-content:start}
+.suh{font-family:var(--font-brand);font-weight:800;font-size:1.6rem;margin:4px 0 6px}
+.sulab{margin:6px 0 0;font-size:.9rem;color:var(--muted)}
+.suopt{display:flex;align-items:center;gap:14px;font:inherit;color:var(--fg);text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);cursor:pointer}
+.suopt.on{border:2px solid var(--accent);padding:11px 13px;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.suzh{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-zh);font-weight:900;font-size:1.3rem;color:var(--gold2);background:var(--bg);flex:none}
+.sut{flex:1;min-width:0;display:grid}.sut small{color:var(--muted);font-size:.85rem}
+.suck{font-style:normal;color:var(--accent);font-weight:700;width:20px;text-align:center}
+.guiderow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gpick{display:grid;justify-items:center;gap:6px;font:inherit;color:var(--fg);padding:10px 4px;border:1px solid var(--line);border-radius:18px;background:var(--surface);cursor:pointer}
+.gpick .gface{width:58px;height:58px}
+.gpick>span{font-family:var(--font-zh);font-weight:600}
+.gpick.on{border:2px solid var(--gold2);padding:9px 3px;box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 30%,transparent)}
+.suname{margin-top:8px}
+.sugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sunum{display:grid;justify-items:center;font:inherit;color:var(--fg);padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer}
+.sunum b{font-family:var(--font-num);font-size:1.5rem}.sunum small{color:var(--muted)}
+.sunum.on{border:2px solid var(--accent);padding:11px 3px;color:var(--accent)}
+.supic{display:grid;gap:10px;font:inherit;color:var(--fg);text-align:left;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);cursor:pointer}
+.suphead{display:flex;justify-content:space-between;font-family:var(--font-brand)}.suphead i{font-style:normal;color:var(--muted)}
+.sumenu{display:grid;gap:6px}.sumenu span{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--bg)}.sumenu b{font-family:var(--font-zh);color:var(--accent)}
+.suchips{display:flex;flex-wrap:wrap;gap:6px}.suchips i{font-style:normal;font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}
+.sugo{margin-top:16px;min-height:52px;font-size:1.05rem;border-radius:26px}
+.sugo.gold{background:var(--goldm);color:#1A1006;font-weight:700}
+.sugo:disabled{opacity:.45}
+/* Settings, Guide */
+.gdd{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;color:var(--fg);background:none;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px;cursor:pointer}
+.gdd .gcur{display:flex;align-items:center;gap:8px;font-family:var(--font-zh)}
+#guidePick .guiderow{margin-top:10px}
+.paygl{text-align:left;width:100%}
+/* Wikipedia picks and + Add topic */
+.wpick .warea{display:block;font-size:.75rem;font-weight:700;letter-spacing:.1em;color:var(--gold2);margin-bottom:2px}
+.wpick .wblurb{display:block;font-size:.88rem;color:var(--muted);margin-top:2px;font-weight:400}
+.addtopic{white-space:nowrap;font:inherit;color:var(--accent);background:none;border:1px dashed var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.addtopicrow{grid-column:1/-1;gap:8px}.addtopicrow input{flex:1}
+@media (orientation:landscape) and (max-height:540px){
+  .tabbar{z-index:6}
+  body:not(.oncards) .screen.sub{padding-right:calc(var(--rail) + 14px)}
+  .gdock{right:calc(var(--rail) + 10px);bottom:calc(var(--bot) + 12px)}
+  #todayBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:22px;align-items:start}
+  #todayBody>*{grid-column:1}
+  #todayBody>.thero,#todayBody>.donebar,#todayBody>.tlist{grid-column:2}
+  #todayBody>.thero:first-of-type,#todayBody>.donebar{grid-row:1 / span 4}
+  #todayBody>.thero.rounds{grid-row:auto}
+  #todayScreen .todayhead{display:none}
+  #trackBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  #trackBody>*{grid-column:1}
+  #trackBody>.trkcal{grid-column:2;grid-row:1 / span 5}
+  .setup{max-width:none;padding-left:40px;padding-right:40px}
+  .setup .subody{grid-template-columns:1fr 1fr}.setup .subody>.suh,.setup .subody>.guiderow,.setup .subody>.suname,.setup .subody>.sulab,.setup .subody>.sugrid,.setup .subody>.note{grid-column:1/-1}
 }
 body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.tonecolor .tc3{color:var(--t3)}body.tonecolor .tc4{color:var(--t4)}body.tonecolor .tc5{color:var(--t5)}
 </style>
@@ -1422,12 +1590,15 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
     </header>
     <h3 class="sec tabsec"><span lang="zh">讀</span>Read<span class="togo" hidden></span></h3>
     <details class="tpanel addbox" id="addPanel">
-      <summary class="addsum"><span class="plus" aria-hidden="true">＋</span>Add, open or manage texts</summary>
+      <summary class="addsum"><span class="plus" aria-hidden="true">＋</span>New text</summary>
       <div class="addbody">
       <div class="toolbar">
-        <label class="tool" title="Photo or file"><span class="ti">拍</span>Photo/File
+        <label class="tool" title="Take a photo"><span class="ti">拍</span>Photo
+          <input type="file" id="photoIn" accept="image/*" hidden></label>
+        <label class="tool" title="Pick a file"><span class="ti">檔</span>File
           <input type="file" id="fileIn" accept="image/*,application/pdf,.pdf,.docx,.txt,.text,.md,.html,.htm,.epub,.srt,.vtt,.ass,.csv,.tsv,.xlsx" hidden></label>
-        <button type="button" class="tool" id="wikiBtn"><span class="ti">探</span>Explore</button>
+        <button type="button" class="tool" id="storiesBtn"><span class="ti">故</span>Stories</button>
+        <button type="button" class="tool" id="wikiBtn"><span class="ti">探</span>Wikipedia</button>
         <button type="button" class="tool" id="histBtn"><span class="ti">歷</span>History</button>
       </div>
       <input type="text" id="srcName" class="srcname" maxlength="60" placeholder="Name it (optional)" aria-label="Name this text" autocomplete="off">
@@ -1573,12 +1744,13 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
       <div class="brand"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></div>
       <button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button>
     </header>
-    <button type="button" class="back" id="wikiBack" hidden>Back to reading</button>
-    <h3 class="sec tabsec"><span lang="zh">探</span>Explore</h3>
-    <div class="exsrc"><label class="exsrcbox"><select id="exSrc" aria-label="What to read"><option value="beg">Beginner stories</option><option value="wiki">Wikipedia</option></select></label><p class="note tabsub" id="exSrcNote">Real Chinese Wikipedia.</p></div>
+    <button type="button" class="back" id="wikiBack">Read</button>
+    <h3 class="sec tabsec"><span lang="zh" id="exZh">探</span><span id="exTitle">Wikipedia</span></h3>
+    <p class="note tabsub" id="exSrcNote">Real Chinese Wikipedia.</p>
     <div class="srcbeg list" id="begList"></div>
     <div class="excol exleft srcwiki">
     <div id="wikiToday" hidden><h3 class="sec sub">On this day <span class="wtdate" id="wikiTodayDate"></span></h3><div class="list wtoday" id="wikiTodayList"></div></div>
+    <div id="wikiPicks" hidden><h3 class="sec sub">Picked for you <span class="wtdate">at your level</span></h3><div class="list wpicks" id="wikiPicksList"></div></div>
     <h3 class="sec sub">Pick a topic</h3>
     <div class="topics" id="wikiTopics"></div>
     </div>
@@ -1588,8 +1760,6 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
       <input type="text" id="wikiQ" lang="zh" placeholder="Anything, in Chinese or English" autocomplete="off" enterkeyhint="search">
       <button type="submit" class="btn">Search</button>
     </form>
-    <h3 class="sec sub">Surprise me</h3>
-    <button type="button" class="randbtn" id="wikiRandom"><span lang="zh" id="wikiRandomZh">隨機條目</span> · Random article</button>
     </div>
     <p class="note wstatus srcwiki" id="wikiStatus" hidden></p>
     <div class="list srcwiki" id="wikiList"></div>
@@ -1597,6 +1767,16 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
 </section>
 
 <!-- TRACK -->
+<section class="screen" id="todayScreen" hidden>
+  <div class="inner">
+    <header class="todayhead">
+      <div class="brand"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></div>
+      <span class="tdate" id="todayDate"></span>
+      <button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button>
+    </header>
+    <div id="todayBody"></div>
+  </div>
+</section>
 <section class="screen" id="trackScreen" hidden>
   <div class="inner">
     <div class="minihead" aria-hidden="true"><button type="button" class="topbrand" tabindex="-1" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></button><button type="button" class="iconbtn menubtn" tabindex="-1" aria-label="Menu" aria-haspopup="true"></button></div>
@@ -1650,7 +1830,6 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
   <nav class="menupanel" aria-label="Menu">
     <div class="menuhead"><span class="brand"><b>Radical</b></span><button type="button" class="iconbtn" data-close aria-label="Close menu">✕</button></div>
     <button type="button" data-go="settings"><span class="mi">設</span>Settings</button>
-    <button type="button" data-go="tour"><span class="mi">導</span>How it works</button>
     <hr>
     <button type="button" data-go="notes" id="notesBtn"><span class="mi">箋</span>Notes from David</button>
     <button type="button" data-go="about"><span class="mi">部</span>About</button>
@@ -1674,6 +1853,8 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
   <div class="inner">
     <div class="topbar"><button type="button" class="back" data-back>Back</button><button type="button" class="topbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></button><span class="spacer gearslot"><button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button></span></div>
     <h3 class="sec tabsec"><span lang="zh">管</span>Admin tools</h3>
+    <h3 class="sec">Lesson stories</h3>
+    <div class="panel" id="lessonPanel"></div>
     <h3 class="sec">AI use</h3>
     <div class="panel"><p class="note" id="aiLine">Loading…</p><button type="button" class="btn ghost small" id="aiTally" hidden>By feature and person</button></div>
     <h3 class="sec">Post an Open Message</h3>
@@ -1709,6 +1890,11 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
     <div class="topbar"><button type="button" class="back" data-back id="setBack">Back</button><button type="button" class="topbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></button><span class="spacer gearslot"><button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button></span></div>
     <h3 class="sec tabsec"><span lang="zh">設</span><span id="setTitle">Settings</span></h3>
     <p class="note" id="setIntro" hidden>Pick your Radical look. Change it anytime.</p>
+    <details class="setsec" id="secGuide"><summary><b>Guide</b><span class="sum" data-sum="guide"></span></summary>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><span>Daily guide</span><button type="button" class="switch small" id="guideSw" role="switch" aria-checked="true"><span class="track"><span class="knob"></span></span></button></div>
+      <div id="guidePick"></div>
+    </div></details>
     <details class="setsec" id="secRegion"><summary><b>Mandarin</b><span class="sum" data-sum="region"></span></summary>
     <div class="panel" id="regionHost"></div></details>
     <details class="setsec" id="secAcct"><summary id="acctHead"><b>Account</b><span class="sum" data-sum="acct"></span></summary>
@@ -1771,7 +1957,6 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button type="button" class="railx railbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg></button>
   <button type="button" data-tab="readScreen" aria-current="page"><span class="tz">讀<svg class="readring" id="readRing" viewBox="0 0 40 40" aria-hidden="true"><circle class="rr0" cx="20" cy="20" r="19" pathLength="100"/><circle class="rr1" cx="20" cy="20" r="19" pathLength="100" stroke-dasharray="0 100"/></svg></span><span class="tl">Read</span></button>
-  <button type="button" data-tab="wikiScreen"><span class="tz">探</span><span class="tl">Explore</span></button>
   <button type="button" data-tab="wordsScreen"><span class="tz">練</span><span class="tl">Practice</span><span class="badge" id="dueBadge"></span></button>
   <button type="button" data-tab="trackScreen"><span class="tz">記</span><span class="tl">Track</span><span class="badge" id="trackBadge"></span></button>
   <button type="button" class="railx iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button>
@@ -1969,7 +2154,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v137";
+const APP_VERSION = "v138";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3360,18 +3545,22 @@ function showOnly(id) {
   nativeOrient(id);
   document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id);
   // v42: flash cards keep the tab bar, so you can step to another tab and 練 brings you back to the card you were on.
-  const cards = id === "reviewScreen", tabbed = cards || id === "readScreen" || id === "wordsScreen" || id === "wikiScreen" || id === "trackScreen";
-  $("tabbar").hidden = !tabbed; document.body.classList.toggle("oncards", cards);
-  const cur = cards ? "wordsScreen" : id;
+  const cards = id === "reviewScreen", tabbed = cards || id === "readScreen" || id === "wordsScreen" || id === "wikiScreen" || id === "trackScreen" || id === "todayScreen";
+  showOnly.tabbed = tabbed; $("tabbar").hidden = !tabbed && !SIDE.matches; document.body.classList.toggle("oncards", cards);  // v138: on its side, the rail is on every screen
+  const cur = cards ? "wordsScreen" : id === "wikiScreen" ? "readScreen" : id;  // v138: Stories and Wikipedia live under Read
   if (tabbed) document.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === cur ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (id === "readScreen" && typeof fitLegend === "function") requestAnimationFrame(() => fitLegend());
+  if (todayReady) { if (id === "todayScreen") renderToday(); paintDock(); }  // v138
 }
+var todayReady = false;
+var SIDE = matchMedia("(orientation:landscape) and (max-height:540px)");
+SIDE.addEventListener("change", () => { $("tabbar").hidden = !showOnly.tabbed && !SIDE.matches; });  // v138: set once the Today code has loaded (screens show before it does)
 let tab = "readScreen", revSide = null;
 function setTab(id) {
   if ((id === "readScreen" && !payOk("read")) || (id === "wikiScreen" && !payOk("explore"))) return;  // v61
   if (id === "wikiScreen") { fetchToday(); paintSrc(); }  // v46: Explore's Today (once a day); v125: the source picker
   if (id === "wordsScreen") askBadge();  // v54: the app asks once to show the number on its icon
-  if (id === "wordsScreen") contOk = true, catPicked = keepCat; if (reading) stopReading(); if ($("wikiBack")) $("wikiBack").hidden = true;
+  if (id === "wordsScreen") contOk = true, catPicked = keepCat; if (reading) stopReading();
   // A session you stepped away from (another tab) is where 練 takes you, until you Quit it or the day ends.
   if (id === "wordsScreen" && !keepCat && savedSession()) {
     tab = id; stack.length = 0; endSession();
@@ -3393,7 +3582,7 @@ function back() {
   const leaving = stack.pop();
   if (leaving === "wordScreen") onLeaveWord();
   if (leaving === "reviewScreen") { curHow = null; contOk = true; catPicked = false; updateCounts(); }
-  if (leaving === "settingsScreen") { saveSettings(); $("settingsScreen").querySelectorAll("details.setsec").forEach(d => d.open = false); }  // Settings opens folded next time
+  if (leaving === "settingsScreen") { saveSettings(); $("settingsScreen").querySelectorAll("details.setsec").forEach(d => d.open = false); if (setupScreen.back) { const f = setupScreen.back; setupScreen.back = null; setTimeout(f, 0); } }  // Settings opens folded next time; v138: back to setup's last screen
   showOnly(stack.length ? stack[stack.length - 1] : tab);
   if (!stack.length) endSession();
   if (!stack.length && tab === "wordsScreen") renderWords();
@@ -3454,6 +3643,9 @@ async function render() {
   }
   const endRow = el("div", "endrow"); endRow.append(btn("+ Add new words", "btn ghost small addnew", addNewWords), iconBtn(PEN, "Edit text", "btn ghost small editbtn endedit", editText));  // v102: no bin (it only cleared the reader)
   reader.append(endRow);
+  // v138: a binder's newest page ends with Add page N / That was the last page; a story in a series with the next one
+  if (todayReady) { const bh = curBook(); if (bh) { const ps = bookPages(bh.book); if (ps.length && ps[ps.length - 1].id === bh.id) reader.append(bookEndRow(bh)); }
+    else { const sh = curHist(); const nx = sh && storyNextRow(sh); if (nx) reader.append(nx); } }
   // Long documents: the same part navigation at the bottom, so you can move on without scrolling back up.
   if (doc && doc.pages && doc.pages.length > 1) {
     const unit = doc.unit || "Page", last = doc.i >= doc.pages.length - 1, foot = el("div", "docfoot");
@@ -4729,7 +4921,7 @@ async function signIn(email, code) {
 const PAY_RULE = "daily", PAY_WORDS = 50, FREE_READ = 100;
 const PAY_LOCKS = { daily: ["cards", "ai", "add"], reading: ["cards", "ai", "add"], teaser: ["read", "explore", "cards", "ai", "add"], words: [] };
 const DEMO_AI = { allow: { kind: "paid", base: 2.5, day: .5 }, meter: { chg: .38, dchg: .02 } };  // the still meter on the tour and the card
-const AUTO_AI = ["card", "topics", "rate", "wordset", "example", "title", "book", "bookorder"];  // calls the app makes on its own: no card or sheet for them
+const AUTO_AI = ["card", "topics", "rate", "wordset", "example", "title", "book", "bookorder", "guideline", "blurb"];  // calls the app makes on its own: no card or sheet for them
 // v96: on Android the store is Google Play: its subscriptions page, its terms, its refunds
 const STORE = ANDROID ? "Google Play" : "Apple";
 const SUBS_URL = ANDROID ? "https://play.google.com/store/account/subscriptions?package=com.upslopelabs.radical" : "https://apps.apple.com/account/subscriptions";
@@ -4777,6 +4969,7 @@ function payFree(what) {
   if (!payOn() || unlocked()) return true;
   if (PAY_RULE === "words") return what !== "add" || ownWords() < PAY_WORDS;
   if (!(PAY_LOCKS[PAY_RULE] || []).includes(what)) return true;
+  if (store.get("radical-first-day", localDay()) === localDay()) return true;  // v138: day one's plan is free; the ask comes when it's done
   const left = trialLeft();
   return left == null ? !rcAvail() : left > 0;
 }
@@ -4869,14 +5062,13 @@ function payCard(opts = {}) {
   const close = () => { sheet.remove(); if ($("planBox")) planBox(); }, days = (payCfg && payCfg.days) || 14, al = (payCfg && payCfg.allow) || { month: 2.5 };
   const keeps = PAY_RULE === "daily" && !unlocked() ? `Without it: ${FREE_READ} words of reading a day, plus your words and Track.` : "";
   const cur = curPlan();
-  card.append(el("div", "paymark noink", "部"), el("h3", "", opts.change ? "Change plan" : "Get Radical"),
+  card.append(el("div", "paymark noink", "部"), el("h3", "", opts.change ? "Change plan" : opts.day0 ? "Day one done" : "Get Radical"),
     el("p", "paylead", `Everything in Radical. ${cents(al.month || 2.5)} of AI a month.`));
   if (rcAvail()) {
     const plans = el("div", "payplans"), terms = el("p", "note planterms");
     const y = subOf("radical_year"), mo = subOf("radical_month"), life = (payCfg && payCfg.lifetime) || "$79.99";
     // v72: four matching boxes in this order; nothing is picked until you tap one
     const rows = [];
-    if (!ANDROID && !ent.trialFrom && !ent.sub && !unlocked()) rows.push([TRIAL_ITEM, "Free trial", "$0", `${days} days, then you choose. Nothing renews.`]);
     rows.push(["radical_month", "Monthly", mo.price, "a month"], ["radical_year", "Yearly", y.price, "a year"], [LIFE, "Lifetime", life, "once, yours for good"]);
     const opt = ([id, name, price, sub]) => {
       // v74: Lifetime is the best value (Chinese takes years); Yearly shows what it saves against Monthly
@@ -4898,6 +5090,8 @@ function payCard(opts = {}) {
       return b;
     };
     plans.append(...rows.map(opt));
+    // v138: the guide says the renewal plainly
+    if (todayReady && guideOn() && !opts.change && !ent.sub) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${days} days free on Monthly or Yearly. Then it renews at that price unless you cancel. ${FREE_READ} words of reading a day stay free.</span>`)); card.append(gl); }
     terms.innerHTML = `Subscriptions renew until you cancel in your ${ANDROID ? "Google Play" : "Apple"} account, at least a day before the renewal date. <a href="${EULA_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${WEB}/privacy" target="_blank" rel="noopener">Privacy</a>`;
     card.append(plans, terms);
     if (opts.change && /^radical_(month|year)$/.test(cur)) { const c = el("a", "linkbtn paycancel", "Cancel subscription"); c.href = SUBS_URL; c.target = "_blank"; c.rel = "noopener"; card.append(c); }
@@ -4975,12 +5169,12 @@ function payHeadsUp() {
   const d = localDay();
   if (ent.sub && ent.sub.trial && ent.sub.until) {
     const left = Math.ceil((ent.sub.until - Date.now()) / 864e5), s = subOf(ent.sub.product);
-    if (left > 0 && left <= 2 && store.get("radical-pay-warned", "") !== String(ent.sub.until)) { store.set("radical-pay-warned", String(ent.sub.until)); toast(`Your free trial ends ${shortDay(ent.sub.until)}. Then ${s.price} a ${s.per}, unless you cancel.`, 5000); }
+    if (left > 0 && left <= 2 && store.get("radical-pay-warned", "") !== String(ent.sub.until) && !(todayReady && guideOn())) { store.set("radical-pay-warned", String(ent.sub.until)); toast(`Your free trial ends ${shortDay(ent.sub.until)}. Then ${s.price} a ${s.per}, unless you cancel.`, 5000); }
     return;
   }
   if (unlocked()) return;
   const left = trialLeft();
-  if (left == null) { if (rcAvail() && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); payCard(); } return; }
+  if (left == null) { if (rcAvail() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); payCard(); } return; }
   if (left > 0 && left <= 2 && !store.get("radical-pay-warned", "")) { store.set("radical-pay-warned", d); toast(`${left} day${left > 1 ? "s" : ""} left in your free trial.`, 4500); }
   if (left === 0 && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); payCard(); }
 }
@@ -5188,7 +5382,7 @@ function aiTally() {
   if (store.get("radical-owner", false)) { b.hidden = false; paintTally(last); }
   fetchUsage().then(j => { b.hidden = !(j && j.owner); if (j && j.owner) paintTally(j.all); });
 }
-function openAdmin() { paintTally(store.get("radical-ai-tally", null)); noticePanel(); topicPanel(true); giftPanel(); hitsPanel(); judgePanel(); soundPanel(); prebuildPanel(); buildLab(); go("adminScreen"); aiTally(); }
+function openAdmin() { paintTally(store.get("radical-ai-tally", null)); noticePanel(); topicPanel(true); giftPanel(); hitsPanel(); judgePanel(); soundPanel(); prebuildPanel(); if (todayReady) lessonPanel(); buildLab(); go("adminScreen"); aiTally(); }
 // v44: the owners' notice: everyone sees it once (per notice), a moment after the splash. Owners write it here.
 // v46: asked fresh every time (never a stored answer; the minute in the address lets the CDN share it for a minute),
 // on start and on every return to the app (at most once a minute), and it waits for as long as a sheet, cards or
@@ -5928,6 +6122,7 @@ function logDay(field, n = 1) {
   store.set("radical-days", d);
   if (field === "c" && typeof updateRing === "function") updateRing();
   if (field === "w" && typeof paintReadGoal === "function") paintReadGoal();
+  if (todayReady) { if (field === "w") planRead(n); else planChanged(); }  // v138: Today's plan keeps up
   // v69: a words-read milestone shows the moment you cross it in Read, not later on a card's finish screen
   if (field === "w" && store.get("radical-milestones", null)) { clearTimeout(logDay.mt); logDay.mt = setTimeout(() => { if (!$("readScreen").hidden) checkMilestones(true, ["rw"]); }, 1200); }
 }
@@ -6179,18 +6374,28 @@ function renderTrack() {
   const tot = (keys, f) => keys.reduce((a, k) => a + ((d[k] || {})[f] || 0), 0);
   box.innerHTML = "";
   if (payText()) { const pl = el("p", "note payline trpay"); pl.onclick = () => !unlocked() && payCard(); box.append(pl); paintPay(); }
-  // streak and today
-  const top = el("div", "trk trktop");
-  top.innerHTML = `<div><span class="trl">Streak</span><b class="trbig">${num(s.now)} day${s.now === 1 ? "" : "s"}</b><span class="trs">Best ${num(s.best)} · ${s.rest} rest day${s.rest === 1 ? "" : "s"} left</span></div>`
-    + `<div class="tright"><span class="trl">Today</span><b>${num(w.today)} card${w.today === 1 ? "" : "s"}</b></div>`;
-  box.append(top);
-  // calendar
+  // your three boxes (tap: what's in it; touch and hold: change it): a number and one word each, under "Words" when all
+  // three count words
+  const st = wordStages(), tiles = el("div", "trtiles"), tk = trackTiles();
+  if (tk.every(k => TILES[k][3])) box.append(el("span", "trl trwords", "Words"));
+  tk.forEach((k, i) => {
+    const t = el("div", "trk trtile"); t.innerHTML = `<b class="trbig">${num(tileValue(k, st))}</b><span class="trl">${TILES[k][1]}</span>`;
+    if (TILES[k][2]) t.classList.add("tapme");
+    holdOrTap(t, () => pickTile(i), () => { if (TILES[k][2]) showTileList(k, st); });
+    tiles.append(t);
+  });
+  box.append(tiles);
+  // v112: Mastered by skill, under the boxes (words mastered before v112 count only in the headline)
+  { const by = masteredBy(); if (by.srs + by.wsrs + by.lsrs) box.append(el("p", "trs trskill", `Mastered ${num(st.learned.size)}: Read ${num(by.srs)} · Write ${num(by.wsrs)} · Listen ${num(by.lsrs)}`)); }
+  if (!store.get("radical-tile-tip", false)) { store.set("radical-tile-tip", true); box.append(el("p", "trs trtip", "Touch and hold a box to change it.")); }
+  // calendar (v138: under the boxes; back to your first day, no further)
   const now = new Date(Date.now() - dayEndNow() * 36e5);
   if (!trackMonth) trackMonth = { y: now.getFullYear(), m: now.getMonth() };
   const cal = el("div", "trk trkcal"), mName = new Date(trackMonth.y, trackMonth.m, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
   const head = el("div", "calhead"), prev = btn("‹", "btn ghost small", () => { trackMonth.m--; if (trackMonth.m < 0) { trackMonth.m = 11; trackMonth.y--; } renderTrack(); }), next = btn("›", "btn ghost small", () => { trackMonth.m++; if (trackMonth.m > 11) { trackMonth.m = 0; trackMonth.y++; } renderTrack(); });
   prev.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
   next.disabled = trackMonth.y === now.getFullYear() && trackMonth.m === now.getMonth();
+  prev.disabled = !firstUse || `${trackMonth.y}-${String(trackMonth.m + 1).padStart(2, "0")}` <= firstUse.slice(0, 7);
   head.append(prev, el("b", "", mName), next);
   const grid = el("div", "calgrid"); ["S", "M", "T", "W", "T", "F", "S"].forEach(x => grid.append(el("span", "calwd", x)));  // weeks start on Sunday, like Google Calendar
   const firstDow = new Date(trackMonth.y, trackMonth.m, 1).getDay(), nDays = new Date(trackMonth.y, trackMonth.m + 1, 0).getDate(), today = localDay();
@@ -6219,49 +6424,11 @@ function renderTrack() {
     const c = el(key > today ? "span" : "button", `calday ${cls}${key === today ? " today" : ""}`, cls.startsWith("half") ? `<span class="hd">${k}</span>` : String(k)); grid.append(c);
     if (key <= today) { c.type = "button"; c.onclick = () => showDay(c, key, v); }
   }
-  cal.append(head, grid, dayLine, el("p", "trs", `${usedMonth} day${usedMonth === 1 ? "" : "s"} this month`), el("p", "trs", `<span class="kdi"><i class="kd hit"></i> goal met</span> ${halves || streakRule() === "both" ? '<span class="kdi"><i class="kd half"></i> reading</span> <span class="kdi"><i class="kd half cards"></i> cards</span> ' : ""}<span class="kdi"><i class="kd on"></i> studied</span>`), el("p", "trs calrule", `Streak: ${REST_DAYS} rest days allowed in any ${REST_WINDOW}.`));
+  cal.append(head, grid, dayLine, el("p", "trs", `${usedMonth} day${usedMonth === 1 ? "" : "s"} this month · streak ${num(s.now)} day${s.now === 1 ? "" : "s"} · best ${num(s.best)}`), el("p", "trs", `<span class="kdi"><i class="kd hit"></i> goal met</span> ${halves || streakRule() === "both" ? '<span class="kdi"><i class="kd half"></i> reading</span> <span class="kdi"><i class="kd half cards"></i> cards</span> ' : ""}<span class="kdi"><i class="kd on"></i> studied</span>`), el("p", "trs calrule", `Streak: ${REST_DAYS} rest days allowed in any ${REST_WINDOW}.`));
   box.append(cal);
-  // your three boxes (tap: what's in it; touch and hold: change it): a number and one word each, under "Words" when all
-  // three count words
-  const st = wordStages(), tiles = el("div", "trtiles"), tk = trackTiles();
-  if (tk.every(k => TILES[k][3])) box.append(el("span", "trl trwords", "Words"));
-  tk.forEach((k, i) => {
-    const t = el("div", "trk trtile"); t.innerHTML = `<b class="trbig">${num(tileValue(k, st))}</b><span class="trl">${TILES[k][1]}</span>`;
-    if (TILES[k][2]) t.classList.add("tapme");
-    holdOrTap(t, () => pickTile(i), () => { if (TILES[k][2]) showTileList(k, st); });
-    tiles.append(t);
-  });
-  box.append(tiles);
-  // v112: Mastered by skill, under the boxes (words mastered before v112 count only in the headline)
-  { const by = masteredBy(); if (by.srs + by.wsrs + by.lsrs) box.append(el("p", "trs trskill", `Mastered ${num(st.learned.size)}: Read ${num(by.srs)} · Write ${num(by.wsrs)} · Listen ${num(by.lsrs)}`)); }
-  if (!store.get("radical-tile-tip", false)) { store.set("radical-tile-tip", true); box.append(el("p", "trs trtip", "Touch and hold a box to change it.")); }
-  // recognized and mastered words over time, once there's a month of it to show
-  const since = store.get("radical-first-use", Date.now());
-  if (Date.now() - since >= 30 * DAY && st.familiar.size >= 50) { const series = stageSeries(); if (series.length > 1) box.append(chartBox("Words recognized and mastered", lineChart(series) + `<p class="trs">Line: recognized · dashes: mastered</p>`)); }
   // chart 2: the last 30 days
   const last30 = []; for (let i = 29; i >= 0; i--) { const k = localDay(Date.now() - i * DAY); last30.push({ k, c: (d[k] || {}).c || 0, r: (d[k] || {}).w || 0 }); }
   box.append(chartBox("Last 30 days", barChart(last30.map(x => x.c), "Cards") + barChart(last30.map(x => x.r), "Words read")));
-  // words by stage
-  const nLearned = myWords.filter(x => learned[x.word]).length, nFam = myWords.filter(x => familiar[x.word] && !learned[x.word]).length;
-  const nNew = myWords.filter(x => !practiced(x) && !familiar[x.word] && !learned[x.word]).length, nSeen = myWords.length - nNew - nFam - nLearned;
-  const ws = el("div", "trk");
-  const pc = n => myWords.length ? (n / myWords.length * 100).toFixed(1) : 0;
-  ws.innerHTML = `<span class="trl">Words</span><div class="stagebar"><i style="width:${pc(nNew)}%" class="sb-new"></i><i style="width:${pc(nSeen)}%" class="sb-seen"></i><i style="width:${pc(nFam)}%" class="sb-learning"></i><i style="width:${pc(nLearned)}%" class="sb-learned"></i></div>`
-    + `<p class="trs sblabels"><span class="sl-new">${num(nNew)} new</span> · <span class="sl-seen">${num(nSeen)} seen</span> · <span class="sl-learning">${num(nFam)} recognized</span> · <span class="sl-learned">${num(nLearned)} mastered</span></p>`;
-  box.append(ws);
-  // years
-  const y = new Date().getFullYear(), inYear = yr => all.filter(k => k.startsWith(yr + "-"));
-  const col = keys => [keys.filter(k => dayUsed(d[k])).length, tot(keys, "c"), tot(keys, "w"), tot(keys, "n")];
-  const lYear = yr => Object.values(learned).filter(v => String(v).startsWith(yr + "-")).length, fYear = yr => Object.values(familiar).filter(v => String(v).startsWith(yr + "-")).length;
-  const A = col(inYear(y)), B = col(inYear(y - 1)), C = col(all), hasLast = B.some(Boolean) || lYear(y - 1);
-  const cell = v => hasLast ? num(v) : "–";
-  const rows = [["Days used", 0], ["Cards reviewed", 1], ["Words read", 2], ["Words added", 3]];
-  const yt = el("div", "trk trkyears");
-  yt.innerHTML = `<table><thead><tr><th></th><th>${y}</th><th>${y - 1}</th><th>All time</th></tr></thead><tbody>`
-    + rows.map(([l, i]) => `<tr><th>${l}</th><td>${num(A[i])}</td><td>${cell(B[i])}</td><td>${num(C[i])}</td></tr>`).join("")
-    + `<tr><th>Words recognized</th><td>${num(fYear(y))}</td><td>${cell(fYear(y - 1))}</td><td>${num(Object.keys(familiar).length)}</td></tr>`
-    + `<tr><th>Words mastered</th><td>${num(lYear(y))}</td><td>${cell(lYear(y - 1))}</td><td>${num(Object.keys(learned).length)}</td></tr></tbody></table>`;
-  box.append(yt);
   if (session) { const am = el("div", "amwrap"); box.append(am); aiMeter(am); }  // v61: the AI meter
   box.append(friendsBox());  // signed out: the heading and a sign-in line (v64)
   checkMilestones();
@@ -6917,6 +7084,7 @@ function updateCounts() {
   $("dueBadge").textContent = n && store.get("radical-badge", true) ? n : "";
   if (!$("wordsScreen").hidden) renderWords();
   if (typeof feedCommon === "function") feedCommon();  // a new day, or new words studied: the common set tops up
+  if (todayReady) paintDock();
 }
 // The badge keeps up on its own: when the app comes back to the front, once a minute while it's open, and when the
 // day turns (cards that came due while the phone was in a pocket show without a tap).
@@ -7292,8 +7460,8 @@ const chainW = new Map();  // words whose Write card follows their Read/Listen c
 const revLeft = () => rq.length + new Set(rq.filter(w => chainW.has(w))).size;
 const pick1 = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// The words in a choice, in the order a session takes them. Learning is every word that isn't Known (new ones too):
-// the ones whose review time has come first (longest waiting first), then the ones coming up soonest, new ones last.
+// The words in a choice, in the order a session takes them. Learning (v138) is every word studied in the ticked skills
+// and not Known, so New + Learning + Known = All: the ones whose review time has come first, then the soonest.
 // v115: a Starter deck goes in its own order (#1 to #100), like a textbook
 const starterNo = w => { const e = starterMap && starterMap.get(w.word); return e ? e.no : 1e9; };
 const inOrder = a => isStarter(curList) ? a.slice().sort((x, y) => starterNo(x) - starterNo(y)) : a;
@@ -7304,7 +7472,7 @@ function pool(cat, how = revHow) {
   if (cat === "known") return lw.filter(w => w.skip);
   if (cat === "learning") {
     const next = w => { const ds = ms.map(m => w[KEYS[m]]).filter(x => x && x.due).map(x => x.due); return ds.length ? Math.min(...ds) : Infinity; };
-    return lw.filter(w => !w.skip).map(w => [w, next(w)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    return lw.filter(w => !w.skip && !isNewIn(w, how)).map(w => [w, next(w)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   }
   return lw;
 }
@@ -7397,7 +7565,7 @@ function renderStrip(sizes) {
   { const n = isStarter(curList) ? +curList.split(" ")[1] : 0, ws = n ? listWords() : [];
     if (n && ws.length >= 100 && !upcoming(curList).length && ws.every(practiced)) {
       if (n < 5) box.append(btn(`${curList} done. Next: Starter ${n + 1} ›`, "sortnudge nextdeck", () => openLevel(`Starter ${n + 1}`)));
-      box.append(btn(`Read Starter ${n} stories ›`, "linkbtn nextstory", () => { store.set("radical-explore-src", "beg"); openExplore(); }));
+      box.append(btn(`Read Starter ${n} stories ›`, "linkbtn nextstory", () => { openExplore("beg"); }));
     } }
   // v116: tick any combination (at least one stays ticked); a Starter deck keeps its own choice
   const hows = pills("hows", [["read", "Read"], ["write", "Write"], ["listen", "Listen"]], null, k => {
@@ -8851,7 +9019,6 @@ function showFront() {
     // The finish: 完 (finished) draws itself in the lit ink, then the session in one glance, what it earned, what's next.
     const fin = el("div", "finish"), mark = el("div", "finmark");
     const ended = showFront.ended; fin.append(mark, el("h3", "", ended ? "Session ended" : "Session complete")); showFront.ended = false;
-    if (store.get("radical-tour-after", false) && !store.get("radical-tour-seen", false)) { store.set("radical-tour-after", false); setTimeout(() => showTour(), 3500); }
     ensure("完").then(() => { if (!fin.isConnected) return; const svg = svgFor("完", false, true); mark.append(svg); animate(svg, "完", 1.2); });
     // What's next, counted the way the red number on 練 counts: what's left of Today, then Today as it will stand when
     // tomorrow starts (when the day ends), capped at 30 the same way.
@@ -8877,6 +9044,7 @@ function showFront() {
     if (missed.length) acts.append(btn(`Go over the ones you missed (${missed.length})`, "btn ghost wide", () => { history.back(); setTimeout(() => openLook(missed), 60); }));
     acts.append(btn("Done", more ? "btn ghost wide" : "btn wide", () => history.back()));
     }
+    if (todayReady) todayFinish(ended, acts);  // v138: a session from Today ends with Back to the guide
     fin.append(acts); box.append(fin);
     if (performance.now() - (cardsDone.at || -1e9) > 3000) play("reward"); setTimeout(() => checkMilestones(true, MILESTONES.map(m => m[0]).filter(k => k !== "rw")), 1800);
     return;
@@ -9652,13 +9820,14 @@ function setSums() {
     sound: `Chimes ${CHIME_NAMES[chimeMode].toLowerCase()} · light ${store.get("radical-light", true) ? "on" : "off"}`,
     speech: `${PACES.find(x => x[0] === sayPace)[1]} · speed ${Math.round(rate * 100)}%`,
     daily: `${{ cards: `${dailyMax()} cards`, read: `${readGoal()} words` }[streakRule()] || `${dailyMax()} cards ${streakRule() === "both" ? "&" : "or"} ${readGoal()} words`} · ${hourShort(dayEndNow())}`,  // v64: short, so it fits a phone
-    tiles: trackTiles().map(k => TILES[k][0]).join(", ") };
+    tiles: trackTiles().map(k => TILES[k][0]).join(", "),
+    guide: typeof guideCfg === "function" && todayReady ? (guideCfg().on ? conv(GUIDES[guideCfg().who].zh) : "Off") : "" };
   document.querySelectorAll("[data-sum]").forEach(x => x.textContent = S[x.dataset.sum] || "");
 }
 document.querySelectorAll("#settingsScreen").forEach(x => ["click", "input", "change"].forEach(ev => x.addEventListener(ev, () => setTimeout(setSums, 50))));
 // ---- settings that go in a backup file and (v58) sync with the account.
 const SETTING_KEYS = ["radical-path", "radical-palette", "radical-decks", "radical-theme", "radical-light", "radical-sound", "radical-chimes", "radical-haptics", "radical-rate", "radical-listen-speed", "radical-daily", "radical-read-goal", "radical-streak-rule", "radical-goal-rules", "radical-day-ends",
-  "radical-grid", "radical-strokes", "radical-script", "radical-size", "radical-py", "radical-lab", "radical-revhow", "radical-revcount", "radical-goal", "radical-cvd", "radical-badge", "radical-reread", "radical-read-speed", "radical-tiles", "radical-common", "radical-region", "radical-levels", "radical-books", "radical-tonecolor", "radical-explore-src"];
+  "radical-grid", "radical-strokes", "radical-script", "radical-size", "radical-py", "radical-lab", "radical-revhow", "radical-revcount", "radical-goal", "radical-cvd", "radical-badge", "radical-reread", "radical-read-speed", "radical-tiles", "radical-common", "radical-region", "radical-levels", "radical-books", "radical-tonecolor", "radical-explore-src", "radical-guide", "radical-course", "radical-setup", "radical-first-name", "radical-know", "radical-mytopics"];
 const SYNC_SETTINGS = SETTING_KEYS.filter(k => k !== "radical-decks");  // v58: decks sync on their own
 // Restore a backup file (v58: the Backup page is gone; a backup chosen with the add box's file icon comes here):
 // words and History merge with what's here (nothing added since is lost; a word's newer copy wins); the learned list
@@ -10060,10 +10229,10 @@ function holidayToday(day = localDay()) {
 }
 const chipList = () => {
   const base = (daily && daily.day === localDay() && daily.list.length ? daily.list.map(t => [t.zh, t.en, t.py]) : TOPICS), h = holidayToday();
-  return (h ? [[h[0], h[1]], ...base.filter(([zh]) => zh !== h[0])] : base).slice(0, 9);
+  const mine = store.get("radical-mytopics", []).map(t => [t.zh, t.en]), all = h ? [[h[0], h[1]], ...base.filter(([zh]) => zh !== h[0])] : base;
+  return [...mine, ...all.filter(([zh]) => !mine.some(m => m[0] === zh)).slice(0, 9)];
 };
 function wikiLabels() {
-  $("wikiRandomZh").textContent = script === "simp" ? "随机条目" : "隨機條目";
   const box = $("wikiTopics"); box.innerHTML = "";
   chipList().forEach(([zh, en]) => {
     const b = el("button", "", `<b>${esc(conv(zh))}</b>${en ? `<span>${esc(en)}</span>` : ""}`); b.type = "button"; b.dataset.zh = zh;
@@ -10071,6 +10240,7 @@ function wikiLabels() {
     b.onclick = () => { markChip(zh); wikiSearch(conv(zh), en); };
     box.append(b);
   });
+  addTopicChip(box);
 }
 // The tapped chip stays outlined while its results are on screen; a typed search or Random clears it.
 function markChip(zh) { activeChip = zh; $("wikiTopics").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.zh === zh)); }
@@ -10149,9 +10319,9 @@ async function paintToday(items) {
   const levels = await rateArticles(titles.map((t, k) => ({ t, s: firstPara(texts[k]) })));
   rows.forEach((r, k) => r.fill(texts[k], levels[k]));
 }
-function openExplore(fromReading) {
+function openExplore(src) {
+  if (src === "beg" || src === "wiki") store.set("radical-explore-src", src);
   wStat(""); wikiLabels(); setTab("wikiScreen"); $("wikiScreen").scrollTop = 0;  // chips change only here, never under your finger
-  $("wikiBack").hidden = !fromReading;  // "Back to reading" only when you came from the reading panel's Explore button
   paintSrc(); prefetchChips(); fetchDaily();
 }
 // v125: Explore's source picker. Beginner stories (lists/stories.json: short stories made only from Starter words,
@@ -10160,10 +10330,11 @@ function openExplore(fromReading) {
 function beginnerish() { return store.get("radical-beginner", false) || (levelsOn().some(isStarter) && Object.keys(store.get("radical-familiar", {})).length < 100); }
 function exSrc() { return store.get("radical-explore-src", "") || (beginnerish() ? "beg" : "wiki"); }
 function paintSrc() {
-  const s = exSrc(), SRC_NOTE = { beg: "Short stories made from Starter words.", wiki: "Real Chinese Wikipedia." }; $("wikiScreen").dataset.src = s; $("exSrc").value = s; $("exSrcNote").textContent = SRC_NOTE[s];
-  if (s === "beg") paintStories();
+  // v138: Stories and Wikipedia are two buttons in Read's New text box; this page shows the one you tapped
+  const s = exSrc(), SRC_NOTE = { beg: "Short stories made from Starter words.", wiki: "Real Chinese Wikipedia." }; $("wikiScreen").dataset.src = s; $("exSrcNote").textContent = SRC_NOTE[s];
+  $("exTitle").textContent = s === "beg" ? "Stories" : "Wikipedia"; $("exZh").textContent = s === "beg" ? "故" : "探";
+  if (s === "beg") paintStories(); else paintPicks();
 }
-$("exSrc").onchange = e => { store.set("radical-explore-src", e.target.value); paintSrc(); $("wikiScreen").scrollTop = 0; };
 let storyLoad = null;
 const loadStories = () => storyLoad || (storyLoad = getFile("lists/stories.json").then(r => r.ok ? r.json() : { stories: [] }).catch(() => { storyLoad = null; return { stories: [] }; }));
 async function paintStories() {
@@ -10280,8 +10451,8 @@ function pathEnd(id, step) {
   $("pathBar").replaceChildren(); $("pathScreen").scrollTop = 0;
 }
 // Meet: one word at a time, its sound played, with one of its sentences.
-async function pathMeet(id) {
-  const es = await lessonReady(id); if (!es) return;
+async function pathMeet(id, C) {  // C (v138): a course lesson {es, title, done}
+  const es = C ? C.es : await lessonReady(id); if (!es) return;
   const ws = lessonWords(es); pathOpen();
   $("pathCard").replaceChildren(el("p", "loading", "Drawing…")); $("pathBar").replaceChildren();
   await ensure(es.map(e => conv(e.w) + conv((e.ex[0] || {}).z || "")).join(""));
@@ -10292,7 +10463,7 @@ async function pathMeet(id) {
     card.replaceChildren(bigWord(word), el("p", "pathpy", `<span>${pyWordHTML(e.p[starterRI()])}</span>${sayHTML(word)}`), el("p", "pathmean", esc(e.m)));
     if (ex) card.append(miniReader(conv(ex.z), word, ex.e));
     $("pathBar").replaceChildren(...[i ? btn("‹ Back", "btn ghost", () => { i--; show(); }) : null,
-      btn(i < es.length - 1 ? "Next ›" : "Done", "btn wide", () => { if (i < es.length - 1) { i++; show(); } else pathEnd(id, "meet"); })].filter(Boolean));
+      btn(i < es.length - 1 ? "Next ›" : "Done", "btn wide", () => { if (i < es.length - 1) { i++; show(); } else if (C) C.done(); else pathEnd(id, "meet"); })].filter(Boolean));
     $("pathScreen").scrollTop = 0;
     setTimeout(() => { if (card.isConnected && !$("pathScreen").hidden && $("pathCard").contains(card.firstChild)) sayPaced(word, sayPace); }, 350);
   };
@@ -10309,14 +10480,14 @@ function fourOf(right, others) {
   const out = [right]; for (const x of shuffle(others.slice())) { if (out.length >= 4) break; if (x && !out.includes(x)) out.push(x); }
   return shuffle(out);
 }
-async function pathQuiz(id) {
-  const es = await lessonReady(id); if (!es) return;
+async function pathQuiz(id, C) {
+  const es = C ? C.es : await lessonReady(id); if (!es) return;
   lessonWords(es); pathOpen(); $("pathBar").replaceChildren();
   await ensure(es.map(e => conv(e.w)).join(""));
-  const near = [...new Set(starterMap.values())].filter(x => x.no <= es[es.length - 1].no + 30), ri = starterRI();
+  const near = C ? C.near : [...new Set(starterMap.values())].filter(x => x.no <= es[es.length - 1].no + 30), ri = starterRI();
   const q = es.map(e => ({ e })); let done = 0;
   const show = () => {
-    if (!q.length) { pathEnd(id, "quiz"); return; }
+    if (!q.length) { if (C) C.done(); else pathEnd(id, "quiz"); return; }
     const it = q[0], e = it.e, word = conv(e.w), card = $("pathCard"), py = e.p[ri];
     $("pathTitle").innerHTML = `${id} · Quiz <span class="note">${Math.min(done + 1, es.length)}/${es.length}</span>`;
     let miss = false;
@@ -10390,7 +10561,9 @@ function pathPick() {
 }
 wikiLabels();
 const wStat = t => { const n = $("wikiStatus"); n.hidden = !t; n.innerHTML = t || ""; };
-$("wikiBtn").onclick = () => openExplore(true);
+$("wikiBtn").onclick = () => openExplore("wiki");
+$("storiesBtn").onclick = () => openExplore("beg");
+$("photoIn").onchange = e => $("fileIn").onchange(e);
 $("wikiBack").onclick = () => setTab("readScreen");
 const rateCache = store.get("radical-wiki-rate", {}), zhqCache = store.get("radical-wiki-zhq", {});
 const hanCount = t => (t.match(/\p{Script=Han}/gu) || []).length;
@@ -10476,18 +10649,6 @@ async function wikiSearch(q, knownEn) {
 }
 wikiSearch.n = 0;
 $("wikiForm").onsubmit = e => { e.preventDefault(); markChip(null); wikiSearch($("wikiQ").value); };
-$("wikiRandom").onclick = async () => {
-  markChip(null); wikiSearch.n++; wStat("Finding something…"); skeleton(); $("wikiStatus").scrollIntoView({ behavior: "smooth", block: "start" });
-  try {
-    // Ask for several random articles and take the one with the longest introduction (skips stubs).
-    const j = await wget("action=query&generator=random&grnnamespace=0&grnlimit=12&prop=extracts&exintro=1&explaintext=1&exlimit=12");
-    const pages = ((j.query && j.query.pages) || []).filter(p => p.extract).sort((a, b) => b.extract.length - a.extract.length);
-    if (!pages.length) throw new Error("Nothing came back. Try again.");
-    wStat(`<span lang="zh">${script === "simp" ? "随机条目" : "隨機條目"}</span> · Random article`);
-    const [row] = await showHits([pages[0].title]);
-    if (row && !row.classList.contains("open")) row.querySelector(".whead").click();
-  } catch (e) { wStat(esc(e.message)); }
-};
 
 // ================= start
 // Learning focus (Settings): tap to add or drop a mode; the last one can't be dropped.
@@ -10604,6 +10765,963 @@ document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
   svg.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return; e.preventDefault(); commit(Math.min(n - 1, Math.max(0, cur + d))); });
   paint(cur);
 })();
+// ================= v138: the retool. Today (a daily plan), four guides (one face on every screen), plans that follow
+// what you did last (or a course you pick), book ends, and the six setup screens. See CLAUDE.md, v138 notes.
+// ---- the guides' faces (drawn in code, from the approved mockups; each call gets its own ids)
+const FACE = {};
+(() => {
+  const head = 'M31 54 C31 36 39 30 50 30 C61 30 69 36 69 54 C69 66 61 75 50 75 C39 75 31 66 31 54 Z';
+  const shoulders = 'M14 104 C18 86 34 80 50 80 C66 80 82 86 86 104 Z';
+  const mouth = 'M45.5 64 Q50 67.5 54.5 64';
+  const HAIR = "#140C09";
+  const face = p => `
+      <path d="${head}" fill="#E9C6A1"/>
+      <defs><clipPath id="${p}ey"><path d="M48.6 53.8 Q43.6 49.4 37.6 52 Q42.6 56.4 48.6 53.8 Z"/></clipPath></defs>
+      <g id="${p}eL">
+        <path d="M48.6 53.8 Q43.6 49.4 37.6 52 Q42.6 56.4 48.6 53.8 Z" fill="#FBF4EC"/>
+        <g clip-path="url(#${p}ey)"><circle cx="43.2" cy="52.8" r="2.6" fill="#4A2C1C"/><circle cx="43.2" cy="52.8" r="1.3" fill="#120A06"/><circle cx="44.1" cy="51.9" r=".75" fill="#fff"/></g>
+        <path d="M48 53 Q43.6 49.1 37.6 52 L36.8 51.5" fill="none" stroke="#1E120C" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39.2 53.6 Q43 55.6 47.2 54.4" fill="none" stroke="#8A5A42" stroke-width=".45" opacity=".5"/>
+        <path d="M47.4 51.2 Q43.4 48.6 39.2 50.4" fill="none" stroke="#9C6B50" stroke-width=".55" opacity=".45"/>
+      </g>
+      <use href="#${p}eL" transform="translate(100 0) scale(-1 1)"/>
+      <path d="M38.6 47 Q42.8 45.2 47.2 46.2 M52.8 46.2 Q57.2 45.2 61.4 47" fill="none" stroke="#2A1810" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M48.8 60 Q50 61 51.2 60" fill="none" stroke="#B8876A" stroke-width=".9" stroke-linecap="round"/>
+      <path d="${mouth}" fill="none" stroke="#9E3A24" stroke-width="2" stroke-linecap="round"/>`;
+  const wrap = (p, bg, body, look) => { bg = (FACE.BG && look && FACE.BG[look]) || bg; return  `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><clipPath id="${p}cc"><circle cx="50" cy="50" r="50"/></clipPath>
+    <linearGradient id="${p}fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2DC9C"/><stop offset=".45" stop-color="#D1A24B"/><stop offset="1" stop-color="#9C6E25"/></linearGradient></defs>
+    <g clip-path="url(#${p}cc)">${bg.startsWith("g:") ? `<defs><radialGradient id="${p}bgg" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="${bg.slice(2).split(",")[0]}"/><stop offset="1" stop-color="${bg.slice(2).split(",")[1]}"/></radialGradient></defs><rect width="100" height="100" fill="url(#${p}bgg)"/>` : `<rect width="100" height="100" fill="${bg}"/>`}<g transform="translate(-15 -26.5) scale(1.3)">${body}</g></g><circle cx="50" cy="50" r="49.4" fill="none" stroke="url(#${p}fg)" stroke-width="1.2"/></svg>`; };
+  const neck = `<rect x="44" y="70" width="12" height="12" fill="#D9B08C"/>`;
+  const edge = p => ``;
+  // 1. Hair down past the shoulders, side part, black blazer over a cinnabar top
+  const m1 = p => wrap(p, "#2A1C17", `
+      <path d="M25 96 C22 72 23 42 30 30 C36 20 64 20 70 30 C77 42 78 72 75 96 Z" fill="${HAIR}" ${edge(p)}/>
+      <path d="${shoulders}" fill="#17151A"/>
+      <path d="M41 80 L50 97 L59 80 Z" fill="#C2301A"/>
+      <path d="M41 80 L35 87 L40 89 L47 104 M59 80 L65 87 L60 89 L53 104" fill="none" stroke="url(#${p}fg)" stroke-width="1.3" stroke-linejoin="round"/>
+      ${neck}${face(p)}
+      <path d="M31 56 C29 34 38 24 54 24 C66 25 71 34 70 56 C68 44 65 37 60 34 C54 40 44 44 34 45 C32 48 31 52 31 56 Z" fill="${HAIR}"/>
+      <path d="M31.5 52 C28 66 27 80 24 92 L33 92 C34 80 34 66 34.5 58 Z" fill="${HAIR}"/>
+      <path d="M68.5 52 C72 66 73 80 76 92 L67 92 C66 80 66 66 65.5 58 Z" fill="${HAIR}"/>
+      <circle cx="31.6" cy="62" r="1.3" fill="url(#${p}fg)"/>`, "m1");
+  // 2. Sharp chin-length bob with blunt bangs, cinnabar turtleneck
+  const m2 = p => wrap(p, "#1E1A1C", `
+      <path d="M26.5 72 C24 42 33 21 50 21 C67 21 76 42 73.5 72 L66 72 L66 58 L34 58 L34 72 Z" fill="${HAIR}" ${edge(p)}/>
+      <path d="${shoulders}" fill="#B42A16"/>
+      <rect x="42.5" y="70" width="15" height="16" rx="4" fill="#C2301A"/>
+      <path d="M43.5 76 H56.5 M43.5 80 H56.5" stroke="#8E2010" stroke-width=".9"/>
+      ${face(p)}
+      <path d="M30.5 50 C29.5 31 38 24 50 24 C62 24 70.5 31 69.5 50 L69 44.5 L31 44.5 Z" fill="${HAIR}"/>
+      <path d="M30.6 38 C28 56 28 66 27.5 72.5 L35 72.5 C34 66 33 58 32.6 44 Z M69.4 38 C72 56 72 66 72.5 72.5 L65 72.5 C66 66 67 58 67.4 44 Z" fill="${HAIR}"/>
+      <path d="M27.5 72.5 L35 72.5 M65 72.5 L72.5 72.5" stroke="url(#${p}fg)" stroke-width="1.2"/>`, "m2");
+  // 3. Loose low ponytail, crisp white open-collar shirt, thin gold chain
+  const m3 = p => wrap(p, "#2A1C17", `
+      <path d="M64 38 C80 40 84 60 80 80 C78 90 72 96 68 98 C73 84 74 66 66 50 Z" fill="${HAIR}" ${edge(p)}/>
+      <path d="${shoulders}" fill="#343B47"/>
+      <path d="M39 80 L50 101 L61 80 Z" fill="#F1ECE4"/>
+      <path d="M39.5 80 L33 87 L39 90 L46 104 L41 104 Z M60.5 80 L67 87 L61 90 L54 104 L59 104 Z" fill="#3F4755" stroke="#56606F" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M43 79 L50 92 L57 79" fill="#D9B08C"/>
+      <path d="M43 79 L37 90 L46 88 L50 96 M57 79 L63 90 L54 88 L50 96" fill="#FBF8F2" stroke="#C9BFB2" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M44.5 80 Q50 89 55.5 80" fill="none" stroke="url(#${p}fg)" stroke-width=".8"/>
+      ${neck}${face(p)}
+      <path d="M30.5 56 C28.5 32 38 24 50 24 C62 24 71.5 32 69.5 56 C68 45 63 37 55 35.5 C47 36 38 41 32.5 47 C31.3 50 30.8 53 30.5 56 Z" fill="${HAIR}"/>
+      <path d="M33 46 C31 54 31.5 60 33.5 64" fill="none" stroke="${HAIR}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M67 45 C69 53 68.5 59 66.5 63" fill="none" stroke="${HAIR}" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="31.4" cy="62.5" r="1.9" fill="none" stroke="url(#${p}fg)" stroke-width="1"/>
+      <circle cx="68.6" cy="62.5" r="1.9" fill="none" stroke="url(#${p}fg)" stroke-width="1"/>`, "m3");
+  FACE.m1 = m1("a1"); FACE.m2 = m2("a2"); FACE.m3 = m3("a3");
+  FACE.mk = { m1, m2, m3 };
+
+  const tip = (p, id, c, y1, y2) => `<defs><linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${HAIR}"/><stop offset=".5" stop-color="${HAIR}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>`;
+  // 4. Asymmetric undercut: shaved left side with a gold line, long sweep falling right with cinnabar tips; black leather jacket
+  const m4 = p => wrap(p, "#241A1A", `${tip(p, "t4", "#EC3B1E", 52, 84)}
+      <path d="M52 22 C66 22 76 32 75 52 L73 84 L64 84 Z" fill="${HAIR}" ${edge(p)}/>
+      ${moto(p, shoulders, "#24211F")}
+      ${neck}
+      ${face(p)}
+      <path d="M31 53 C30 38 35 29 46 26.5 L45 34 C38 36 34 43 33 53 Z" fill="#1F1613"/><path d="M33 50 L34 47 M34.5 44 L35.5 41.5 M37 39.5 L38.5 37.5 M40 35.5 L41.5 34 M32.5 45 L33.3 42.5 M35 37.5 L36.5 35.5 M38.5 32 L40 31 M42.5 29.5 L43.8 28.8" stroke="#000" stroke-opacity=".55" stroke-width=".5" stroke-linecap="round"/>
+      <path d="M33.2 45 L40.5 39.5 M34 49 L39 45.5" stroke="url(#${p}fg)" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M44 34 C44 24 54 21 62 23 C71 26 75 36 74 52 C73.5 64 73 76 70 84 C68 78 68 70 67.5 62 C67 52 65 45 60 41 C54 39 48 41 41 45 C42 41 43 37 44 34 Z" fill="${HAIR}"/>
+      <path d="M41 45 C49 36 61 36 67 46 C62 42 55 41.5 48 44 Z" fill="${HAIR}"/>
+      <path d="M51 25 C63 23.5 71 33 71.6 50 C72 63 71.2 74 70.2 82 M48 29 C58 27.5 66 35 67.8 48 C69 58 69 68 68.8 77 M45.5 41.5 C52 38.2 59 38.4 64.5 43.5 M57 24 C66 26 72.4 36 73 50" fill="none" stroke="#C2301A" stroke-width=".6" stroke-linecap="round" stroke-opacity=".7"/>
+      <circle cx="31.2" cy="59.5" r="1.5" fill="none" stroke="url(#${p}fg)" stroke-width=".9"/><circle cx="31.4" cy="63.5" r="1.7" fill="none" stroke="url(#${p}fg)" stroke-width=".9"/>`, "m4");
+  // 5. Choppy wolf cut with curtain bangs and gold-tipped ends; deep jade bomber with a cinnabar ribbed collar
+  const m5 = p => wrap(p, "#1C1A1E", `${tip(p, "t5", "#D1A24B", 64, 90)}
+      <path d="M25 88 L28.5 79 L25.5 70 C22 44 32 21 50 21 C68 21 78 44 74.5 70 L71.5 79 L75 88 L68.5 83 L66 90 L62 80 L61 70 L39 70 L38 80 L34 90 L31.5 83 Z" fill="url(#${p}t5)" ${edge(p)}/>
+      <path d="${shoulders}" fill="#1E3B36"/>
+      <path d="M43 79 C46 84 54 84 57 79 Z" fill="#EDE6DC"/>
+      <path d="M37 82 C44 89 56 89 63 82" fill="none" stroke="#C2301A" stroke-width="4"/>
+      <path d="M38.5 82.8 C44.5 88 55.5 88 61.5 82.8" fill="none" stroke="#8E2010" stroke-width=".7" stroke-dasharray="1.2 1.2"/>
+      <path d="M50 89 L50 104" stroke="url(#${p}fg)" stroke-width="1.2"/>
+      ${neck}${face(p)}
+      <path d="M31 53 C29 33 38 24 50 24 C62 24 71 33 69 53 C67.5 45 63.5 39 57.5 36.5 C55.5 40 53 42.5 50 44.5 C47 42.5 44.5 40 42.5 36.5 C36.5 39 32.5 45 31 53 Z" fill="${HAIR}"/><path d="M43.5 37 L41.5 45.5 L46.5 39.5 Z M56.5 37 L58.5 45.5 L53.5 39.5 Z M38 40 L35.5 49 L40 42 Z M62 40 L64.5 49 L60 42 Z" fill="${HAIR}"/>
+      <path d="M31.5 47 C30 55 30 62 31.5 69 L33.4 62.5 L35 66.5 L35.2 52 Z M68.5 47 C70 55 70 62 68.5 69 L66.6 62.5 L65 66.5 L64.8 52 Z" fill="${HAIR}"/>
+      <circle cx="68.8" cy="61" r="1.1" fill="url(#${p}fg)"/><circle cx="69.2" cy="64.5" r="1.1" fill="url(#${p}fg)"/>`, "m5");
+
+  // 6. Gracious: sleek hair just past the shoulders, soft side part swept off the face, ivory tailored blazer, cinnabar silk blouse, gold drop earring
+  const m6 = p => wrap(p, "#2A1C17", `
+      <path d="M25.5 92 C23 70 24 42 31 30 C37 21 63 21 69 30 C76 42 77 68 75.5 92 Z" fill="${HAIR}" ${edge(p)}/>
+      <path d="${shoulders}" fill="#E8DFCF"/>
+      <path d="M42 80 L50 95 L58 80 Z" fill="#B8301B"/>
+      <path d="M42 80 L35 86.5 L41 90 L47 104 L44 104 Z M58 80 L65 86.5 L59 90 L53 104 L56 104 Z" fill="#D6CAB4" stroke="#B4A88F" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M45 80.5 Q50 87.5 55 80.5" fill="none" stroke="url(#${p}fg)" stroke-width=".7"/><circle cx="50" cy="86.6" r="1.1" fill="url(#${p}fg)"/>
+      ${neck}${face(p)}
+      <path d="M31 54 C30 36 37 27 45 25.5 C58 23.5 69.5 30 70 50 C68 42 63 36.5 56 35 C51 34.5 47 35.5 44 37.5 C38 40.5 33 46 31 54 Z" fill="${HAIR}"/>
+      <path d="M68 38 C71.5 50 70.5 68 72.5 80 C73.5 86 71 92 66.5 95 C68.5 86 67.5 78 66.5 70 C65.5 60 65.5 50 63.5 42 Z" fill="${HAIR}"/>
+      <path d="M31.2 54 C31.3 49 32.4 45.5 34.5 42.5" fill="none" stroke="${HAIR}" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="31.3" cy="60.8" r="1" fill="url(#${p}fg)"/><path d="M31.3 61.8 L31.3 63" stroke="url(#${p}fg)" stroke-width=".6"/><ellipse cx="31.3" cy="64.6" rx="1.2" ry="1.8" fill="url(#${p}fg)"/>`, "m6");
+  FACE.m6 = m6("a6"); FACE.mk.m6 = m6;
+
+
+  const moto = (p, sh, tee) => `<defs><linearGradient id="${p}lth" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="102"><stop offset="0" stop-color="#3A2E2A"/><stop offset="1" stop-color="#0F0B0A"/></linearGradient></defs>
+      <path d="${sh}" fill="url(#${p}lth)"/>
+      <path d="M20 97 C24 89 31 84.5 39 83 M80 97 C76 89 69 84.5 61 83" fill="none" stroke="#FFF3E6" stroke-opacity=".2" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M41 79 L50 92 L59 79 Z" fill="${tee}"/>
+      <path d="M41 79 C44 82 56 82 59 79" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
+      <path d="M41.5 79 L33 85 L37.5 89 L35 92 L47 104 L50 104 Z M58.5 79 L67 85 L62.5 89 L65 92 L56 104 L53 104 Z" fill="#1A1412" stroke="#6A5A52" stroke-opacity=".7" stroke-width=".6" stroke-linejoin="round"/>
+      <path d="M58 84 L52 104" stroke="#8C8C90" stroke-opacity=".55" stroke-width=".7"/>`;
+  const headM = 'M31.5 51 C31.5 36 39.5 30 50 30 C60.5 30 68.5 36 68.5 51 C68.5 58 67 63 64 67.5 L56.5 74.2 C53 76 47 76 43.5 74.2 L36 67.5 C33 63 31.5 58 31.5 51 Z';
+  const faceM = p => face(p).replace(head, headM)
+    .replace('<path d="M38.6 47 Q42.8 45.2 47.2 46.2 M52.8 46.2 Q57.2 45.2 61.4 47" fill="none" stroke="#2A1810" stroke-width="1.1" stroke-linecap="round"/>', '<path d="M38.2 46.6 Q42.8 45 47.4 45.8 M52.6 45.8 Q57.2 45 61.8 46.6" fill="none" stroke="#1E120C" stroke-width="1.6" stroke-linecap="round"/>')
+    .replace('<path d="' + mouth + '" fill="none" stroke="#9E3A24" stroke-width="2" stroke-linecap="round"/>', '<path d="M45.8 64.6 Q50.5 66.6 54.6 64" fill="none" stroke="#8A4030" stroke-width="1.5" stroke-linecap="round"/>');
+  const shouldersM = 'M9 104 C13 85 32 79 50 79 C68 79 87 85 91 104 Z';
+  const neckM = `<rect x="43" y="70" width="14" height="12" fill="#D9B08C"/>`;
+  // 阿明 look A: neat short side-part, charcoal blazer, white open collar
+  const ma = p => wrap(p, "#2A1C17", `
+      <path d="${shouldersM}" fill="#343B47"/>
+      <path d="M38 80 L50 101 L62 80 Z" fill="#F1ECE4"/>
+      <path d="M38.5 80 L31 87 L38 90 L46 104 L40 104 Z M61.5 80 L69 87 L62 90 L54 104 L60 104 Z" fill="#3F4755" stroke="#56606F" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M42.5 79 L50 92 L57.5 79" fill="#D9B08C"/>
+      <path d="M42.5 79 L36.5 90 L45.5 88 L50 96 M57.5 79 L63.5 90 L54.5 88 L50 96" fill="#FBF8F2" stroke="#C9BFB2" stroke-width=".8" stroke-linejoin="round"/>
+      ${neckM}
+      ${faceM(p)}
+      <path d="M31 50 C29.8 38 33 29 40 25.5 C44 23.6 48 23 51.5 23.2 C58 23.6 64 26.5 67.2 31.5 C69.6 35.5 69.8 42 68.8 50 C68.2 47 67.4 45 66.2 43.6 L64.8 44.4 L64 41.6 L61.8 43.8 L61 40.6 L58.4 43.4 L57.6 40.2 L54.8 43 L54 40 L51 42.8 L50.4 39.8 L47.4 42.4 L46.8 39.6 L43.8 41.8 L43.2 39.4 L40.2 41.2 L39.6 39.6 C36.6 41 34.4 43 33.2 46 C32.4 47.4 31.6 48.6 31 50 Z" fill="${HAIR}"/>
+      <path d="M32 50 C31.6 47.5 32.2 45.4 33.2 44 L34.2 48.2 Z M68 50 C68.4 47.5 67.8 45.4 66.8 44 L65.8 48.2 Z" fill="#33251F"/>
+      <path d="M41 28.5 C47 26.4 55 26.6 62 29.6 M38 33.4 C45 30.6 55 30.4 64 33.6 M44 36.6 L42.6 40.6 M50 36.6 L49 41 M56 36.4 L55.2 41 M61.6 37.4 L61.2 41.4" fill="none" stroke="#3E2D25" stroke-width=".6" stroke-linecap="round"/>`, "ma");
+  const mb = p => wrap(p, "#241A1A", `<g transform="translate(0 4.5)">
+      ${moto(p, shouldersM, "#26262B")}
+      ${neckM}
+      ${faceM(p)}
+      <path d="M32.2 50 C31.4 40 34 33 40.2 29 L40.6 38.6 C37 39.4 34.5 42 33.6 45.4 Z M67.8 50 C68.6 40 66 33 59.8 29 L59.4 38.8 C63 39.6 65.5 42 66.4 45.4 Z" fill="#3A2B24"/>
+      <path d="M33 47 L33.6 44.6 M34.2 42 L35 39.8 M36 37.4 L37 35.6 M38 33.4 L39 32 M67 47 L66.4 44.6 M65.8 42 L65 39.8 M64 37.4 L63 35.6 M62 33.4 L61 32" stroke="#000" stroke-opacity=".5" stroke-width=".45" stroke-linecap="round"/>
+      <defs><linearGradient id="${p}rd" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="${HAIR}"/><stop offset=".45" stop-color="#2A0F0A"/><stop offset="1" stop-color="#8E2A16"/></linearGradient></defs>
+      <path d="M38.6 39.2 C37.6 33.5 38.8 28.6 41.6 25.4 C40 22.8 39.4 20 40.2 17.2 C43 19.4 45.2 20.4 47.6 20.6 C47 18.6 47.4 16.6 48.8 15 C51.6 17.8 54.6 19.4 58 20.2 C61.6 21.4 63.6 24.8 63.8 28.8 C64 32 63.4 35 62.2 37.2 C61.2 38.6 60.2 39.2 59.2 39.6 C53 38.2 45 38.2 38.6 39.2 Z" fill="url(#${p}rd)"/>
+      <path d="M43 38 C41.6 32 41.4 26 41.2 19.4 M48 37.6 C46.6 31 46.6 24.6 48.6 17 M53.6 37.8 C53 31.6 53.2 26.4 55.4 20.6 M58.8 38.4 C59.6 33.6 60.6 28.6 61.2 24.4" fill="none" stroke="#D04A2C" stroke-width="1.7" stroke-linecap="round" stroke-opacity=".5"/>
+      <path d="M45.4 37.8 C44 31.6 43.6 26 44.2 20.6 M50.8 37.4 C50 31.4 50.4 25.4 52.6 19.6 M56.2 37.8 C56.4 32.4 57.4 27.6 59.4 23" fill="none" stroke="#0A0605" stroke-width=".55" stroke-linecap="round" stroke-opacity=".6"/>
+      <circle cx="68.4" cy="62.6" r="1.7" fill="none" stroke="url(#${p}fg)" stroke-width="1"/></g>`, "mb");
+  FACE.ma = ma("a7"); FACE.mb = mb("a8"); FACE.mk.ma = ma; FACE.mk.mb = mb;
+  FACE.m4 = m4("a4"); FACE.m5 = m5("a5");
+  FACE.mk.m4 = m4; FACE.mk.m5 = m5;
+})();
+
+
+FACE.BG = { m3: "g:#E7A898,#B9604C", m4: "g:#E7A898,#B9604C", ma: "g:#E7A898,#B9604C", mb: "g:#E7A898,#B9604C" };
+let faceN = 0;
+const GUIDES = {
+  anan: { zh: "安安", py: "Ān'ān", face: "m3", voice: "classic", she: true },
+  wenwen: { zh: "文文", py: "Wénwén", face: "m4", voice: "cheeky", she: true },
+  aming: { zh: "阿明", py: "Ā Míng", face: "ma", voice: "steady" },
+  ajie: { zh: "阿杰", py: "Ā Jié", face: "mb", voice: "hype" }
+};
+const GUIDE_ORDER = ["anan", "wenwen", "aming", "ajie"];
+const guideCfg = () => { const g = store.get("radical-guide", null) || {}; return { on: g.on !== false, who: GUIDES[g.who] ? g.who : "anan" }; };
+const guideOn = () => guideCfg().on && setupDone();
+const guide = () => ({ key: guideCfg().who, ...GUIDES[guideCfg().who] });
+const gName = () => conv(guide().zh);
+function setGuide(o) { store.set("radical-guide", { ...guideCfg(), ...o }); paintDock(); if ($("todayScreen") && !$("todayScreen").hidden) renderToday(); setSums(); }
+const faceSvg = (k = guide().key) => FACE.mk[GUIDES[k].face]("gf" + (faceN++) + "_");
+function faceEl(k, cls = "") { const d = el("span", "gface noink " + cls); d.innerHTML = faceSvg(k); d.setAttribute("aria-hidden", "true"); return d; }
+const firstName = () => store.get("radical-first-name", "") || (store.get("radical-friends", {}) || {}).first || "";
+const withName = (s, n = firstName()) => n ? s.replace(/\{name\}/g, n) : s.replace(/,? \{name\}/g, "").replace(/\{name\},? ?/g, "");
+// The time-of-day greeting in Chinese (Taiwan or mainland; 晚安 only late at night, since it means good night)
+function hiZh() { const h = new Date().getHours(); if (h < 4 || h >= 22) return "晚安"; if (h < 11) return region === "tw" ? "早安" : "早上好"; if (h < 18) return region === "tw" ? "午安" : "下午好"; return "晚上好"; }
+const partOfDay = () => { const h = new Date().getHours(); return h < 11 && h >= 4 ? "morning" : h < 18 && h >= 11 ? "afternoon" : "evening"; };
+// ---- what the guides say: English, each in their own voice; only the greeting is Chinese
+const LINES = {
+  classic: {
+    hello: ["Good {pod}, {name}. {hi} Shall we begin?", "Good {pod}, {name}. {hi} Today: {plan}.", "Good {pod}, {name}. {hi} About {min} minutes today. Take your time."],
+    first: ["Hello, {name}. I am {guide}. One small plan a day. Here is today's.", "Nice to meet you, {name}. We will start with the cards. I will keep it short."],
+    back: ["Welcome back, {name}. It is good to see you. Shall we begin?", "Welcome back, {name}. No catching up. Just today's plan."],
+    nudge: ["{left} to go. Please take your time.", "Nicely done so far. {left} remain."],
+    done: ["Well done today, {name}. You did lovely work.", "That is today's plan complete. Rest well."],
+    round: ["If you would like, round {r} is ready. Five quiet minutes.", "Round {r} is prepared, if you have a few minutes."],
+    rounds: ["Three rounds today. That is wonderful, {name}. Rest well."],
+    book: ["You finished {book}. Well done, {name}. What shall we read next?"],
+    trial: ["Your free trial ends {date}. Then {price}, unless you cancel. I wanted you to know."],
+    lesson: ["Lesson {lesson} today: {new} new words. Shall we begin?"]
+  },
+  steady: {
+    hello: ["Good {pod}, {name}. {hi} Today: {plan}. Let us begin.", "Good {pod}, {name}. {hi} About {min} minutes today.", "Good {pod}, {name}. {hi} Let us begin."],
+    first: ["Hello, {name}. I am {guide}. One plan a day. Here is today's.", "Good to meet you, {name}. Cards first, then a short read."],
+    back: ["Welcome back, {name}. We will keep today short.", "Welcome back, {name}. Same plan. Nothing piled up."],
+    nudge: ["{left} to go. About {min} minutes.", "Good progress. {left} to go."],
+    done: ["Well done, {name}. That is today's plan complete.", "Thank you for today. Until tomorrow."],
+    round: ["If you have five minutes, round {r} is prepared.", "Round {r} is ready when you are."],
+    rounds: ["Three rounds. Well done, {name}. Until tomorrow."],
+    book: ["You finished {book}. Well done, {name}. What shall we read next?"],
+    trial: ["Your free trial ends {date}. Then {price}, unless you cancel."],
+    lesson: ["Lesson {lesson}: {new} new words. Let us begin."]
+  },
+  cheeky: {
+    hello: ["{Pod}, {name}. {hi} {plan}. It isn't gonna do itself.", "{Pod}, {name}. {hi} About {min} minutes. You've done harder things before coffee.", "{Pod}, {name}. {hi} Let's get this over with. Kidding. Mostly."],
+    first: ["Hey {name}, I'm {guide}. One small plan a day. Here's today's.", "Hi {name}. Cards first. I'll keep it short, promise."],
+    back: ["Oh hey, look who's back. Easy start, promise.", "{name}! Thought you ghosted me. Today's plan, nothing extra."],
+    nudge: ["{left} to go. You've got this, I guess.", "{left} left. Not bad so far."],
+    done: ["Okay, not bad. Not bad at all.", "Done. Cool, I'm out. Same time tomorrow?"],
+    round: ["Round {r}? Only if you're feeling brave.", "Round {r}. Five minutes. Your call."],
+    rounds: ["Three rounds. Okay, show-off. See you tomorrow."],
+    book: ["You finished {book}. Okay, that's actually impressive, {name}. What's next?"],
+    trial: ["Heads up: your free trial ends {date}. Then {price}, unless you cancel."],
+    lesson: ["Lesson {lesson}. {new} new words. Let's go, I guess."]
+  },
+  hype: {
+    hello: ["Yo, {name}! {hi} {plan}. Let's go!", "{Pod}, {name}! {hi} {min} minutes. Let's ride it.", "{Pod}, {name}! {hi} New day. Let's go!"],
+    first: ["Hey {name}! I'm {guide}. One plan a day, and here's today's. Let's go!", "Day one, {name}! Tap the first row and we're off."],
+    back: ["There you are! Shake off the rust: {cards} cards.", "{name}! Welcome back. Easy start, let's go."],
+    nudge: ["{left} to go. Quick ones. Let's go.", "Keep it rolling. {left} left."],
+    done: ["Goal smashed. Love it.", "You are crushing it, {name}."],
+    round: ["Round {r}? You're warmed up. Let's ride it.", "Round {r}. Five minutes. Let's go!"],
+    rounds: ["Three rounds! You are crushing it. Keep it rolling tomorrow."],
+    book: ["You finished {book}! Huge, {name}. What are we reading next?"],
+    trial: ["Quick heads up: your free trial ends {date}. Then {price}, unless you cancel."],
+    lesson: ["Lesson {lesson}: {new} new words. Let's go!"]
+  }
+};
+// One line per situation a day (the same line all day, a different one tomorrow)
+function gLine(kind, vars = {}) {
+  const bank = LINES[guide().voice][kind] || LINES.classic[kind] || [""], d = localDay(), i = [...(d + kind)].reduce((a, c) => a + c.charCodeAt(0), 0) % bank.length;
+  const pod = partOfDay();
+  return withName(bank[i]).replace(/\{(\w+)\}/g, (m, k) => k === "pod" ? pod : k === "Pod" ? pod[0].toUpperCase() + pod.slice(1) : k === "hi" ? hiZh() + "！" : k === "guide" ? gName() : vars[k] != null ? vars[k] : "");
+}
+
+// ---- setup: six screens on a first open (existing users see the first and the last)
+const setupDone = () => !!store.get("radical-setup", null);
+function setupScreen(existing) {
+  if ($("setup")) return;
+  const S = el("div", "setup"); S.id = "setup"; S.setAttribute("role", "dialog"); document.body.append(S); nativeOrient("setup");
+  const steps = existing ? ["guide", "yours"] : ["guide", "chinese", "know", "skills", "target", "yours"];
+  const ans = { who: guideCfg().who, region, know: store.get("radical-know", ""), goal: goal.slice(), daily: dailyMax(), read: readGoal(), name: firstName() };
+  let i = 0;
+  const say = {
+    guide: existing ? "Hello again. Radical has a new look. Please choose your guide." : "Welcome to Radical. Please choose your guide.",
+    chinese: () => `Hello, I am ${gName()}. Let us set you up.`,
+    know: "So I can choose readings that suit you.",
+    skills: "Choose one or more. You may change this at any time.",
+    target: "Small and steady is best. You can always do more.",
+    yours: "There is much more you can adjust. You will find it all here, under the menu."
+  };
+  const lv = () => ans.region === "tw" ? ["TOCFL 2 to 3", "TOCFL 4", "TOCFL 5 and up"] : ["HSK 2 to 3", "HSK 4", "HSK 5 and up"];
+  const choice = (zh, t, sub, on, fn, cls = "") => { const b = el("button", "suopt" + (on ? " on" : "") + cls, `<span class="suzh" lang="zh">${zh}</span><span class="sut"><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="suck" aria-hidden="true">${on ? "✓" : ""}</i>`); b.type = "button"; b.onclick = fn; return b; };
+  const paint = () => {
+    const k = steps[i], body = el("div", "subody"); S.replaceChildren();
+    const top = el("div", "sutop");
+    top.append(i ? btn("‹ Back", "linkbtn suback", () => { i--; paint(); }) : el("span"), el("div", "sudots", steps.map((x, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")), el("span"));
+    const sp = el("div", "glrow"); sp.append(faceEl(ans.who, "sm"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(GUIDES[ans.who].zh))}</b><span>${esc(typeof say[k] === "function" ? say[k]() : say[k])}</span>`));
+    S.append(top, sp, body);
+    if (k === "guide") {
+      body.append(el("h2", "suh", "Pick your guide"));
+      const row = el("div", "guiderow");
+      GUIDE_ORDER.forEach(g => { const b = el("button", "gpick" + (ans.who === g ? " on" : "")); b.type = "button"; b.append(faceEl(g), el("span", "", `<span lang="zh">${esc(conv(GUIDES[g].zh))}</span>`)); b.onclick = () => { ans.who = g; paint(); }; row.append(b); });
+      const nm = el("input", "srcname suname"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = `Your first name (so ${conv(GUIDES[ans.who].zh)} can greet you)`; nm.value = ans.name; nm.autocomplete = "given-name";
+      nm.oninput = () => { ans.name = nm.value.trim(); };
+      body.append(row, nm);
+    } else if (k === "chinese") {
+      body.append(el("h2", "suh", "Which Chinese?"),
+        choice("简体", "Simplified", "Mainland China · 普通话", ans.region === "cn", () => { ans.region = "cn"; setRegion("cn"); paint(); }),
+        choice("繁體", "Traditional", "Taiwan · 國語", ans.region === "tw", () => { ans.region = "tw"; setRegion("tw"); paint(); }));
+    } else if (k === "know") {
+      const L = lv();
+      body.append(el("h2", "suh", "How much do you know?"),
+        choice("零", "Just starting", "Starter lessons, one step at a time", ans.know === "start", () => { ans.know = "start"; paint(); }),
+        choice("百", "A few hundred words", L[0], ans.know === "few", () => { ans.know = "few"; paint(); }),
+        choice("千", "About a thousand", L[1], ans.know === "thousand", () => { ans.know = "thousand"; paint(); }),
+        choice("萬", "Several thousand", L[2], ans.know === "several", () => { ans.know = "several"; paint(); }));
+    } else if (k === "skills") {
+      const tog = m => () => { ans.goal = ans.goal.includes(m) ? (ans.goal.length > 1 ? ans.goal.filter(x => x !== m) : ans.goal) : MODES.filter(x => x === m || ans.goal.includes(x)); paint(); };
+      body.append(el("h2", "suh", "What do you want to practice?"),
+        choice("讀", "Read", "See the word, recall sound and meaning", ans.goal.includes("read"), tog("read")),
+        choice("寫", "Write", "Draw it from memory", ans.goal.includes("write"), tog("write")),
+        choice("聽", "Listen", "Hear it, type what you heard", ans.goal.includes("listen"), tog("listen")));
+    } else if (k === "target") {
+      const grid = (vals, cur, mins, set) => { const g = el("div", "sugrid"); vals.forEach((v, j) => { const b = el("button", "sunum" + (v === cur ? " on" : ""), `<b>${v}</b><small>~${mins[j]} min</small>`); b.type = "button"; b.onclick = () => { set(v); paint(); }; g.append(b); }); return g; };
+      body.append(el("h2", "suh", "Your daily target"), el("p", "sulab", "Cards a day"), grid([10, 20, 30], ans.daily, [4, 8, 12], v => ans.daily = v),
+        el("p", "sulab", "Words read a day"), grid([100, 200, 500], ans.read, [2, 4, 10], v => ans.read = v));
+    } else {
+      body.append(el("h2", "suh", "Make it yours"));
+      const pic = el("button", "supic"); pic.type = "button";
+      pic.innerHTML = `<span class="suphead"><b>Radical</b><i>☰</i></span><span class="sumenu"><span><b lang="zh">設</b>Settings</span><span><b lang="zh">信</b>Send feedback</span><span><b lang="zh">部</b>About</span></span><span class="suchips"><i>Looks</i><i>Voice &amp; speed</i><i>Daily goal</i><i>Your guide</i><i>Flash cards</i><i>Sounds</i></span>`;
+      pic.onclick = () => { S.hidden = true; setupScreen.back = () => { S.hidden = false; }; openSettings(false); };
+      body.append(pic, el("p", "note", "Tap it to look around now. Back brings you here."));
+    }
+    const last = i === steps.length - 1, ok = k !== "know" || ans.know;
+    const next = btn(last ? "Start learning" : "Next", last ? "btn wide sugo gold" : "btn wide sugo", () => { if (!ok) return; if (k === "guide") { store.set("radical-first-name", ans.name); setGuide({ who: ans.who }); } if (last) finish(); else { i++; paint(); } });
+    next.disabled = !ok; S.append(next);
+  };
+  const finish = () => {
+    if (!existing) {
+      store.set("radical-know", ans.know); store.set("radical-goal", ans.goal); goal = ans.goal.slice();
+      goalRules(); store.set("radical-daily", ans.daily); store.set("radical-read-goal", ans.read); noteGoal();
+      store.set("radical-goal-asked", true); store.set("radical-common-asked", true); store.set("radical-region-asked", true); store.set("radical-tour-seen", true);
+      if (ans.know === "start") { store.set("radical-beginner", true); startCourse({ sys: "starter", level: 1, lesson: 1 }, true); openLevel("Starter 1"); }
+      else { const sys = ans.region === "tw" ? "tocfl" : "hsk", n = { few: 2, thousand: ans.region === "tw" ? 4 : 3, several: 5 }[ans.know] || 2; openLevel(LEVELS[sys].name(n)); }
+    }
+    store.set("radical-setup", { at: Date.now(), v: 1 }); store.set("radical-palette", palette);
+    S.remove(); nativeOrient(tab); updateCounts(); paintDock(); setTimeout(() => openToday(true), 150);
+  };
+  paint();
+}
+
+// ---- reading: what you read last (the plan's reading line follows it; a course only when you pick one)
+// radical-reading {hid, kind, book, bn, title, story: {sys, level, lesson} | {deck, i}, day}
+const readNow = () => store.get("radical-reading", null);
+function noteReading(h) {
+  if (!h || h.kind === "list") return;
+  const r = readNow(), d = localDay(), st = storyOf(h);
+  if (r && r.hid === h.id && r.day === d) return;
+  store.set("radical-reading", { hid: h.id, kind: h.kind, book: h.book || "", bn: h.bn || 0, title: histName(h), story: st, day: d });
+  const c = courseNow(); if (c && c.on && !(st && st.sys === c.sys)) { c.on = false; store.set("radical-course", c); }  // you went back to your own reading: it's the plan again
+}
+// Today's credit per text, so a plan row knows when its text was read
+function planRead(n) {
+  const h = curHist(); if (!h) return;
+  const d = localDay(), r = store.get("radical-read-by", null), by = r && r.day === d ? r.by : {};
+  by[h.id] = (by[h.id] || 0) + n; store.set("radical-read-by", { day: d, by }); noteReading(h);
+  clearTimeout(planRead.t); planRead.t = setTimeout(planChanged, 400);
+}
+const readToday = hid => { const r = store.get("radical-read-by", null); return r && r.day === localDay() ? r.by[hid] || 0 : 0; };
+const wordsIn = t => Math.max(1, Math.round(hanIn(t) / 1.7));
+const textOf = h => h ? h.text || (h.doc ? (h.doc.pages || [])[h.doc.i || 0] || "" : "") : "";
+const readEnough = h => !!h && readToday(h.id) >= Math.min(readGoal(), Math.max(10, wordsIn(textOf(h)) * .6));
+// Stories in a series: the Starter stories (by deck), and the course lessons' stories
+function storyOf(h) {
+  if (!h || h.kind !== "story") return null;
+  if (h.lesson) return h.lesson;
+  const ss = (storyLoad && storyCache) || null, i = ss ? ss.findIndex(x => conv(x.t) === h.title || x.t === h.title) : -1;
+  return i >= 0 ? { deck: ss[i].deck, i } : null;
+}
+let storyCache = null;
+loadStories().then(j => { storyCache = j.stories || []; });
+
+// ---- courses (only when picked): Starter 1-5 (10 lessons each, with stories), TOCFL 1-7 and HSK 1-7 (10 words a lesson;
+// stories for levels 1 to 4, made once on the server and shared)
+const COURSE_SYS = { starter: "Starter", tocfl: "TOCFL", hsk: "HSK" };
+const courseNow = () => { const c = store.get("radical-course", null); return c && COURSE_SYS[c.sys] ? c : null; };
+const courseL = c => c.sys === "starter" ? `Starter ${c.level}` : LEVELS[c.sys].name(c.level);
+const courseName = c => `${courseL(c)} · Lesson ${c.lesson}`;
+const courseStory = c => c.sys === "starter" || c.level <= 4;
+async function courseLessons(c) {
+  if (c.sys === "starter") return 10;
+  await loadLevels(c.sys); return Math.ceil(((levelData[courseL(c)] || []).length || 10) / 10);
+}
+function startCourse(c, quiet) {
+  store.set("radical-course", { sys: c.sys, level: c.level, lesson: c.lesson || 1, on: true, did: {}, day: localDay() });
+  if (c.sys !== "starter") openLevelQuiet(courseL(c));
+  store.set("radical-today-read", null); if (!quiet) planChanged(true);
+}
+function openLevelQuiet(L) { setLevels([...new Set([...levelsOn(), L])]); loadLevels(levelSys(L)); }
+// A lesson's ten words as cards-to-be (the same shape as Starter's, so Meet and Quiz work on both)
+async function courseEntries(c) {
+  if (c.sys === "starter") return lessonEntries(`${c.level}-${c.lesson}`);
+  const L = courseL(c); await loadLevels(c.sys);
+  const all = levelData[L] || [], xs = all.slice((c.lesson - 1) * 10, c.lesson * 10);
+  await ensure(xs.map(x => x.word).join(""));
+  return xs.map((x, k) => { const d = dictInfo(x.word); return { w: x.word, s: x.s, p: [d.pinyin || "", d.pinyin || ""], m: d.meaning || "", ex: [], no: (c.lesson - 1) * 10 + k + 1, deck: L }; });
+}
+async function courseNear(c, es) {
+  if (c.sys === "starter") { await loadStarter(); return [...new Set(starterMap.values())].filter(x => x.no <= es[es.length - 1].no + 30); }
+  const L = courseL(c), all = levelData[L] || [], lo = Math.max(0, (c.lesson - 1) * 10 - 20), xs = all.slice(lo, lo + 50);
+  await ensure(xs.map(x => x.word).join(""));
+  return xs.map(x => { const d = dictInfo(x.word); return { w: x.word, p: [d.pinyin || "", d.pinyin || ""], m: d.meaning || "" }; }).filter(x => x.m && x.p[0]);
+}
+const courseDid = (c, step) => !!((c.did || {})[c.lesson] || {})[step];
+function courseMark(step) {
+  const c = courseNow(); if (!c) return;
+  c.did = c.did || {}; c.did[c.lesson] = { ...(c.did[c.lesson] || {}), [step]: localDay() }; store.set("radical-course", c); planChanged();
+}
+// The lesson moves on the next day once its words and story are done
+async function courseRoll() {
+  const c = courseNow(); if (!c || c.day === localDay()) return;
+  c.day = localDay();
+  if (courseDid(c, "quiz") && (courseDid(c, "story") || !courseStory(c))) {
+    const n = await courseLessons(c);
+    if (c.lesson < n) c.lesson++; else if (c.sys === "starter" && c.level < 5 || c.level < 7) { c.level++; c.lesson = 1; if (c.sys !== "starter") openLevelQuiet(courseL(c)); else openLevelQuiet(`Starter ${c.level}`); }
+  }
+  store.set("radical-course", c);
+}
+// Meet then Quiz, on the lesson page; then back to Today
+async function courseWords() {
+  const c = courseNow(); if (!c || !payOk("cards")) return;
+  const es = await courseEntries(c); if (!es.length) { toast("The lesson didn't load. Pull down to try again.", 3000); return; }
+  lessonWords(es); const near = await courseNear(c, es), id = courseName(c);
+  pathMeet(id, { es, title: id, done: () => { courseMark("meet"); pathQuiz(id, { es, near, title: id, done: () => { courseMark("quiz"); lessonDone(id); } }); } });
+}
+function lessonDone(id) {
+  $("pathTitle").textContent = id; const card = $("pathCard"), box = el("div", "finacts");
+  box.append(btn("Back to today", "btn wide", () => { if (stack.length) history.back(); setTimeout(() => openToday(), 80); }));
+  card.replaceChildren(el("p", "pathok", "Lesson words done"), box); $("pathBar").replaceChildren(); $("pathScreen").scrollTop = 0;
+}
+async function courseStoryOpen(c = courseNow(), quiet) {
+  if (!c) return null;
+  if (c.sys === "starter") {
+    const L = await loadLessons(), s = L[`${c.level}-${c.lesson}`]; if (!s) { if (!quiet) toast("The story didn't load. Pull down to try again.", 3000); return null; }
+    if (!quiet) openStory(conv(s.text), conv(s.t), { sys: c.sys, level: c.level, lesson: c.lesson });
+    return conv(s.t);
+  }
+  if (!courseStory(c)) return null;
+  const s = await lessonStory(c.sys, c.level, c.lesson, quiet); if (!s) return null;
+  if (!quiet) openStory(conv(s.text), conv(s.title), { sys: c.sys, level: c.level, lesson: c.lesson, en: s.en });
+  return conv(s.title);
+}
+function openStory(text, title, lesson) {
+  if (stack.length) { stack.length = 0; }
+  setText(text, false, "story", title);
+  const h = curHist(); if (h && lesson) { h.lesson = lesson; if (lesson.en) h.en = lesson.en; saveHistory(); noteReading(h); paintTextHead(); }
+}
+const storyKey = (sys, level, lesson) => `${sys}|${level}|${lesson}`;
+async function lessonStory(sys, level, lesson, quiet) {
+  const cache = store.get("radical-lessons", {}), k = storyKey(sys, level, lesson);
+  if (cache[k]) return cache[k];
+  if (!session) { if (!quiet) signInSheet({ why: "read lesson stories" }); return null; }
+  try {
+    const r = await claude({ action: "lessonstory", sys, level, lesson });
+    if (!r || !r.text) return null;
+    cache[k] = { title: r.title, en: r.en || "", text: r.text }; const ks = Object.keys(cache); if (ks.length > 60) delete cache[ks[0]];
+    store.set("radical-lessons", cache); return cache[k];
+  } catch (e) { if (!quiet) toast(esc(e.message), 3000); return null; }
+}
+
+// ---- the plan for today. Cards: Today's flash cards (your learning focus, every deck you study). Reading: the course
+// lesson when a course is on; else re-read what you read last and go on (the next page, the next story); frozen for
+// the day when Today first opens (radical-today-read), so a row never changes under you.
+const EMPTY = { rows: [] };
+function readRows() {
+  const d = localDay(), fr = store.get("radical-today-read", null);
+  if (fr && fr.day === d) return fr.rows;
+  const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);
+  if (c && c.on) {
+    rows.push({ k: "lesson", c: { ...c } });
+    if (courseStory(c)) rows.push({ k: "lstory", c: { ...c } });
+  } else if (nx && nx.day < d) {
+    rows.push({ k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
+  } else if (r && r.book && books.list[r.book] && !books.list[r.book].ended) {
+    const h = textHistory.find(x => x.id === r.hid) || bookPages(r.book).slice(-1)[0];
+    if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read page ${h.bn}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
+    rows.push({ k: "addpage", book: r.book, n: (books.list[r.book].pages || 0) + 1 });
+  } else if (r && r.story && storyCache) {
+    const h = textHistory.find(x => x.id === r.hid);
+    if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read ${h.title || histName(h)}`, sub: dayWordOf(r.day) });
+    const n = nextStory(r.story); if (n) rows.push({ k: "nextstory", st: n.st, title: n.title });
+  } else if (r && r.hid && textHistory.some(x => x.id === r.hid) && r.day >= localDay(Date.now() - 3 * DAY)) {
+    rows.push({ k: "read", hid: r.hid, title: `Read ${readGoal()} words`, sub: r.title });
+  } else rows.push({ k: "read", title: `Read ${readGoal()} words`, sub: beginnerish() ? "A beginner story" : "Something new" });
+  store.set("radical-today-read", { day: d, rows }); return rows;
+}
+const dayWordOf = day => day === localDay() ? "today" : day === localDay(Date.now() - DAY) ? "yesterday" : "last time";
+function nextStory(st) {
+  if (st.sys) { return { st: { ...st, lesson: st.lesson + 1 }, title: `${COURSE_SYS[st.sys]} ${st.level} · Lesson ${st.lesson + 1} story` }; }
+  const ss = storyCache || [], x = ss[st.i + 1]; return x ? { st: { deck: x.deck, i: st.i + 1 }, title: conv(x.t) } : null;
+}
+function planNow() {
+  const ws = todayPlan(), done = doneToday(), left = dueCount(), total = Math.min(dailyMax(), done.size + left);
+  const t = store.get("radical-days", {})[localDay()] || {};
+  const items = [];
+  const hasWords = myWords.length || levelsOn().length;
+  items.push({ k: "cards", t: "Flash cards", s: total ? `${Math.min(done.size, total)} of ${total} · ${goal.map(m => HOW_NAME[m]).join(" · ")}` : hasWords ? "All caught up" : "Pick a deck to start",
+    n: Math.min(done.size, total), of: total, done: !!t.q || (!left && hasWords && (done.size > 0 || !total)), sess: !!savedSession() });
+  readRows().forEach(r => items.push(rowState(r)));
+  const read = t.w || 0, rdone = items.filter(x => x.k !== "cards").every(x => x.done);
+  if (rdone && read < readGoal()) items.push({ k: "more", t: `Read ${num(readGoal() - read)} more words`, s: "Anything you like", n: read, of: readGoal(), done: false });
+  const all = items.every(x => x.done) && goalMet(t);
+  return { items, all, done: items.filter(x => x.done).length, ws };
+}
+function rowState(r) {
+  const d = localDay(), x = { ...r, k: r.k };
+  if (r.k === "lesson") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · 10 new words · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") }); }
+  else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
+  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) }); }
+  else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
+  else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) }); }
+  else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
+  else { const w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g }); }
+  return x;
+}
+const sameStory = (a, b) => !!a && !!b && (a.sys ? a.sys === b.sys && a.level === b.level && a.lesson === b.lesson : a.deck === b.deck && a.i === b.i);
+// Doing a row
+async function doRow(x, from) {
+  todayFrom = from || "today";
+  if (x.k === "cards") {
+    if (!x.of && !myWords.length) { setTab("wordsScreen"); openSets(); return; }
+    if (x.sess) { setTab("wordsScreen"); return; }
+    const was = revHow; revHow = howKey(goal); todayRun = "cards";
+    try { await openReview("today"); } finally { revHow = was; }
+    return;
+  }
+  if (x.k === "lesson") { courseWords(); return; }
+  if (x.k === "lstory") { const ok = await courseStoryOpen(x.c); return ok; }
+  if (x.k === "reread") { const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); else setTab("readScreen"); return; }
+  if (x.k === "addpage") { books.last = x.book; saveBooks(); paintBookChip(); newText(); return; }
+  if (x.k === "nextstory") { openSeries(x.st); return; }
+  if (x.k === "next") { runPick(x.pick, true); return; }
+  if (x.k === "more" || x.k === "read") { const h = x.hid && textHistory.find(y => y.id === x.hid); if (h) openHistory(h); else if (beginnerish()) openExplore("beg"); else newText(); }
+}
+function newText() { stack.length = 0; setTab("readScreen"); $("addPanel").open = true; $("readScreen").scrollTop = 0; setTimeout(() => { try { $("srcIn").focus(); } catch (e) {} }, 250); }
+async function openSeries(st) {
+  if (st.sys) { const s = await lessonStory(st.sys, st.level, st.lesson); if (s) openStory(conv(s.text), conv(s.title), { ...st, en: s.en }); return; }
+  const ss = (await loadStories()).stories || [], x = ss[st.i]; if (x) setText(conv(x.text), false, "story", conv(x.t));
+}
+let todayFrom = "", todayRun = null;
+// ---- rounds 二 and 三 after the plan: picks from today, each ticked off when done
+const ROUNDS = ["二", "三"];
+function roundState() { const r = store.get("radical-rounds", null); return r && r.day === localDay() ? r : { day: localDay(), r: {}, done: [] }; }
+function roundItems(n) {
+  const today = [...doneToday()].map(findWord).filter(Boolean), r = readNow(), h = r && textHistory.find(x => x.id === r.hid);
+  const tough = today.filter(w => w.srs).sort((a, b) => ((b.srs.lapses || 0) - (a.srs.lapses || 0)) || ((a.srs.ivl || 0) - (b.srs.ivl || 0))).slice(0, 3);
+  const items = [];
+  if (n === 0) {
+    if (h) items.push({ id: "reread", zh: "讀", t: `Read ${h.bn ? `page ${h.bn}` : "it"} again`, s: `${esc(r.book || r.title || "")}`, hid: h.id });
+    if (today.length >= 3) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
+    if (tough.length) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
+    items.push({ id: "more10", zh: "十", t: "10 more flash cards", s: "Coming up soonest" });
+  } else {
+    items.push({ id: "read2", zh: "書", t: r && r.book ? `One more page of ${r.book}` : `Read ${readGoal()} more words`, s: "Anything you like" });
+    items.push({ id: "more10b", zh: "十", t: "10 more flash cards", s: "Coming up soonest" });
+    if (today.length >= 3) items.push({ id: "write2", zh: "寫", t: "Write 3 of today's words", s: "From memory", ws: shuffle(today.slice()).slice(0, 3).map(w => w.word) });
+  }
+  return items.slice(0, 3);
+}
+function roundMark(id) {
+  const s = roundState(); s.done = [...new Set([...(s.done || []), id])]; store.set("radical-rounds", s);
+  const n = s.cur || 0, its = (s.r[n] || []); if (its.length && its.every(x => s.done.includes(x))) { s.sealed = [...new Set([...(s.sealed || []), n])]; s.cur = n + 1; store.set("radical-rounds", s); play("ring"); }
+  planChanged();
+}
+async function doRoundItem(x) {
+  todayFrom = "round"; const ws = (x.ws || []).map(findWord).filter(Boolean);
+  if (x.id === "reread") { roundReading = { id: x.id, w0: readToday(x.hid), hid: x.hid }; const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
+  if (x.id === "read2") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const r = readNow(); if (r && r.book) doRow({ k: "addpage", book: r.book, n: (books.list[r.book] || {}).pages + 1 }); else newText(); return; }
+  if (x.id === "more10" || x.id === "more10b") { todayRun = "r:" + x.id; await openReview("learning", 10); return; }
+  const was = revHow; revHow = x.id === "listen" ? "listen" : "write"; todayRun = "r:" + x.id;
+  try { await openReviewWith(ws, null); } finally { revHow = was; }
+}
+let roundReading = null;
+// The finish screen of a session started from Today (the tag in todayRun)
+function todayFinish(ended, acts) {
+  const tag = todayRun; todayRun = null; if (!tag) return false;
+  if (!ended && tag.startsWith("r:")) roundMark(tag.slice(2));
+  if (guideOn()) acts.prepend(btn(`Back to ${conv(guide().zh)}`, "btn wide", () => { history.back(); setTimeout(() => openToday(), 80); }));
+  return true;
+}
+// ---- the screen
+let todayOpenNow = false;
+function openToday(auto) {
+  if (!guideOn()) return;
+  store.set("radical-today-seen", localDay()); courseRoll().then(() => {
+    stack.length = 0; endSession(); if (reading) stopReading();
+    tab = "todayScreen"; showOnly("todayScreen"); todayOpenNow = true; document.querySelectorAll("[data-tab]").forEach(b => b.removeAttribute("aria-current"));
+    $("todayScreen").classList.remove("folding"); renderToday(); $("todayScreen").scrollTop = 0; paintDock();
+    dockDot(false);
+  });
+}
+function hideToday() {
+  const s = $("todayScreen"); s.classList.add("folding"); feel("tap");
+  setTimeout(() => { s.classList.remove("folding"); todayOpenNow = false; setTab("readScreen"); paintDock(); const d = $("guideDock"); if (d) { d.classList.remove("land"); void d.offsetWidth; d.classList.add("land"); } }, 380);
+}
+const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+function renderToday() {
+  const box = $("todayBody"); if (!box) return;
+  const p = planNow(), t = store.get("radical-days", {})[localDay()] || {}, rs = roundState(), g = guide();
+  $("todayDate").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", " ·");
+  box.replaceChildren();
+  // the guide: face and one line
+  const lineTxt = todayLine(p, rs), gl = el("div", "glrow tguide");
+  gl.append(faceEl(g.key, "big"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${lineTxt}</span>`));
+  const hide = btn("", "hpill", hideToday); hide.innerHTML = `Hide <span lang="zh">${esc(conv(g.zh))}</span> ⌄`;
+  box.append(el("div", "hhead"), gl); box.firstChild.append(hide);
+  // the plan, or (done) a bar for it and the next round
+  if (p.all) {
+    const db = el("button", "donebar noink"); db.type = "button";
+    db.innerHTML = `<i class="dcb">✓</i><b>Today's plan</b><span>${esc(p.items.map(x => x.t).join(" · "))}</span><em>${p.items.length}/${p.items.length}</em>`;
+    db.onclick = () => { db.classList.toggle("open"); list.hidden = !list.hidden; };
+    const list = planList(p, true); list.hidden = true;
+    box.append(db, list, roundsBox(rs));
+    planDoneOnce();
+  } else {
+    const hero = el("div", "thero"), head = el("div", "thhead");
+    const chip = btn("", "pchip", plansSheet); chip.innerHTML = `Plan: <b>${esc(planTitle())}</b> <i>⌄</i>`;
+    head.append(chip, el("span", "tcount", `${p.done}<small>/${p.items.length}</small>`));
+    hero.append(head, el("p", "anyo", "Any order"), planList(p));
+    const nx = p.items.find(x => !x.done);
+    if (nx) { const b = el("button", "bigbtn noink"); b.type = "button"; b.innerHTML = `${esc(bigLabel(nx))}<small>${esc(nx.k === "cards" && nx.of ? `about ${Math.max(1, Math.round((nx.of - nx.n) * .4))} min` : nx.s || "")}</small>`; b.onclick = () => doRow(nx); hero.append(b); }
+    box.append(hero);
+  }
+  box.append(weekRow(), tallyTiles());
+  inkify(box);
+}
+function planTitle() { const c = courseNow(); if (c && c.on) return courseName(c); const r = readNow(); return r ? (r.book || r.title || "Your reading") : "Your day"; }
+function bigLabel(x) {
+  if (x.k === "cards") return x.sess ? "Resume flash cards" : x.of ? (x.n ? `Finish the last ${x.of - x.n} flash cards` : `Start ${x.of} flash cards`) : x.t;
+  if (x.k === "lesson") return `Start lesson ${x.c.lesson}`;
+  if (x.k === "addpage") return `Add page ${x.n}`;
+  return x.t;
+}
+function todayLine(p, rs) {
+  const days = store.get("radical-days", {}), keys = Object.keys(days).filter(k => k < localDay() && dayUsed(days[k])).sort(), lastDay = keys[keys.length - 1];
+  const away = lastDay ? dayGap(lastDay, localDay()) : 0, c = courseNow();
+  const tr = trialLine(); if (tr) return esc(tr);
+  if (p.all) { const k = (rs.sealed || []).length; return esc(k >= 2 ? gLine("rounds") : k === 1 || p.items.length ? (k ? gLine("round", { r: ROUNDS[Math.min(k, 1)] }) : gLine("done") + " " + gLine("round", { r: "二" })) : gLine("done")); }
+  if (p.done) return esc(gLine("nudge", { left: `${p.items.length - p.done} of ${p.items.length}`, min: 5 }));
+  if (!lastDay) return esc(gLine("first"));
+  const ai = aiLine(); if (ai) return esc(`${greetHead()} ${ai}`);
+  if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
+  if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: 10 }).replace(/^Lesson/, "Lesson")}`);
+  const plan = p.items.map(x => x.t.replace(/^Flash cards$/, `${p.items[0].of} cards`)).slice(0, 2).join(", then ").toLowerCase().replace(/^\w/, m => m.toUpperCase());
+  return esc(gLine("hello", { plan, min: Math.max(5, Math.round((p.items[0].of || 10) * .4 + 5)) }));
+}
+const greetHead = () => withName(`Good ${partOfDay()}, {name}.`) + ` ${hiZh()}！`;
+function planList(p, quiet) {
+  const list = el("div", "tlist");
+  p.items.forEach(x => {
+    const b = el("button", "trow" + (x.done ? " done" : "")); b.type = "button";
+    const icon = { cards: "練", lesson: "課", lstory: "故", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
+    b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b>${esc(x.t)}</b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="tbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${x.done ? "✓" : x.add ? "＋" : "›"}</i>`;
+    b.onclick = () => doRow(x); list.append(b);
+    if (x.k === "cards" && p.ws && p.ws.size && !quiet) list.append(wordsDrop(p));
+  });
+  return list;
+}
+// "See today's N words": tap one to look (no card, no grading)
+function wordsDrop(p) {
+  const wrap = el("div", "tdrop"), all = [...p.ws].map(findWord).filter(Boolean), done = doneToday();
+  const link = btn(`See today's ${all.length} words ▾`, "linkbtn seel"), list = el("div", "tdlist"); list.hidden = true;
+  link.onclick = async () => {
+    list.hidden = !list.hidden; link.textContent = `See today's ${all.length} words ${list.hidden ? "▾" : "▴"}`; if (list.hidden || list.childElementCount) return;
+    await ensure(all.map(w => conv(w.word)).join(""));
+    const looked = store.get("radical-looked", {}), lk = looked.day === localDay() ? looked.w || [] : [];
+    [...all.filter(w => !done.has(w.word)), ...all.filter(w => done.has(w.word))].forEach(w => {
+      const r = el("button", "tdrow" + (done.has(w.word) ? " fin" : "")); r.type = "button";
+      r.innerHTML = `<b lang="zh">${esc(conv(w.word))}</b><span><i>${pyWordHTML(wPinyin(w))}</i><small>${esc(wMeaning(w))}</small></span><em>${done.has(w.word) ? "✓" : lk.includes(w.word) ? "👁" : "›"}</em>`;
+      r.onclick = () => { const L = store.get("radical-looked", {}), a = L.day === localDay() ? L.w || [] : []; store.set("radical-looked", { day: localDay(), w: [...new Set([...a, w.word])] }); openLook([w]); };
+      list.append(r);
+    });
+  };
+  wrap.append(link, list); return wrap;
+}
+function roundsBox(rs) {
+  const k = Math.min(rs.cur || 0, 2), hero = el("div", "thero rounds");
+  const seals = el("div", "seals noink"); ["一", ...ROUNDS].forEach((z, i) => seals.append(el("i", "seal " + (i === 0 || i <= (rs.sealed || []).length ? "fin" : i === k + 1 ? "cur" : "fut"), z)));
+  if (k >= 2) { hero.append(el("div", "thhead noink", `<span class="eyebrow">Three rounds today</span>`), seals); return hero; }
+  const items = roundItems(k); rs.r[k] = rs.r[k] || items.map(x => x.id); store.set("radical-rounds", rs);
+  const head = el("div", "thhead noink"); head.append(el("span", "eyebrow", `Round ${ROUNDS[k]} · about 5 min`), seals); hero.append(head);
+  const list = el("div", "tlist");
+  items.forEach(x => { const on = (rs.done || []).includes(x.id), b = el("button", "trow r2" + (on ? " done" : "")); b.type = "button";
+    b.innerHTML = `<i class="ri" lang="zh">${x.zh}</i><span class="tt"><b>${esc(x.t)}</b><small>${x.s}</small></span><i class="tick">${on ? "✓" : "›"}</i>`; b.onclick = () => doRoundItem(x); list.append(b); });
+  const nx = items.find(x => !(rs.done || []).includes(x.id)), go = el("button", "bigbtn gold noink"); go.type = "button";
+  go.innerHTML = `Start round ${ROUNDS[k]}<small>${items.length} picked · about 5 min</small>`; if (nx) go.onclick = () => doRoundItem(nx); else go.disabled = true;
+  hero.append(list, go); return hero;
+}
+function weekRow() {
+  const d = store.get("radical-days", {}), row = el("div", "week"), now = new Date(Date.now() - dayEndNow() * 36e5), dow = (now.getDay() + 6) % 7;
+  for (let i = 0; i < 7; i++) {
+    const day = localDay(Date.now() - (dow - i) * DAY), v = d[day], cls = day > localDay() ? "" : goalMet(v, day) ? "ok" : goalHalf(v, day) === "cards" ? "hc" : goalHalf(v, day) ? "hr" : day === localDay() ? "tod" : "";
+    row.append(el("div", "wd", `<i class="${cls}${day === localDay() ? " tod" : ""}">${cls === "ok" ? "✓" : ""}</i>${"MTWTFSS"[i]}`));
+  }
+  const wrap = el("div", "weekwrap"); wrap.append(row, el("div", "wkey", `<span><i class="hr"></i>reading</span><span><i class="hc"></i>cards</span>`)); return wrap;
+}
+function tallyTiles() {
+  const t = store.get("radical-days", {})[localDay()] || {}, st = wordStages(), d = localDay();
+  const mast = [...st.learned.values()].filter(v => String(v) === d).length, seen = [...st.seen.values()].filter(v => String(v) === d).length;
+  const g = el("div", "ttiles");
+  [["c", t.c || 0, "cards today"], ["mz", mast, "mastered"], ["n", seen, "first seen"]].forEach(([c, n, l]) => g.append(el("div", "ttile " + c, `<b>${num(n)}</b><span>${l}</span>`)));
+  return g;
+}
+// The plan just got done: once a day, a burst; on day one, after it, the pay ask (never mid-card)
+function planDoneOnce() {
+  const d = localDay(); if (store.get("radical-plan-done", "") === d) return;
+  store.set("radical-plan-done", d);
+  setTimeout(() => { todayBurst({ label: "Today's plan done" }); }, 400);
+  const first = store.get("radical-first-day", d);
+  if (first === d && payOn() && !unlocked() && rcAvail()) setTimeout(() => { if (!document.querySelector(".sheet")) payCard({ day0: true }); }, 4200);
+}
+// Something changed (a card, a line read, a page added): repaint Today or the dock, and catch the plan finishing
+function planChanged(reset) {
+  if (reset) store.set("radical-today-read", null);
+  if (!guideOn()) return;
+  if ($("todayScreen") && !$("todayScreen").hidden) renderToday();
+  paintDock();
+  const p = planNow(); if (p.all && store.get("radical-plan-done", "") !== localDay() && $("reviewScreen").hidden) { dockDot(true); planDoneOnce(); }
+  if (roundReading) { const rr = roundReading, now = rr.hid ? readToday(rr.hid) : (store.get("radical-days", {})[localDay()] || {}).w || 0; if (now - rr.w0 >= Math.min(60, readGoal() / 2)) { roundReading = null; roundMark(rr.id); } }
+}
+// ---- the face on every other screen: bottom right, with a gold ring for the plan; tap: Today, or (mid-task) a sheet
+function paintDock() {
+  let d = $("guideDock");
+  if (!d) { d = el("button", "gdock"); d.id = "guideDock"; d.type = "button"; d.setAttribute("aria-label", "Your guide: today's plan"); d.onclick = dockTap; document.body.append(d); d._who = ""; }
+  const on = guideOn() && !$("setup") && $("todayScreen") && $("todayScreen").hidden && !document.querySelector(".sheet.planmid");
+  d.hidden = !on; document.body.classList.toggle("hasdock", on); if (!on) return;
+  if (d._who !== guide().key) { d._who = guide().key; d.replaceChildren(faceEl(guide().key), el("i", "gdot")); d.insertAdjacentHTML("afterbegin", '<svg class="gring" viewBox="0 0 40 40" aria-hidden="true"><circle class="g0" cx="20" cy="20" r="19" pathLength="100"/><circle class="g1" cx="20" cy="20" r="19" pathLength="100" stroke-dasharray="0 100"/></svg>'); }
+  const p = planNow(), f = p.items.length ? Math.round(100 * p.done / p.items.length) : 0;
+  d.querySelector(".g1").setAttribute("stroke-dasharray", `${f} 100`);
+  d.classList.toggle("oncard", !$("reviewScreen").hidden);
+  dockPlace();
+}
+function dockDot(on) { store.set("radical-dock-dot", on ? localDay() : ""); const d = $("guideDock"); if (d) d.classList.toggle("dot", on && todayFrom !== ""); }
+function dockPlace() {
+  const d = $("guideDock"); if (!d || d.hidden) return;
+  const bar = $("revBar"), card = !$("reviewScreen").hidden && bar && bar.childElementCount;
+  if (card) { const r = bar.getBoundingClientRect(); d.style.bottom = `${Math.max(8, innerHeight - r.bottom + 12)}px`; bar.classList.add("hasdock"); }
+  else { d.style.bottom = ""; if (bar) bar.classList.remove("hasdock"); }
+}
+function dockTap() {
+  feel("tap"); dockDot(false);
+  const mid = !$("reviewScreen").hidden ? "card" : (!$("readScreen").hidden && $("src").value.trim()) || stack.length ? "read" : "";
+  if (!mid) { openToday(); return; }
+  planSheet(mid);
+}
+// Mid-task: the plan over what you're doing; nothing under it changes. Close by dragging down, tapping outside, or Back.
+function planSheet(mid) {
+  const sheet = el("div", "sheet planmid"), card = el("div", "sheetcard"), close = () => { sheet.classList.add("out"); setTimeout(() => { sheet.remove(); paintDock(); }, 220); };
+  const p = planNow(), g = guide();
+  const grab = el("div", "grab"); card.append(grab);
+  const head = el("div", "glrow"); head.append(faceEl(g.key, "sm"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${esc(planTitle())} · ${p.done} of ${p.items.length} done</span>`)); card.append(head);
+  card.append(planList(p, true));
+  card.append(btn(`Open today with ${conv(g.zh)}`, "btn outl wide", () => { sheet.remove(); openToday(); }));
+  const n = rq && rq.length ? rDone + 1 : 0;
+  card.append(btn(mid === "card" && n ? `Back to card ${n}` : mid === "card" ? "Back to cards" : "Back to reading", "btn wide", close));
+  let y0 = null; grab.onpointerdown = e => { y0 = e.clientY; grab.setPointerCapture(e.pointerId); };
+  grab.onpointermove = e => { if (y0 != null) card.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; };
+  grab.onpointerup = e => { if (y0 != null && e.clientY - y0 > 70) close(); else card.style.transform = ""; y0 = null; };
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.append(card); document.body.append(sheet); inkify(card); paintDock();
+}
+// ---- Plans: your reading and any course; + Start a course
+function plansSheet() {
+  const sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove(), c = courseNow(), r = readNow();
+  const head = el("div", "sheethead"); head.append(el("h3", "", "Your plans"), btn("✕", "iconbtn", close)); card.append(head);
+  const row = (zh, cls, em, title, sub, on, fn) => { const b = el("button", "bk" + (on ? " on" : "")); b.type = "button"; b.innerHTML = `<i class="bi ${cls}" lang="zh">${zh}</i><span class="bt"><em>${em}</em><b>${esc(title)}</b><small>${esc(sub)}</small></span><i class="bc">${on ? "✓" : ""}</i>`; b.onclick = fn; card.append(b); };
+  const own = !(c && c.on);
+  if (r) row("書", "bkb", "Your reading", r.book || r.title || "What you read last", r.book ? `Left off on page ${r.bn} · ${(books.list[r.book] || {}).pages + 1 || ""} next` : `Read ${dayWordOf(r.day)}`, own, () => { if (c) { c.on = false; store.set("radical-course", c); } planChanged(true); close(); });
+  else row("書", "bkb", "Your reading", "Anything you read", "Read something and it becomes your plan", own, () => { if (c) { c.on = false; store.set("radical-course", c); } planChanged(true); close(); });
+  if (c) row("課", "crs", "Course", `${courseL(c)}`, `Left off on Lesson ${c.lesson}`, !own, () => { c.on = true; store.set("radical-course", c); planChanged(true); close(); });
+  const add = btn("＋ Start a course", "bk add", () => { close(); courseSheet(); }); card.append(add);
+  card.append(el("p", "note snote", "Each plan keeps its place. Flash cards are shared."));
+  sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet);
+}
+function courseSheet() {
+  const sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove();
+  const c0 = courseNow(); let sys = c0 ? c0.sys : region === "tw" ? "tocfl" : "hsk", level = c0 ? c0.level : 1, lesson = 1, max = 10;
+  const paint = async () => {
+    card.replaceChildren();
+    const head = el("div", "sheethead"); head.append(el("h3", "", "Start a course"), btn("✕", "iconbtn", close)); card.append(head);
+    const seg = el("div", "seg2 three"); [["starter", "Starter"], ["tocfl", "TOCFL"], ["hsk", "HSK"]].forEach(([k, n]) => { const b = btn(n, "", () => { sys = k; level = 1; lesson = 1; paint(); }); b.setAttribute("aria-pressed", sys === k); seg.append(b); });
+    const lv = el("div", "lvls"); (sys === "starter" ? [1, 2, 3, 4, 5] : LEVEL_N).forEach(n => { const b = btn(sys === "hsk" && n === 7 ? "7–9" : String(n), "", () => { level = n; lesson = 1; paint(); }); b.setAttribute("aria-pressed", level === n); lv.append(b); });
+    max = await courseLessons({ sys, level }); lesson = Math.min(lesson, max);
+    const st = el("div", "step"), lab = el("b", "", `Lesson ${lesson}<small>10 words a lesson · ${max} lessons${courseStory({ sys, level }) ? " · with stories" : ""}</small>`);
+    const dn = btn("‹", "", () => { if (lesson > 1) { lesson--; lab.firstChild.textContent = `Lesson ${lesson}`; } }), up = btn("›", "", () => { if (lesson < max) { lesson++; lab.firstChild.textContent = `Lesson ${lesson}`; } });
+    st.append(dn, lab, up);
+    card.append(el("p", "cflab", "Course"), seg, el("p", "cflab", "Level"), lv, el("p", "cflab", "Start at"), st,
+      btn(`Start ${COURSE_SYS[sys]} ${sys === "hsk" && level === 7 ? "7–9" : level}`, "btn wide", () => { close(); startCourse({ sys, level, lesson }); if (sys === "starter") openLevelQuiet(`Starter ${level}`); }));
+  };
+  sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet); paint();
+}
+// ---- the book's end: at the bottom of a binder's newest page
+function bookEndRow(h) {
+  const b = books.list[h.book], row = el("div", "bookend");
+  if (b.ended) { row.append(el("p", "note", `The end of ${esc(h.book)}.`), btn("Not the end after all", "linkbtn", () => { delete b.ended; saveBooks(); planChanged(true); render(); })); return row; }
+  row.append(el("p", "note", `${esc(h.book)} · page ${h.bn} · your last page so far`),
+    btn(`＋ Add page ${h.bn + 1}`, "btn outl wide", () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }),
+    btn("✓ That was the last page", "btn ghost wide", () => { b.ended = Date.now(); saveBooks(); store.set("radical-today-read", null); render(); if (guideOn()) bookEndSheet(h.book); }));
+  return row;
+}
+function bookEndSheet(name) {
+  const sheet = el("div", "sheet"), card = el("div", "sheetcard bookendsheet"), close = () => sheet.remove(), g = guide();
+  const lv = storyLevel(), met = goalMet(store.get("radical-days", {})[localDay()] || null);
+  const head = el("div", "glrow"); head.append(faceEl(g.key), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${esc(gLine("book", { book: name }))}</span>`)); card.append(head);
+  const ch = (zh, t, sub, pick) => { const b = el("button", "suopt"); b.type = "button"; b.innerHTML = `<span class="suzh" lang="zh">${zh}</span><span class="sut"><b>${esc(t)}</b><small>${esc(sub)}</small></span><i class="suck">›</i>`; b.onclick = () => { close(); choose(pick, t); }; card.append(b); };
+  const choose = (pick, label) => {
+    if (met) { store.set("radical-next-read", { day: localDay(), pick, label }); toast(`Tomorrow's reading: ${esc(label)}`, 3000); return; }
+    store.set("radical-today-read", null); runPick(pick);
+  };
+  ch("寫", "Something of your own", "Class notes, a book, an article: paste it, take a photo, or pick a file", "own");
+  ch("故", "A story at your level", lv.label, "story");
+  ch("探", "A Wikipedia article", "Search any topic, browse, or take a pick", "wiki");
+  if (met) card.append(el("p", "note", "Your goal is met for today, so this becomes tomorrow's reading."));
+  card.append(btn("Not the end after all", "linkbtn", () => { close(); delete books.list[name].ended; saveBooks(); planChanged(true); render(); }));
+  sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet); inkify(card);
+}
+function storyLevel() {
+  if (beginnerish()) { const n = Math.max(1, ...levelsOn().filter(isStarter).map(L => +L.split(" ")[1])); return { sys: "starter", level: n, label: `Starter ${n} · a story` }; }
+  const sys = region === "tw" ? "tocfl" : "hsk", mine = levelsOn().filter(L => levelSys(L) === sys).map(L => +L.split(" ")[1]);
+  const n = Math.min(4, mine.length ? Math.max(...mine) : ({ few: 2, thousand: 3, several: 4 }[store.get("radical-know", "")] || 2));
+  return { sys, level: n, label: `${COURSE_SYS[sys]} ${n} · Lesson 1` };
+}
+async function runPick(pick) {
+  if (pick === "own") { newText(); return; }
+  if (pick === "wiki") { openExplore("wiki"); return; }
+  const lv = storyLevel();
+  if (lv.sys === "starter") { openExplore("beg"); return; }
+  const s = await lessonStory(lv.sys, lv.level, 1); if (s) openStory(conv(s.text), conv(s.title), { sys: lv.sys, level: lv.level, lesson: 1, en: s.en });
+}
+// A story in a series ends with its next one
+function storyNextRow(h) {
+  const st = storyOf(h); if (!st) return null; const n = nextStory(st); if (!n) return null;
+  return btn(`Next: ${n.title} ›`, "btn outl wide storynext", () => openSeries(n.st));
+}
+// ---- the AI line: one a day in the guide's voice, fitted to your day (signed in; a cheap model; written lines otherwise)
+function aiLine() {
+  const a = store.get("radical-guide-ai", null);
+  if (a && a.day === localDay() && a.who === guide().key) return a.line;
+  if (!aiLine.asked && session && navigator.onLine !== false) { aiLine.asked = true; askLine(); }
+  return "";
+}
+async function askLine() {
+  try {
+    const p = planNow(), r = readNow(), s = streakStats();
+    const facts = [`Today's plan: ${p.items.map(x => x.t + (x.s ? ` (${x.s})` : "")).join("; ")}`, r ? `Reading: ${r.book ? `${r.book}, page ${r.bn}` : r.title}` : "", s.now > 1 ? `Streak: ${s.now} days` : "", `Words recognized: ${wordStages().familiar.size}`].filter(Boolean).join("\n");
+    const out = await claude({ action: "guideline", guide: guide().key, voice: guide().voice, facts });
+    if (out && out.line) { store.set("radical-guide-ai", { day: localDay(), who: guide().key, line: String(out.line).slice(0, 160) }); if (!$("todayScreen").hidden) renderToday(); }
+  } catch (e) {}
+}
+// ---- pricing: the guide says plainly when the free trial ends
+function trialLine() {
+  if (!payOn() || !ent.sub || !ent.sub.trial || !ent.sub.until) return "";
+  const left = Math.ceil((ent.sub.until - Date.now()) / 864e5); if (left <= 0 || left > 2) return "";
+  const s = subOf(ent.sub.product); return gLine("trial", { date: shortDay(ent.sub.until), price: `${s.price} a ${s.per}` });
+}
+// ---- Settings, Guide
+function paintGuideSet() {
+  const sw = $("guideSw"), host = $("guidePick"); if (!sw || !host) return;
+  sw.setAttribute("aria-checked", guideCfg().on);
+  host.replaceChildren(); if (!guideCfg().on) return;
+  const g = guide(), dd = el("button", "gdd"); dd.type = "button"; dd.innerHTML = `<span>Your guide</span><span class="gcur"></span>`;
+  dd.querySelector(".gcur").append(faceEl(g.key, "xs"), el("span", "", `<span lang="zh">${esc(conv(g.zh))}</span> ⌄`));
+  const row = el("div", "guiderow"); row.hidden = true;
+  GUIDE_ORDER.forEach(k => { const b = el("button", "gpick" + (k === g.key ? " on" : "")); b.type = "button"; b.append(faceEl(k), el("span", "", `<span lang="zh">${esc(conv(GUIDES[k].zh))}</span>`)); b.onclick = () => { setGuide({ who: k }); paintGuideSet(); }; row.append(b); });
+  dd.onclick = () => { row.hidden = !row.hidden; };
+  host.append(dd, row);
+}
+$("guideSw").onclick = () => { setGuide({ on: !guideCfg().on }); paintGuideSet(); };
+paintGuideSet();
+// Tap a guide's name (or any Chinese in her card) for its pinyin
+document.addEventListener("click", e => {
+  const n = e.target.closest && e.target.closest(".gnm"); if (!n) return;
+  const z = n.textContent.trim(), g = Object.values(GUIDES).find(x => conv(x.zh) === z || x.zh === z);
+  if (g) toast(`<span lang="zh">${esc(z)}</span> ${esc(g.py)}`, 2200);
+});
+// Keep the dock out of the way: faint while a screen scrolls, and right on the card bar
+let dockT = 0;
+document.addEventListener("scroll", () => { const d = $("guideDock"); if (!d || d.hidden) return; d.classList.add("tuck"); clearTimeout(dockT); dockT = setTimeout(() => d.classList.remove("tuck"), 900); }, true);
+new MutationObserver(() => { clearTimeout(dockPlace.t); dockPlace.t = setTimeout(() => { if (guideOn()) paintDock(); }, 60); }).observe($("revBar"), { childList: true, attributes: true, attributeFilter: ["style", "hidden"] });
+addEventListener("resize", () => dockPlace());
+if (window.visualViewport) visualViewport.addEventListener("resize", () => dockPlace());
+// A new day while the app was away: Today opens again
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !guideOn() || !$("reviewScreen").hidden || document.querySelector(".sheet") || $("setup")) return;
+  if (store.get("radical-today-seen", "") !== localDay()) openToday(true); else paintDock();
+});
+if (!store.get("radical-first-day", null)) store.set("radical-first-day", localDay());
+
+// ---- Wikipedia: three picks a day at your level (intermediate and advanced). Each from a different area, the areas
+// rotating so none repeats two days running; each article scored by the share of its opening's words you know (about
+// 95% for intermediate, 90% for advanced), with a one-line English blurb (stored on the server per article).
+const AREAS = [["自然", ["瀑布", "森林", "高山", "沙漠", "湖泊"]], ["歷史", ["古城", "絲綢之路", "長城", "古代文明", "博物館"]], ["科學", ["天文學", "化學", "物理學", "生物學", "數學家"]],
+  ["藝術", ["書法", "繪畫", "雕塑", "建築", "攝影"]], ["美食", ["小吃", "茶", "麵條", "甜點", "水果"]], ["體育", ["籃球", "足球", "登山", "游泳", "網球"]],
+  ["地理", ["島嶼", "河流", "城市", "火山", "海灣"]], ["動物", ["熊貓", "鯨", "鳥類", "貓", "狗"]], ["科技", ["機器人", "電腦", "火車", "飛機", "手機"]],
+  ["音樂", ["鋼琴", "爵士樂", "交響樂", "吉他", "民歌"]], ["人物", ["作家", "畫家", "科學家", "探險家", "音樂家"]], ["文化", ["節日", "神話", "傳統", "童話", "民俗"]]];
+function pickTarget() {
+  const k = store.get("radical-know", ""), rec = wordStages().familiar.size;
+  if (k === "several" || (!k && rec >= 2000)) return .90;
+  if (k === "thousand" || (!k && rec >= 600)) return .95;
+  return 0;
+}
+async function knownForPicks() {
+  const set = new Set([...knownWords()].map(toSimp)), sys = region === "tw" ? "tocfl" : "hsk";
+  const upto = { thousand: 3, several: 4 }[store.get("radical-know", "")] || 3;
+  await loadLevels(sys); for (let n = 1; n <= upto; n++) (levelData[LEVELS[sys].name(n)] || []).forEach(x => set.add(x.s));
+  return set;
+}
+let picksJob = null;
+async function paintPicks() {
+  const box = $("wikiPicks"), list = $("wikiPicksList"), tgt = pickTarget(); if (!box) return;
+  if (!tgt) { box.hidden = true; return; }
+  const d = localDay(), c = store.get("radical-picks", null);
+  if (c && c.day === d && c.region === region) return showPicks(c.items);
+  if (picksJob) return;
+  box.hidden = false; list.innerHTML = '<p class="note">Finding three at your level…</p>';
+  picksJob = (async () => {
+    const di = Math.floor(Date.now() / DAY), start = (di * 3) % AREAS.length, known = await knownForPicks(), items = [];
+    for (let a = 0; a < 3; a++) {
+      const [area, terms] = AREAS[(start + a) % AREAS.length], term = conv(terms[di % terms.length]);
+      try {
+        const hits = (await searchHits(term)).slice(0, 6);
+        const j = await wget("action=query&prop=extracts&exintro=1&explaintext=1&exlimit=6&redirects=1&titles=" + encodeURIComponent(hits.join("|")));
+        const pages = ((j.query && j.query.pages) || []).filter(p => p.extract && hanIn(p.extract) > 80);
+        let best = null;
+        for (const p of pages) {
+          const t = firstPara(p.extract).slice(0, 400); await ensure(t);
+          const ws = segment(t).map(x => x.chars.join("")).filter(w => /\p{Script=Han}/u.test(w)), k = ws.filter(w => known.has(toSimp(w))).length, sc = ws.length ? k / ws.length : 0;
+          const fit = Math.abs(sc - tgt) + (sc < tgt - .1 ? .2 : 0);
+          if (items.some(x => x.t === p.title)) continue;  // one article once
+          if (!best || fit < best.fit) best = { t: p.title, s: p.extract, sc, fit };
+        }
+        if (best) items.push({ area, t: best.t, sc: Math.round(best.sc * 100), intro: firstPara(best.s).slice(0, 600) });
+      } catch (e) {}
+    }
+    for (const it of items) { it.blurb = ""; if (session) try { const r = await claude({ action: "blurb", title: it.t, text: it.intro }); it.blurb = r.blurb || ""; } catch (e) {} }
+    if (items.length) store.set("radical-picks", { day: d, region, items });
+    return items;
+  })().then(showPicks).finally(() => { picksJob = null; });
+}
+async function showPicks(items) {
+  const box = $("wikiPicks"), list = $("wikiPicksList"); if (!items || !items.length) { box.hidden = true; return; }
+  box.hidden = false; list.replaceChildren();
+  const ens = await englishTitles(items.map(x => x.t)).catch(() => items.map(() => ""));
+  items.forEach((x, k) => {
+    const r = wikiRow(x.t, ens[k]); r.classList.add("wpick");
+    r.querySelector(".wt").insertAdjacentHTML("beforebegin", `<span class="warea"><span lang="zh">${esc(conv(x.area))}</span> · you know about ${x.sc}%</span>`);
+    if (x.blurb) r.querySelector(".wt").insertAdjacentHTML("afterend", `<span class="wblurb">${esc(x.blurb)}</span>`);
+    if (x.intro) r.fill(x.intro); list.append(r);
+  });
+}
+// "+ Add topic": a topic of your own joins the chips (and shapes tomorrow's mix, like a search)
+function addTopicChip(box) {
+  const b = el("button", "addtopic", "＋ Add topic"); b.type = "button";
+  b.onclick = () => {
+    const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 30; inp.placeholder = "A topic, in Chinese or English"; inp.autocomplete = "off";
+    const go = async () => { const v = inp.value.trim(); if (!v) return; let zh = v, en = "";
+      if (!/\p{Script=Han}/u.test(v)) { en = v; zh = await zhQuery(v) || ""; if (!zh) { toast("Couldn't find that topic in Chinese.", 2500); return; } }
+      const mine = store.get("radical-mytopics", []).filter(t => t.zh !== toTrad(zh)); mine.unshift({ zh: toTrad(zh), en }); store.set("radical-mytopics", mine.slice(0, 6));
+      noteTopic(zh, en); wikiLabels(); markChip(toTrad(zh)); wikiSearch(conv(zh), en); };
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+    const r = el("div", "row addtopicrow"); r.append(inp, btn("Add", "btn small", go)); b.replaceWith(r); inp.focus();
+  };
+  box.append(b);
+}
+
+// v138: Admin tools, Lesson stories: make every TOCFL and HSK lesson story for levels 1 to 4 once (stored on the
+// server and shared; each checked to use only words taught by then). Safe to stop and run again: made ones are skipped.
+async function lessonPanel() {
+  const box = $("lessonPanel"); if (!box) return;
+  const done = store.get("radical-lessons-built", {}), all = [];
+  for (const sys of ["tocfl", "hsk"]) { await loadLevels(sys); for (let n = 1; n <= 4; n++) { const k = Math.ceil(((levelData[LEVELS[sys].name(n)] || []).length) / 10); for (let i = 1; i <= k; i++) all.push([sys, n, i]); } }
+  const left = all.filter(([s, n, i]) => !(`${s}|${n}|${i}` in done)), strayN = Object.values(done).filter(x => x > 0).length;
+  const line = el("p", "note", `${num(all.length - left.length)} of ${num(all.length)} made${strayN ? ` · ${strayN} use a word not taught yet` : ""}. About 3 cents each.`);
+  box.replaceChildren(line);
+  if (lessonPanel.run) { box.append(btn("Stop", "btn ghost small", () => { lessonPanel.run = false; })); return; }
+  if (!left.length) return;
+  box.append(btn(`Make the ${num(left.length)} left`, "btn small", async () => {
+    lessonPanel.run = true; lessonPanel();
+    const q = left.slice(), work = async () => {
+      while (q.length && lessonPanel.run) {
+        const [sys, level, lesson] = q.shift();
+        try { const r = await claude({ action: "lessonstory", sys, level, lesson }); const d = store.get("radical-lessons-built", {}); d[`${sys}|${level}|${lesson}`] = (r.stray || []).length; store.set("radical-lessons-built", d); }
+        catch (e) { toast(esc(e.message), 3000); lessonPanel.run = false; }
+        if (!$("adminScreen").hidden) lessonPanel();
+      }
+    };
+    await Promise.all([work(), work(), work()]); lessonPanel.run = false; lessonPanel();
+  }));
+}
+
+todayReady = true;
+
 (async function start() {
   // The splash takes a tap from the very first moment: a tap hides it even while the app is still loading behind it
   // (the reader shows "Drawing…" until the characters arrive), so a slow connection never looks like a frozen app.
@@ -10614,11 +11732,12 @@ document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
   let harped = false, done = false;
   const harp = () => { if (harped || !soundOn) return; harped = true; for (let k = 0; k < 6; k++) zheng(k * .08, pen(4 + k), .38, 1, 2.4); };
   const hide = () => { sp0.classList.add("out"); setTimeout(() => sp0.remove(), 500); };
-  const finish = () => { if (done) return; done = true; hide(); if (firstRun) openSettings(true); else if (!store.get("radical-tour-seen", false)) setTimeout(showTour, 3200); else if (!store.get("radical-goal-asked", false)) setTimeout(askGoal, 1200); };  // after the harp has rung out
+  const finish = () => { if (done) return; done = true; hide(); if (!setupDone()) setTimeout(() => setupScreen(!firstRun && usedBefore), 300); else if (guideOn() && store.get("radical-today-seen", "") !== localDay()) setTimeout(() => openToday(true), 300); };  // v138: setup once, then Today first thing each day
   sp0.onclick = () => { try { harp(); } catch (e) {} finish(); };
   let place = null; try { place = JSON.parse(localStorage.getItem("radical-place") || "null"); localStorage.removeItem("radical-place"); } catch (e) {}
   if (place && !(Date.now() - place.at < 12 * 36e5)) place = null;
   if (place && place.reload && Date.now() - place.at < 10 * 6e4) { done = true; sp0.remove(); }  // v109: our own reload: straight back in
+  else if (setupDone() && guideOn()) paintDock();
   setTimeout(() => sp0.classList.add("ready"), 6000);  // "Tap to begin" shows even if the drawing is slow
   // A quiet line under 部 from the progress record (nothing on a first launch).
   try {
