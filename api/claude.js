@@ -230,6 +230,61 @@ function parseItems(text, key) {
   return items.length ? items : null;
 }
 
+
+// ---- v138: the guides' one line a day, Wikipedia pick blurbs, and course lesson stories
+const VOICES = {
+  classic: "warm, gentle and a little formal, like a kind teacher; no slang",
+  steady: "calm, plain and encouraging, like a steady coach; short sentences",
+  cheeky: "dry, teasing and playful, like a witty older sister; never mean",
+  hype: "upbeat and energetic, like a sports buddy; short punchy lines"
+};
+const GUIDE_PROMPT = (voice, facts) => `You are a study guide inside a Chinese reading app. Your voice: ${VOICES[voice] || VOICES.classic}.
+Facts about the learner's day:
+${facts}
+Write ONE line for them, in English, at most 18 words: something specific to these facts (their book, their plan, their streak). No greeting, no name, no emoji, no Chinese, no exclamation marks unless your voice is upbeat. Never promise anything the facts don't say.
+Return ONLY JSON: {"line":"..."}`;
+const BLURB_PROMPT = (title, text) => `A Chinese Wikipedia article is titled "${title}". Its opening:
+${text}
+Write one short English line (at most 14 words) that makes a learner want to read it: what's interesting in it. Plain words, no hype, no quotes.
+Return ONLY JSON: {"blurb":"..."}`;
+const fs = require("fs"), pathm = require("path");
+const LEVEL_FILE = { tocfl: "tocfl.txt", hsk: "hsk.txt" }, levelRows = {};
+// Level lists (level\tword, in teaching order): the words of each level, in order
+function levelWords(sys) {
+  if (levelRows[sys]) return levelRows[sys];
+  const by = {};
+  try {
+    fs.readFileSync(pathm.join(process.cwd(), "lists", LEVEL_FILE[sys]), "utf8").split("\n").forEach(l => {
+      if (!l.trim() || l.startsWith("#")) return; const [n, w] = l.split("\t"); if (!w) return; (by[+n] = by[+n] || []).push(w.trim());
+    });
+  } catch (e) {}
+  return (levelRows[sys] = by);
+}
+// What a learner at this lesson knows: every word of the lower levels, and this level up to the lesson's end
+function lessonVocab(sys, level, lesson) {
+  const by = levelWords(sys), known = new Set();
+  for (let n = 1; n < level; n++) (by[n] || []).forEach(w => known.add(w));
+  const here = by[level] || [], fresh = here.slice((lesson - 1) * 10, lesson * 10);
+  here.slice(0, lesson * 10).forEach(w => known.add(w));
+  return { known, fresh };
+}
+// Words in a story the learner hasn't met: longest match against the known words; a character left over is a stray
+function strays(text, known) {
+  const out = [], cs = [...text];
+  for (let i = 0; i < cs.length;) {
+    if (!/\p{Script=Han}/u.test(cs[i])) { i++; continue; }
+    let L = Math.min(6, cs.length - i); for (; L > 0; L--) if (known.has(cs.slice(i, i + L).join(""))) break;
+    if (L) { i += L; continue; }
+    out.push(cs[i]); i++;
+  }
+  return out;
+}
+const LESSON_PROMPT = (sys, level, lesson, fresh, known, cn, avoid) => `Write a very short story for a learner of Chinese at ${sys === "tocfl" ? "TOCFL" : "HSK"} level ${level}, lesson ${lesson}, in ${cn ? "Simplified Chinese (mainland usage)" : "Traditional Chinese (Taiwan usage)"}.
+Today's new words (use as many as you can, each at least once): ${fresh.join("、")}
+The learner knows ONLY these words, so use only words from this list (plus Chinese punctuation): ${[...known].join(" ")}
+Rules: no other words or characters at all, no names (use 我, 你, 他, 她 or words from the list for people), no numbers in digits. ${level <= 2 ? "4 to 8 short sentences." : "6 to 12 sentences."} Simple, natural, a small story with a point, not a list of sentences. A title of 2 to 8 characters, also only from the list.${avoid.length ? `\nA draft used these characters the learner doesn't know; avoid them: ${avoid.join(" ")}` : ""}
+Return ONLY JSON: {"title":"...","en":"the title in English","text":"the story"}`;
+
 const ANON_ACTIONS = new Set(["explain", "translate", "words", "zhquery", "simplify", "ocr", "notes", "tozh"]);
 // v54: the iPhone app's page runs at capacitor://localhost, so it may call here across origins (only that origin).
 // v96: the Android app's page runs at https://localhost.
@@ -253,7 +308,17 @@ module.exports = async (req, res) => {
   if ((req.query || {}).action === "rcwebhook" && req.method === "POST") {
     res.setHeader("Cache-Control", "no-store");
     if (!account.status().ok) return res.status(500).json({ error: "Storage isn't set up." });
-    try { const r = await pay.webhook(req, body); return res.status(r.status).json(r.out); } catch (e) { return res.status(500).json({ error: e.message }); }
+    try {
+      const r = await pay.webhook(req, body), ev = (body && body.event) || {};
+      // v138: a note to info@ on each new trial or purchase (David asked for it, Nov 20)
+      if (r.status === 200 && process.env.RESEND_API_KEY && ["INITIAL_PURCHASE", "NON_RENEWING_PURCHASE"].includes(ev.type)) {
+        const what = ev.period_type === "TRIAL" ? "New free trial" : "New purchase", price = ev.price ? ` · ${ev.price} ${ev.currency || ""}` : "";
+        await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+          body: JSON.stringify({ from: "Radical <feedback@upslopelabs.com>", to: ["info@upslopelabs.com"], subject: `Radical: ${what} (${ev.product_id || "?"})`,
+            text: `${what}: ${ev.product_id || "?"}${price}\nStore: ${ev.store || "?"} · ${ev.environment || ""}${ev.country_code ? ` · ${ev.country_code}` : ""}\nWhen: ${new Date(+ev.purchased_at_ms || Date.now()).toISOString()}` }) }).catch(() => {});
+      }
+      return res.status(r.status).json(r.out);
+    } catch (e) { return res.status(500).json({ error: e.message }); }
   }
   // v44: the owners' notice, the same for everyone; the CDN keeps it a minute
   if (body.action === "notice" && req.method === "GET") {
@@ -435,9 +500,9 @@ module.exports = async (req, res) => {
   const OUT = { day: "Today's AI is used up. It comes back tomorrow; reading, saving and flash cards still work.",
     month: "This month's AI is used up. It comes back on the 1st; reading, saving and flash cards still work.",
     trial: "The trial's AI is used up. Reading, saving and flash cards still work." };
-  let rate = body.action === "topics" ? 0 : .5;
+  let rate = ["topics", "guideline", "blurb", "lessonstory"].includes(body.action) ? 0 : .5;  // v138: the guide's line, pick blurbs and lesson stories are on us
   const askClaude = async (model, prompt, maxTokens) => {
-    if (body.action !== "topics") {
+    if (!["topics", "guideline", "blurb", "lessonstory"].includes(body.action)) {  // v138: ours to pay for, so no stop
       if (pc) { const why = pay.room(pc, await pay.meter(user, today)); if (why) { await pay.hit(user, why, today).catch(() => {}); throw Object.assign(new Error(OUT[why]), { aiout: why }); } }
       else if (await account.spentToday(who, today) >= account.capFor(user, who)) throw Object.assign(new Error(OUT.day), { aiout: "day" });
     }
@@ -746,6 +811,42 @@ module.exports = async (req, res) => {
       const zh = await kept("tozh", `t|${simp ? 1 : 0}|${cnU ? "cn" : "tw"}|${text}`, async () => { const z = await askClaude(FAST_MODEL, TOZH_TEXT_PROMPT(text, simp, cnU), 2500); return /\p{Script=Han}/u.test(z) ? z : null; });
       if (!zh) return res.status(502).json({ error: "The answer wasn't readable. Try again." });
       return res.status(200).json({ zh });
+    }
+    if (body.action === "guideline") {  // v138: one line a day in the guide's voice (not stored: it's about you)
+      const facts = String(body.facts || "").slice(0, 900), voice = VOICES[body.voice] ? body.voice : "classic";
+      if (!facts) return res.status(400).json({ error: "No facts." });
+      const out = parseJSON(await askClaude(FAST_MODEL, GUIDE_PROMPT(voice, facts), 120));
+      const line = out && String(out.line || "").replace(/\s+/g, " ").trim().slice(0, 160);
+      if (!line) return res.status(502).json({ error: "No line came back." });
+      return res.status(200).json({ line });
+    }
+    if (body.action === "blurb") {  // v138: a Wikipedia pick's one-line pitch, stored per article
+      const title = String(body.title || "").trim().slice(0, 100), text = String(body.text || "").slice(0, 700);
+      if (!title || !text) return res.status(400).json({ error: "Nothing to describe." });
+      const blurb = await kept("blurb", title, async () => { const o = parseJSON(await askClaude(FAST_MODEL, BLURB_PROMPT(title, text), 100)); return o && String(o.blurb || "").trim().slice(0, 140) || null; });
+      return res.status(200).json({ blurb: blurb || "" });
+    }
+    if (body.action === "lessonstory") {  // v138: a course lesson's story, made once (checked to use only taught words) and shared
+      const sys = LEVEL_FILE[body.sys] ? body.sys : "", level = Math.max(1, Math.min(4, parseInt(body.level, 10) || 1)), lesson = Math.max(1, Math.min(200, parseInt(body.lesson, 10) || 1));
+      if (!sys) return res.status(400).json({ error: "Which course?" });
+      const { known, fresh } = lessonVocab(sys, level, lesson);
+      if (!fresh.length) return res.status(404).json({ error: "That lesson isn't there." });
+      const cnS = sys === "hsk";
+      const story = await kept("lesson", `${sys}|${level}|${lesson}`, async () => {
+        let best = null, avoid = [];
+        for (let k = 0; k < 3; k++) {
+          const o = parseJSON(await askClaude(CARD_MODEL, LESSON_PROMPT(sys, level, lesson, fresh, known, cnS, avoid), 1200));
+          if (!o || !o.text || !/\p{Script=Han}/u.test(o.text)) continue;
+          const s = { title: String(o.title || "").trim().slice(0, 20), en: String(o.en || "").trim().slice(0, 60), text: String(o.text).trim().slice(0, 1200) };
+          const st = [...new Set(strays(s.title + s.text, known))]; s.stray = st;
+          if (!best || st.length < best.stray.length) best = s;
+          if (!st.length) break;
+          avoid = [...new Set([...avoid, ...st])];
+        }
+        return best;
+      });
+      if (!story) return res.status(502).json({ error: "The story didn't come back. Try again." });
+      return res.status(200).json(story);
     }
     if (body.action === "title") {
       const text = String(body.text || "").trim().slice(0, 500);

@@ -5,7 +5,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/claude.js": {
-      "includeFiles": "lists/prebuild*.txt"
+      "includeFiles": "lists/*.txt"
     }
   },
   "routes": [
