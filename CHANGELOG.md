@@ -1,5 +1,21 @@
 # Changelog
 
+## v138
+
+- Today. The app opens on a daily plan: flash cards and reading, in any order, with a goal check, a week row and three tallies. When it's done, rounds 二 and 三 offer five more minutes each, sealed when finished.
+- Four guides: 安安 (default), 文文, 阿明 and 阿杰, each with their own voice. One fresh line a day when signed in; written lines otherwise. Tap a name for its pinyin.
+- The guide's face is on every screen, bottom right, with a gold ring for the plan. Mid-task it opens a half sheet with Back to card N or Back to reading. Today has Hide 安安.
+- Plans follow what you did last: a binder's page to re-read and Add page N, or a story to re-read and the next one. A course only when you pick one: Plan ⌄, + Start a course (Starter, TOCFL or HSK, any level and lesson, ten words a lesson).
+- TOCFL and HSK lesson stories for levels 1 to 4, made once on the server, checked to use only words taught so far, and shared.
+- Book end: the newest page of a binder ends with + Add page N or That was the last page. The guide then asks what to read next: something of your own, a story at your level, or Wikipedia.
+- Three tabs. Explore moves into Read's New text box (Photo, File, Stories, Wikipedia, History). The Wikipedia page keeps topic chips, adds + Add topic, drops Surprise me, and for intermediate and advanced readers shows three picks a day at your level with a one-line pitch.
+- Setup: six short screens on first open (guide, which Chinese, how much you know, what to practice, daily target, make it yours). Existing users see two. How it works is gone from the app.
+- Track: boxes, then the calendar (back to your first day), the 30-day chart, Friends.
+- On its side, the tab rail shows on every screen. Today and Track go two columns.
+- Pricing: no separate free-trial row. Day one is free; the ask comes when day one's plan is done. The guide says plainly when a trial renews.
+- Practice counts: New + Learning + Known now equals All.
+- A note to info@upslopelabs.com on each new trial or purchase.
+
 ## v137
 
 - Guided study is hidden for now. Practice is back to how it was before v136. The lessons, stories and code stay, ready to come back.
