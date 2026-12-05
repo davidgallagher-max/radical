@@ -1,5 +1,24 @@
 # Changelog
 
+## v139
+
+- The guide leads by the hand. Her face beside every speech box is about twice as big, with pinyin beside her name (文文 Wénwén). Tap her face or name for a card: big face, pinyin, what the name means, and a speaker.
+- She speaks for the app: "四川, into Basecamp! Card's ready for tomorrow." Added words, decks, counted words, read-before, binder sorting, restores and load errors ("Pull down and I'll try again") come from a bubble by her face, one at a time: 8 seconds, three blinks, gone. Tap to close. Guide off: plain notes as before.
+- Fixed lines only (the daily AI line is gone), with more cheer: even 文文 says "Not bad. Not bad at all!"
+- Setup: pinyin under each guide, faces 2 by 2 and bigger, "What should 安安 call you?" on the name box. Make it yours shows the gold-ringed ☰ with its menu, then Customize now (Settings with a Done pill and no ☰, her face in the corner) or Start learning.
+- Today: no half sheet. Her face always opens Today, with ‹ Back to reading or ‹ Back to card N to return to the exact spot. Mid-reading before your goal, tapping her asks what you need: Save my place, Wrap up for now, Show me Today.
+- Study plan: the chip reads Study plan: Self-study (or your course). The reading row always names one text, opened in one tap: the next binder page, the text you didn't finish, a story at your level, or today's top Wikipedia pick.
+- Off script: read something else and it becomes today's reading row (✓); her pick moves to tomorrow. Cards from any deck count.
+- Flash cards from Today start with a lead-in (new, review, skills). New words open face up and she teaches them (Got it); they're quizzed a few cards later. A tip bubble on the first quiz card for the first few sessions. The card count sits in the top bar, keyboard or not.
+- Her feedback on every answer side, above the rating bar: praise when right, the tone tip when close, the right answer and the sentence when wrong. Everything else on the answer side stays.
+- Cards done: her line, 完, the tally, Next in your plan (Read it now), Go over missed, Back to Today. Plan done: Day done with the seals and Round 二. Back to Today ticks the row off as you arrive.
+- Reading handoff: what she picked, a preview, words, minutes and how much you know; Start reading or Pick something else. Binders show page N, a story-so-far line and Reread page N-1 first. In the reader, one tip a visit, then quiet.
+- End of a text: her line and I'm done (or Read more like this). A binder's newest page asks "Is that the whole book?" Yes, I finished it! opens Book finished: a glowing cover, confetti, pages, words, days. Words goal met mid-text: her bubble with Wrap up. Both land on Reading done (讀, words read, saved, minutes, what's next).
+- Bookmark: Save my place, then tap the word where you stopped. A gold ribbon goes before it; tap it to move it. Counted words never go down. Leaving a text keeps your scroll spot. Today leads with Pick up where you left off.
+- Mastered: green, not gold. A green seal of the word, Mastered in italic serif, the skill, the journey (first met, days, reviews) and her line with confetti. Today shows Mastered today pills (green) and Almost there (grey).
+- 對 半 錯 drawn in the app's own strokes, in green, yellow and red.
+- Pinyin with tone marks is never small (1.15rem at least: names, the peek strip, guide tiles).
+
 ## v138
 
 - Today. The app opens on a daily plan: flash cards and reading, in any order, with a goal check, a week row and three tallies. When it's done, rounds 二 and 三 offer five more minutes each, sealed when finished.
