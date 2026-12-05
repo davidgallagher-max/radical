@@ -1,5 +1,19 @@
 # Changelog
 
+## v141
+
+- Her face shows over the menu, from any screen (Today, lead-ins, done screens and Mastered used to hide it).
+- One bubble, ever: a new line goes into the bubble that's already up (word peek, card answer, lead-in, Mastered) instead of stacking a second one. ＋ Add in the peek turns to ✓ Added and her line shows in that same bubble.
+- A bubble closes only by tapping her face inside it. No Hide chip anywhere, no tap-outside close. A chip that does something closes its bubble. Tapping another word moves the peek.
+- Faces on Mastered, lead-ins and done screens do nothing when tapped. Her profile opens only from the daily list.
+- Today is now "{guide}'s daily list" (文文's daily list): the title on the screen, the chip "文文's daily list ›", back buttons "‹ 文文's daily list", and the pill is "Close ⌄" (it only closes the list).
+- Off script, the top of the daily list says what she changed: "I updated your reading to what you just read." / "I updated your flash cards to what you've been studying."
+- No bubble when you hit the reading goal: the gold burst, and her corner face hops with confetti around it. Confetti around her face for Mastered and the flash cards goal too.
+- Round 二 always has reading: "Review today's reading" with Read it again · Next page › (or Next story ›, New text ›), ticked when you reach the end card. No text today: a little reading from her pick.
+- Day done after the cards lists the round's items, reading first, with Start round 二.
+- The daily list never scrolls under the iPhone status bar; a list finished before v140 now fills the calendar day; the round header stays on one line.
+- Admin tools, Sandbox (owners): a fresh day to play with; nothing syncs; turning it off puts everything back exactly. A gold Sandbox tag shows while it's on.
+
 ## v140
 
 - Her face is on every screen, the menu and Settings too. Tap it and she says something about where you are, with choices: Show me Today ›, Hide, and the ones that fit (I'm stopping here in Read, Start my cards in Practice). Tap her name for the name card. Only one face shows at a time; the one on screen carries the plan ring.
