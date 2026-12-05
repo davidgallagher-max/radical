@@ -388,7 +388,27 @@ module.exports = async (req, res) => {
       if (!user) return res.status(401).json({ error: "Sign in first (Settings, Account).", signin: true });
       if (!account.status().ok) return res.status(500).json({ error: "The account service isn't set up yet." });
       res.setHeader("Cache-Control", "no-store");
+      // v144: owners see everyone they've gifted (gifts.json; the first look fills it from the accounts that have a gift)
+      if (body.op === "gifts") {
+        if (!account.isOwner(user)) return res.status(403).json({ error: "Owners only." });
+        let g = await account.storage.getJSON("gifts.json").catch(() => null);
+        if (!g) {
+          g = { list: [] };
+          const ids = (await account.storage.list("users").catch(() => [])).filter(x => !x.includes("."));
+          for (const id of ids) {
+            const e = await account.storage.getJSON(`users/${id}/entitlement.json`).catch(() => null);
+            if (e && e.unlock && e.unlock.src === "gift") g.list.push({ id, email: await account.emailOf(id).catch(() => ""), at: e.unlock.at || "", by: e.unlock.by || "" });
+          }
+          await account.storage.putJSON("gifts.json", g).catch(() => {});
+        }
+        return res.json({ list: [...g.list].sort((a, b) => String(b.at).localeCompare(String(a.at))) });
+      }
       const out = await pay.act(user, body, today);
+      if (body.op === "gift" && out.ok && !out.already && out.to) {
+        const g = (await account.storage.getJSON("gifts.json").catch(() => null)) || { list: [] };
+        if (!g.list.some(x => x.id === out.to)) g.list.push({ id: out.to, email: out.email || await account.emailOf(out.to).catch(() => ""), at: new Date().toISOString(), by: user.email });
+        await account.storage.putJSON("gifts.json", g).catch(() => {});
+      }
       // v77: a gift can send the friend a short note (the owner ticks it each time); never to a typed address unless
       // the gift went to that address
       if (body.op === "gift" && body.notify && out.ok && !out.already && process.env.RESEND_API_KEY) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v145
+
+- Admin tools, Gift Lifetime: a list of everyone you've gifted (email and date), the box clears after a gift, and Take back is gone.
+
 ## v144
 
 - Day one is free on the server too, so a new account's first AI calls no longer pop the pay card.
