@@ -1547,6 +1547,136 @@ body.hasdock .screen>.inner{padding-bottom:64px}
 .wpick .wblurb{display:block;font-size:.88rem;color:var(--muted);margin-top:2px;font-weight:400}
 .addtopic{white-space:nowrap;font:inherit;color:var(--accent);background:none;border:1px dashed var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .addtopicrow{grid-column:1/-1;gap:8px}.addtopicrow input{flex:1}
+/* v139: the guide speaks */
+@media (orientation:landscape) and (max-height:540px){.gsays:not(.solo){right:calc(var(--rail,64px) + 12px)}}
+
+/* v139: pinyin with tone marks is never small (the marks must read apart) */
+.peek .pp,.tdrow i,.gpick .gpn i,.gnmrow .gpy,.ptile+.pp{font-size:1.15rem}
+.peek .pt{flex-wrap:wrap;row-gap:0}
+
+#reviewScreen .topbar:has(#revNum:not(:empty)) .topbrand b{display:none}
+
+:root{--font-kai:"Kaiti TC","Kaiti SC","STKaiti","BiauKai","KaiTi","DFKai-SB",var(--font-zh)}
+svg.inkmark{width:1em;height:1em;vertical-align:-.14em;overflow:visible}
+svg.inkmark g.strokes path{fill:currentColor!important;stroke:currentColor!important}
+.bloom svg.inkmark{width:1em;height:1em;filter:drop-shadow(0 0 18px currentColor)}
+
+.mastered{display:grid;justify-items:center;gap:4px;padding:14px 4px 10px;margin:0 0 14px;border-bottom:1px solid var(--line);animation:fade .4s ease}
+.mseal{display:flex;gap:4px;padding:12px 16px;border:2.5px solid var(--on);border-radius:18px;box-shadow:0 0 24px color-mix(in srgb,var(--on) 35%,transparent);animation:sealin .9s cubic-bezier(.2,1.5,.4,1) both}
+.mseal svg{width:min(26vw,104px);height:min(26vw,104px)}.mseal svg g.strokes path{fill:var(--on)!important;stroke:var(--on)!important}
+.mseal .mzh{font-size:90px;color:var(--on);font-family:var(--font-kai)}
+@keyframes sealin{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.mtitle{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:2.1rem;color:var(--on);margin-top:6px}
+.mskill{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--on);font-weight:700}
+.mjour{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:12px;border:1.5px solid color-mix(in srgb,var(--on) 50%,var(--line));border-radius:16px;padding:10px 6px}
+.mjour div{text-align:center}.mjour b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.3rem}.mjour span{color:var(--muted);font-size:.88rem}
+.mdots{display:flex;gap:5px;margin:8px 0 4px}.mdots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--on)}.mdots i:last-child{background:var(--on)}
+.mbook{color:var(--muted);margin:2px 0}.mastered .glrow{margin-top:10px;width:100%;text-align:left}
+
+.rlcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin:6px 0 4px}
+.rlcard .eyebrow,.pickup .eyebrow,.mastbox .eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.rltitle{margin:6px 0 8px;font-size:1.5rem;line-height:1.3}.rltitle small{display:block;font-size:1rem;font-weight:400;color:var(--muted);margin-top:2px}
+.rlstory{font-size:.95rem;color:var(--muted);margin:0 0 8px}.rlstory b{color:var(--fg)}
+.rlprev{font-size:1.25rem;line-height:1.6;margin:4px 0 12px;color:var(--fg)}
+.rlcard .leadtiles{margin-bottom:2px}
+.leadh.center{text-align:center}
+.rdmark{width:110px;height:110px;margin:10px auto 0}.rdmark svg{width:100%;height:100%}
+.endcard{margin:26px 0 10px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.endcard .glrow{margin-bottom:10px}.endacts{display:grid;gap:9px}
+.lead>.bcover{margin:20px auto 6px;width:150px;min-height:200px;border-radius:8px 14px 14px 8px;border:2px solid var(--on);display:grid;place-content:center;gap:10px;text-align:center;padding:16px;box-shadow:0 0 26px color-mix(in srgb,var(--on) 45%,transparent),inset 8px 0 0 color-mix(in srgb,var(--on) 25%,transparent);animation:coverglow 2.4s ease-in-out infinite alternate}
+.bcover .bcz{font-size:1.6rem;font-weight:700;color:var(--fg);line-height:1.3}.bcover small{color:var(--on);font-style:italic;font-family:Fraunces,Georgia,serif;font-size:1.05rem}
+@keyframes coverglow{to{box-shadow:0 0 40px color-mix(in srgb,var(--on) 65%,transparent),inset 8px 0 0 color-mix(in srgb,var(--on) 25%,transparent)}}
+.confl{position:fixed;z-index:70;width:0;height:0;pointer-events:none}
+.conf{position:absolute;width:8px;height:12px;border-radius:2px;left:-4px;top:-6px;opacity:0;animation:confly 2.2s cubic-bezier(.15,.7,.3,1) var(--d) forwards}
+@keyframes confly{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 90px)) rotate(var(--r))}}
+.ribbon{position:absolute;z-index:3;width:12px;padding:0;border:0;cursor:pointer;background:linear-gradient(var(--gold1),var(--gold3));clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+body.marking #reader .cell{cursor:crosshair}body.marking #reader{outline:2px dashed color-mix(in srgb,var(--gold2) 50%,transparent);outline-offset:6px;border-radius:6px}
+.pickup{display:grid;gap:3px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--gold2) 55%,var(--line));border-radius:18px;padding:12px 14px;margin:0 0 12px}
+.pickup small{color:var(--muted)}.pickacts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mastbox{display:grid;gap:6px;margin:0 0 12px}.mastbox .mastey{color:var(--on)}.mastbox .nearey{color:var(--muted)}
+.mastpills{display:flex;flex-wrap:wrap;gap:6px}
+.mpill{border:1.5px solid var(--on);color:var(--on);border-radius:99px;padding:3px 12px;font-size:1.05rem;background:none}
+.mpill.near{border-color:var(--line);color:var(--muted)}
+
+.nextup{display:grid;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:4px}
+.nextup .eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);font-weight:700}.nextup small{color:var(--muted)}
+.finish .glrow{text-align:left;margin-bottom:6px}.finseals{justify-content:center;margin:6px 0}
+
+.lead{position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;padding:calc(var(--top) + 10px) 18px calc(var(--bot) + 22px);display:flex;flex-direction:column;animation:fade .2s ease}
+.lead>*{max-width:560px;width:100%;margin-left:auto;margin-right:auto}
+.lead.out{opacity:0;transition:opacity .2s}
+.leadtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.leadtop .linkbtn{font-weight:700;color:var(--accent);font-size:1rem}
+.leadh{font-family:var(--serif,Georgia,serif);font-size:1.6rem;margin:8px 0 12px}
+.leadtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+.ltile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.ltile b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.6rem;font-weight:600;color:var(--fg)}.ltile span{color:var(--muted);font-size:.92rem}
+.leadnote{color:var(--muted);font-size:.98rem;margin:0 0 12px}
+.leadgo{margin-top:auto;padding-top:14px;display:grid;gap:10px}
+
+.revnum{font-weight:700;font-variant-numeric:tabular-nums;font-size:1rem;color:var(--fg);margin-right:10px;white-space:nowrap}
+#reviewScreen .gearslot{display:flex;align-items:center;justify-content:flex-end}
+.revbartop:has(.gfeed){flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:6px 8px}
+.revbartop .gfeed{flex:1 1 100%;order:-1;min-width:0;margin:0 62px 2px 0;font-size:.98rem;border-radius:18px 18px 6px 18px;padding:8px 13px 10px}
+
+.hhead{justify-content:space-between;align-items:center}.hhead .hpill{margin-left:auto}
+.tback{font-weight:700;font-size:1rem;color:var(--accent);padding:4px 0}
+.trow.pop .tick{animation:tpop .7s cubic-bezier(.3,1.6,.5,1) .35s both}
+.trow.pop{animation:trowglow 1.4s ease .3s both}
+@keyframes tpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
+@keyframes trowglow{30%{box-shadow:0 0 0 2px var(--gold2),0 0 22px color-mix(in srgb,var(--gold2) 40%,transparent)}100%{box-shadow:none}}
+
+.gsays{position:fixed;right:12px;bottom:calc(var(--tabh) + var(--bot) + 74px);z-index:58;max-width:min(320px,calc(100vw - 24px));display:flex;gap:8px;align-items:flex-end;animation:gsin .28s ease both}
+.gsays.solo{bottom:calc(var(--tabh) + var(--bot) + 14px)}
+.gsays .gbub{border-radius:18px 18px 6px 18px;box-shadow:0 8px 26px rgba(0,0,0,.35);border-color:color-mix(in srgb,var(--gold2) 45%,var(--line));cursor:pointer}
+.gsays.solo .gbub{border-radius:18px 18px 18px 6px}.gsays.solo{flex-direction:row-reverse;right:auto;left:12px}
+.gsays .gsay{display:block}.gsays.out{opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s}
+.gsays.blink .gbub{animation:gblink .5s ease-in-out 3}
+@keyframes gsin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes gblink{50%{opacity:.25}}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.gchip{font:inherit;font-size:.92rem;font-weight:600;padding:7px 12px;border-radius:99px;border:1.5px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
+.gchip.gold{border-color:var(--gold2);color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){.gsays,.gsays.blink .gbub{animation:none}}
+
+.gface.xl{width:88px;height:88px}
+.gface.huge{width:150px;height:150px;margin:6px auto 4px;display:block}
+.gface.gtap{cursor:pointer}
+.gnmrow{display:flex;align-items:baseline;gap:8px;cursor:pointer;margin-bottom:1px}
+.gnmrow .gnm{display:inline;margin:0}
+.gnmrow .gpy{font-style:normal;font-size:1.15rem;color:var(--muted)}
+.gbub .gsay{display:block}
+.sheet.namecard{z-index:80}
+.namecard .sheetcard{text-align:center;display:grid;gap:6px;justify-items:center}
+.ncname b{font-family:var(--font-zh);font-size:3rem;font-weight:600;color:var(--gold2)}
+.ncpy{font-size:1.6rem;color:var(--accent)}
+.ncen{font-size:1.2rem}
+.ncnote{color:var(--muted);margin:2px 8px 6px;font-size:.95rem}
+.namecard .btn.ghost{margin-top:6px}
+.guiderow{grid-template-columns:1fr 1fr;gap:10px}
+.gpick{padding:14px 6px 12px}
+.gpick .gface{width:110px;height:110px}
+.gpick .gpn{display:grid;justify-items:center;line-height:1.25}
+.gpick .gpn b{font-family:var(--font-zh);font-weight:600;font-size:1.15rem}
+.gpick .gpn i{font-style:normal;font-size:1.15rem;color:var(--muted)}
+.gpick.on{padding:13px 5px 11px}
+.sunamelab{font-size:1rem;color:var(--fg);margin-top:12px}
+.sunamelab+.suname{margin-top:2px}
+.supic{cursor:default;padding:14px 14px 16px;gap:12px}
+.suphead{align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.suphb{display:flex;align-items:center;gap:8px;letter-spacing:.16em;text-transform:uppercase}
+.suphb .brandMark{width:26px;height:26px}
+.suring{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--fg)!important;font-size:1.2rem;border:2px solid var(--gold2);box-shadow:0 0 14px color-mix(in srgb,var(--gold2) 45%,transparent);animation:suring 2.4s ease-in-out infinite}
+@keyframes suring{50%{box-shadow:0 0 26px color-mix(in srgb,var(--gold2) 75%,transparent);transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.suring{animation:none}}
+.sumenu{margin-left:34%;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.sumenu span{background:none}
+.sumenu span.gold{color:var(--gold2);font-weight:600}
+.sutwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.sutwo .sugo{margin-top:0}
+.sucust{min-height:52px;border-radius:26px;font-size:1.05rem}
+#settingsScreen.fromsetup .menubtn{display:none}
+#settingsScreen.fromsetup #setBack{border:1.5px solid var(--accent);border-radius:99px;padding:0 18px;line-height:32px;height:34px;min-width:0;width:max-content;margin-top:5px;color:var(--accent);font-weight:600}
+#settingsScreen.fromsetup #setBack::before{content:none}
 @media (orientation:landscape) and (max-height:540px){
   .tabbar{z-index:6}
   body:not(.oncards) .screen.sub{padding-right:calc(var(--rail) + 14px)}
@@ -1705,7 +1835,7 @@ body.tonecolor .tc1{color:var(--t1)}body.tonecolor .tc2{color:var(--t2)}body.ton
 <!-- REVIEW -->
 <section class="screen sub" id="reviewScreen" hidden>
   <div class="inner">
-    <div class="topbar"><button type="button" class="back" data-back id="revQuit">Practice</button><button type="button" class="topbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></button><span class="spacer gearslot"><button type="button" class="revend" id="revEnd">Quit</button><button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button></span></div>
+    <div class="topbar"><button type="button" class="back" data-back id="revQuit">Practice</button><button type="button" class="topbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></button><span class="spacer gearslot"><span class="revnum" id="revNum"></span><button type="button" class="revend" id="revEnd">Quit</button><button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button></span></div>
     <div class="revpin" id="revPin">
     <div class="revhead"><h2 class="revtitle">Flash card <span id="revProg"></span></h2><div id="revScript"></div></div>
     <div class="revsub"><button type="button" class="revprev" id="revPrev" style="visibility:hidden">‹ Previous card</button><span class="revscore" id="revScore"></span></div>
@@ -2154,7 +2284,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v138";
+const APP_VERSION = "v139";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2397,7 +2527,7 @@ function countAsk(line, t, y, end) {
     const today = () => store.get("radical-days", {})[localDay()] || {}, day = () => today().w || 0, w0 = day(), rb0 = !!today().rb;
     creditTo(line, end, true);
     const n = day() - w0, left = pageRoom() < 1, burst = !rb0 && !!today().rb;  // v112: the goal burst went off: the note waits for it
-    setTimeout(() => toast(left ? `Counted ${n} word${n === 1 ? "" : "s"}. The rest was too fast.` : n ? `Counted ${n} word${n === 1 ? "" : "s"}.` : "Already counted.", 2800), burst ? 3800 : 0);
+    setTimeout(() => gsay(left ? `Counted ${n} word${n === 1 ? "" : "s"}! The rest went by too fast.` : n ? `Counted ${n} word${n === 1 ? "" : "s"}!` : "Already counted.", { ms: 3500, key: "count" }), burst ? 3800 : 0);
   };
   no.onclick = close;
   t.classList.add("on"); line.append(box);
@@ -2435,7 +2565,7 @@ function clearFrom(line, pos) {
   readBank = 0;
   readArm.paid = Math.max(0, (readArm.paid || 0) - chars);  // v112: what came off today can be counted again (Count to here)
   if (words || chars) unlogRead(words, chars);
-  toast(words ? `Cleared. ${words} word${words === 1 ? "" : "s"} off today.` : "Cleared", 2500);
+  gsay(words ? `Cleared. ${words} word${words === 1 ? "" : "s"} off today.` : "Cleared.", { ms: 3500 });
 }
 // every word in a line, as [end, characters] (a line counted earlier today, on another visit)
 function credAll(l) {
@@ -2571,7 +2701,7 @@ setInterval(() => {
   const again = lines.filter(l => l._ready && readBefore(l)); again.forEach(markCounted);  // read already this month: no credit used
   if (again.length && !store.get("radical-reread", false)) {  // say so once per text this visit
     const k = lineKey((document.querySelector("#reader .line") || {})._text || "");
-    if (!readNoted.has(k)) { readNoted.add(k); toast("Read before. Ticked lines don't count again this month.", 3500); }
+    if (!readNoted.has(k)) { readNoted.add(k); gsay("You read this before! Ticked lines don't count again this month.", { ms: 5000 }); }
   }
   const band = readBand(), st = $("readScreen").scrollTop, moved = readTop == null ? 0 : Math.abs(st - readTop); readTop = st;
   // a word open in Read (v103: credit runs up to it, not past)
@@ -3557,6 +3687,7 @@ var SIDE = matchMedia("(orientation:landscape) and (max-height:540px)");
 SIDE.addEventListener("change", () => { $("tabbar").hidden = !showOnly.tabbed && !SIDE.matches; });  // v138: set once the Today code has loaded (screens show before it does)
 let tab = "readScreen", revSide = null;
 function setTab(id) {
+  if (tab === "readScreen" && id !== "readScreen" && todayReady) saveScroll();  // v139: the quiet place-keeper
   if ((id === "readScreen" && !payOk("read")) || (id === "wikiScreen" && !payOk("explore"))) return;  // v61
   if (id === "wikiScreen") { fetchToday(); paintSrc(); }  // v46: Explore's Today (once a day); v125: the source picker
   if (id === "wordsScreen") askBadge();  // v54: the app asks once to show the number on its icon
@@ -3574,7 +3705,7 @@ function setTab(id) {
 const MENU_PAGES = ["historyScreen", "settingsScreen", "aboutScreen", "adminScreen", "notesScreen"];
 function go(id) {
   // v64: pages opened from the menu say "‹ Back" too and go back to where you were, not to the menu (the ☰ stays)
-  if (MENU_PAGES.includes(id)) { const bk = $(id).querySelector(".topbar .back"); if (bk) bk.textContent = "Back"; }
+  if (MENU_PAGES.includes(id)) { const bk = $(id).querySelector(".topbar .back"); if (bk) bk.textContent = id === "settingsScreen" && $(id).classList.contains("fromsetup") ? "Done" : "Back"; }
   viaMenu = false;
   if (reading) stopReading(); stack.push(id); showOnly(id); $(id).scrollTop = 0; try { history.pushState({ r: stack.length }, ""); } catch (e) {} }
 function back() {
@@ -3582,7 +3713,7 @@ function back() {
   const leaving = stack.pop();
   if (leaving === "wordScreen") onLeaveWord();
   if (leaving === "reviewScreen") { curHow = null; contOk = true; catPicked = false; updateCounts(); }
-  if (leaving === "settingsScreen") { saveSettings(); $("settingsScreen").querySelectorAll("details.setsec").forEach(d => d.open = false); if (setupScreen.back) { const f = setupScreen.back; setupScreen.back = null; setTimeout(f, 0); } }  // Settings opens folded next time; v138: back to setup's last screen
+  if (leaving === "settingsScreen") { $("settingsScreen").classList.remove("fromsetup"); $("setBack").textContent = "Back"; saveSettings(); $("settingsScreen").querySelectorAll("details.setsec").forEach(d => d.open = false); if (setupScreen.back) { const f = setupScreen.back; setupScreen.back = null; setTimeout(f, 0); } }  // Settings opens folded next time; v138: back to setup's last screen
   showOnly(stack.length ? stack[stack.length - 1] : tab);
   if (!stack.length) endSession();
   if (!stack.length && tab === "wordsScreen") renderWords();
@@ -3644,7 +3775,8 @@ async function render() {
   const endRow = el("div", "endrow"); endRow.append(btn("+ Add new words", "btn ghost small addnew", addNewWords), iconBtn(PEN, "Edit text", "btn ghost small editbtn endedit", editText));  // v102: no bin (it only cleared the reader)
   reader.append(endRow);
   // v138: a binder's newest page ends with Add page N / That was the last page; a story in a series with the next one
-  if (todayReady) { const bh = curBook(); if (bh) { const ps = bookPages(bh.book); if (ps.length && ps[ps.length - 1].id === bh.id) reader.append(bookEndRow(bh)); }
+  if (todayReady && guideOn()) { if (lines.length >= all.length && !(doc && doc.pages && doc.i < doc.pages.length - 1)) { const ec = endCard(); if (ec) reader.append(ec); } }
+  else if (todayReady) { const bh = curBook(); if (bh) { const ps = bookPages(bh.book); if (ps.length && ps[ps.length - 1].id === bh.id) reader.append(bookEndRow(bh)); }
     else { const sh = curHist(); const nx = sh && storyNextRow(sh); if (nx) reader.append(nx); } }
   // Long documents: the same part navigation at the bottom, so you can move on without scrolling back up.
   if (doc && doc.pages && doc.pages.length > 1) {
@@ -3657,6 +3789,7 @@ async function render() {
   if (doc && doc.credit && doc.url) reader.append(el("p", "note", `Text: <a href="${esc(doc.url)}" target="_blank" rel="noopener">${esc(doc.credit)}</a>`));
   requestAnimationFrame(() => { fitLatin(reader); lightReader(reader); });
   watchLines(reader); rotTip();
+  if (todayReady) requestAnimationFrame(() => requestAnimationFrame(paintRibbon));
 }
 // A short note that floats above the tab bar and fades by itself.
 let toastEl = null, toastT = 0;
@@ -3836,6 +3969,7 @@ function creditTo(line, at, fill) {
 const tapCredit = (line, at) => creditTo(line, at, false);
 function readerTap(group, tok, lineText, cell) {
   const line = group.closest(".line"), cells = [...line.querySelectorAll(".cell")], i = cells.indexOf(cell);
+  if (markMode && line.closest("#reader")) { setMark(line, cell, group, tok); return; }  // v139: placing the bookmark, not a peek
   if (line.closest("#reader")) {
     const gc = [...group.querySelectorAll(".cell")], lastC = gc[gc.length - 1] || cell;
     readCap = { line, cell: lastC, at: hanIn((line._text || "").slice(0, (lastC._at || 0) + [...(lastC._ch || "")].join("").length)), t: Date.now(), open: true };
@@ -4151,7 +4285,7 @@ function pickSpan(line, a, b, tok, hist = []) {
   // v52: + Add opens the deck sheet (your last decks ticked); ✓ Added opens it again, with Remove word.
   const idle = () => { const have = findWord(word); add.textContent = have ? "✓ Added" : "+ Add"; add.className = have ? "btn ghost small padd" : "btn small padd"; add.disabled = false; };
   const doAdd = async a => {
-    add.disabled = true; const w = await addEntry(word, { context: text, ...(a.length ? { decks: a } : {}) }); play("right"); addedToast(a);
+    add.disabled = true; const w = await addEntry(word, { context: text, ...(a.length ? { decks: a } : {}) }); play("right"); addedToast(a, word);
     idle(); updateCounts(); ensureCard(w).catch(() => {});
   };
   const add = btn("", "btn small padd", e => {
@@ -4448,7 +4582,7 @@ function setText(text, keepDoc, kind = "typed", title = "", fromHist) {
   let bk = null;
   if (!fromHist && !title && ["typed", "photo", "file"].includes(kind) && bookNow()) {
     const b = books.list[bookNow()], was = textHistory.find(x => !x.doc && x.text === text && x.book === bookNow()), dup = !was && sameAs(bookNow(), { text });
-    if (dup) toast(`Already page ${dup.bn} of ${esc(bookNow())}`, 2400);  // v109: a copy isn't added again
+    if (dup) gsay(`That's already page ${dup.bn} of ${esc(bookNow())}!`, { ms: 3500 });  // v109: a copy isn't added again
     else { bk = { book: bookNow(), bn: was ? was.bn : (b.pages = (b.pages || 0) + 1) }; b.t = Date.now(); saveBooks(); }
   }
   $("src").value = text; const id = record({ kind, text, ...(title ? { title } : {}), ...(name ? { name } : {}), ...(bk || {}) }); store.set("radical-text", text); $("addPanel").open = false;
@@ -4606,7 +4740,7 @@ function fileMany(hs, name) {
   });
   saveHistory(); scheduleSync(); paintTextHead(); if (!$("historyScreen").hidden) renderHistory();
   olds.forEach(n => { if (n !== name) { bookNumber(n); bookRedo(n); } });
-  if (skipped.length) toast(skipped.length === 1 ? `Already page ${skipped[0]}` : `${skipped.length} were already in it`, 2400);
+  if (skipped.length) gsay(skipped.length === 1 ? `That one's already page ${skipped[0]}!` : `${skipped.length} of those were already in it.`, { ms: 3500 });
   if (name && books.list[name]) { bookNumber(name); if (bookPages(name).some(p => p.fresh)) bookSort(name); }
 }
 const bookPages = name => textHistory.filter(x => x.book === name && x.text && !x.doc).sort((a, c) => (a.bn || 0) - (c.bn || 0));
@@ -4615,7 +4749,7 @@ async function bookSort(name) {
   const ps = bookNumber(name), b = books.list[name]; if (!b) return;
   const before = ps.filter(p => !p.fresh).map(p => p.id).join();
   if (ps.length < 2 || !(await accessToken().catch(() => null))) { ps.forEach(p => delete p.fresh); saveHistory(); return bookRedo(name); }
-  toast(`Putting ${esc(name)} in order…`, 2200);
+  gsay(`Putting ${esc(name)} in order…`, { ms: 3000 });
   let ok = false;
   try {
     const fixed = b.hand ? ps.filter(p => !p.fresh).map(p => p.id) : [];
@@ -4625,7 +4759,7 @@ async function bookSort(name) {
     const ids = (r.order || []).filter(id => ps.some(p => p.id === id));
     if (new Set(ids).size === ps.length) { ids.forEach((id, i) => { ps.find(p => p.id === id).bn = i + 1; }); ok = true; }
   } catch (e) {}
-  if (!ok) { toast("Couldn't sort just now. Try Sort again.", 2400); return; }
+  if (!ok) { gsay("I couldn't sort it just now. Try Sort again?", { ms: 4000 }); return; }
   ps.forEach(p => delete p.fresh);
   const now = bookNumber(name); b.ai = now.map(p => p.id); saveBooks(); saveHistory(); scheduleSync(); paintTextHead();
   // the old pages kept their order and the new ones came last: only the new ones need reading; else start again
@@ -4639,7 +4773,7 @@ async function bookRedo(name) {  // the notes again from page 1, one page at a t
   const pages = textHistory.filter(x => x.book === name && x.text && !x.doc).sort((a, c) => a.bn - c.bn);
   b.cast = []; b.story = ""; b.upto = 0; delete b.prev; b.pages = pages.length; saveBooks();
   const run = bookRedo.run = {};
-  if (pages.length) toast(`Rereading ${esc(name)} from page 1…`, 2200);
+  if (pages.length) gsay(`Rereading ${esc(name)} from page 1…`, { ms: 3000 });
   for (const p of pages) { if (bookRedo.run !== run) return; await bookLearn(name, p.bn, p.text); if ((books.list[name] || {}).upto !== p.bn) return; }
 }
 // v109: drag a row. With `hold` (ms) it starts after a still press (History rows); without, at once (a ≡ handle).
@@ -5091,7 +5225,7 @@ function payCard(opts = {}) {
     };
     plans.append(...rows.map(opt));
     // v138: the guide says the renewal plainly
-    if (todayReady && guideOn() && !opts.change && !ent.sub) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${days} days free on Monthly or Yearly. Then it renews at that price unless you cancel. ${FREE_READ} words of reading a day stay free.</span>`)); card.append(gl); }
+    if (todayReady && guideOn() && !opts.change && !ent.sub) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `${gNameHTML(g.key)}<span>${days} days free on Monthly or Yearly. Then it renews at that price unless you cancel. ${FREE_READ} words of reading a day stay free.</span>`)); card.append(gl); }
     terms.innerHTML = `Subscriptions renew until you cancel in your ${ANDROID ? "Google Play" : "Apple"} account, at least a day before the renewal date. <a href="${EULA_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${WEB}/privacy" target="_blank" rel="noopener">Privacy</a>`;
     card.append(plans, terms);
     if (opts.change && /^radical_(month|year)$/.test(cur)) { const c = el("a", "linkbtn paycancel", "Cancel subscription"); c.href = SUBS_URL; c.target = "_blank"; c.rel = "noopener"; card.append(c); }
@@ -5106,7 +5240,7 @@ function payCard(opts = {}) {
   if (keeps) card.append(el("p", "note paykeeps", keeps));
   card.append(btn("Not now", "btn ghost", close));
   const rs = btn("Restore purchase", "linkbtn"); rs.onclick = async () => { rs.disabled = true; msg.textContent = "";
-    try { const ok = await payRestore(); if (ok) { close(); toast("Restored.", 2000); } else msg.textContent = session ? "No purchase found for this account." : "No purchase found. Sign in if you bought it on another device."; }
+    try { const ok = await payRestore(); if (ok) { close(); gsay("Restored! Welcome back.", { ms: 3500 }); } else msg.textContent = session ? "No purchase found for this account." : "No purchase found. Sign in if you bought it on another device."; }
     catch (e) { msg.textContent = e.message || "That didn't work."; } rs.disabled = false; };
   card.append(rs, msg); sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
   document.body.append(sheet);
@@ -5146,7 +5280,7 @@ function planBox() {
   if (/^radical_(month|year)$/.test(cur)) {
     row.append(btn("Change or cancel", "btn small", () => payCard({ change: true })));  // v88: one button; Cancel subscription sits on the card
   } else if (cur !== LIFE) row.append(btn(cur === TRIAL_ITEM ? "Choose a plan" : "Get Radical", "btn small", () => payCard()));
-  if (rcAvail()) { const rs = btn("Restore purchases", "btn ghost small"); rs.onclick = async () => { rs.disabled = true; try { toast(await payRestore() ? "Restored." : "No purchase found.", 2000); } catch (e) { toast(esc(e.message || "That didn't work."), 2500); } rs.disabled = false; planBox(); }; row.append(rs); }
+  if (rcAvail()) { const rs = btn("Restore purchases", "btn ghost small"); rs.onclick = async () => { rs.disabled = true; try { gsay(await payRestore() ? "Restored! Welcome back." : "I couldn't find a purchase.", { ms: 3500 }); } catch (e) { gsay(esc(e.message || "That didn't work."), { ms: 4000 }); } rs.disabled = false; planBox(); }; row.append(rs); }
   box.append(row);
 }
 // The AI allowance (or, before launch, the daily safety stop) ran out. Shown once a day for things the app does on its own.
@@ -5175,7 +5309,7 @@ function payHeadsUp() {
   if (unlocked()) return;
   const left = trialLeft();
   if (left == null) { if (rcAvail() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); payCard(); } return; }
-  if (left > 0 && left <= 2 && !store.get("radical-pay-warned", "")) { store.set("radical-pay-warned", d); toast(`${left} day${left > 1 ? "s" : ""} left in your free trial.`, 4500); }
+  if (left > 0 && left <= 2 && !store.get("radical-pay-warned", "")) { store.set("radical-pay-warned", d); gsay(`${left} day${left > 1 ? "s" : ""} left in your free trial.`, { ms: 6000 }); }
   if (left === 0 && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); payCard(); }
 }
 // What you have (Settings, Account and Track)
@@ -5422,7 +5556,7 @@ function noteDeckBtn(d, before) {
   const has = () => haveShared(d.id), b = btn(has() ? `Open ${d.name}` : `Add ${d.name} · ${num(d.n)} words`, "btn outl wide", async () => {
     if (before) before();
     if (has()) { setList(decks.ids[d.id]); setTab("wordsScreen"); renderWords(); return; }
-    b.disabled = true; try { addSharedDeck(await getShared(d.id)); } catch (e) { toast(esc(e.message), 3000); } b.disabled = false;
+    b.disabled = true; try { addSharedDeck(await getShared(d.id)); } catch (e) { gsay(`That didn't load. Pull down and I'll try again.`, { ms: 4500 }); } b.disabled = false;
   });
   return b;
 }
@@ -5989,7 +6123,8 @@ async function addEntry(word, extra = {}) {
   await ensure(word);
   if (extra.context) extra = { ...extra, context: sentenceOf(extra.context, word) };
   const d = lookup(word);
-  const e = { word, added: localDay(), ...(d ? { pinyin: region === "tw" && d[2] || d[1], meaning: d[3] } : {}), ...extra };
+  const bk = !extra.context ? null : tab === "readScreen" && curBook();  // v139: "First met in <book>" on its Mastered card
+  const e = { word, added: localDay(), ...(bk ? { book: bk.book } : {}), ...(d ? { pinyin: region === "tw" && d[2] || d[1], meaning: d[3] } : {}), ...extra };
   for (const k of Object.keys(e)) if (e[k] === "" || e[k] == null) delete e[k];
   if (!e.pinyin && word.length && [...word].every(c => cache[c])) e.pinyin = [...word].map(c => cache[c].p[0]).join(" ");
   if (!e.meaning && [...word].length === 1 && cache[word]) e.meaning = cache[word].d;
@@ -6188,7 +6323,7 @@ function paintReadGoal() {
   ring.querySelector(".rr1").setAttribute("stroke-dasharray", `${p} 100`);
   if (!left && ring._painted && !ring.classList.contains("met")) {  // v57: only at the moment the target is crossed
     const d = store.get("radical-days", {}), k = localDay();  // v112: once a day (`rb`), even after an uncount and a recount
-    if (!(d[k] || {}).rb) { d[k] = d[k] || {}; d[k].rb = 1; store.set("radical-days", d); readBurst(ring); }
+    if (!(d[k] || {}).rb) { d[k] = d[k] || {}; d[k].rb = 1; store.set("radical-days", d); readBurst(ring); setTimeout(goalSay, 3600); }
   }
   ring.classList.toggle("met", !left); ring._painted = true;
   ring.closest("button").setAttribute("aria-label", `Read: ${left ? `${num(left)} words to go today` : "reading goal met"}`);
@@ -6679,7 +6814,7 @@ function reportSheet(x, done) {
   const msg = el("p", "note");
   const send = btn("Report and block", "btn", async () => {
     send.disabled = true; msg.textContent = "Sending…";
-    try { await friendsCall({ op: "report", code: x.code, why: ta.value.trim() }); close(); toast("Reported. They're blocked.", 3000); if (done) done(); }
+    try { await friendsCall({ op: "report", code: x.code, why: ta.value.trim() }); close(); gsay("Reported. They're blocked.", { ms: 4000 }); if (done) done(); }
     catch (e) { msg.textContent = e.message; send.disabled = false; }
   });
   card.append(el("h3", "", `Report ${esc(x.name || x.real || "this person")}?`), el("p", "note", "We read every report. They're blocked right away."), ta);
@@ -6734,7 +6869,7 @@ function shareSheet(k) {
   card.append(link);
   const fr = (f.friends || []).filter(x => x.code);
   if (fr.length || (f.builder && f.builder.me)) card.append(el("span", "trl", "Send to"));
-  const sendTo = (b, to, followers, who) => busy(b, async () => { const d = await makeShared(k, to, followers); if (d) { b.textContent = "Sent ✓"; play("right"); toast(`${esc(name)} sent to ${esc(who)}`, 2500); } });
+  const sendTo = (b, to, followers, who) => busy(b, async () => { const d = await makeShared(k, to, followers); if (d) { b.textContent = "Sent ✓"; play("right"); gsay(`${esc(name)}, sent to ${esc(who)}!`, { ms: 3500 }); } });
   if (f.builder && f.builder.me) { const b = btn(`All followers (${num(f.builder.followers || 0)})`, "btn outl wide", () => sendTo(b, [], true, "your followers")); card.append(b); }
   fr.forEach(x => { const b = btn(x.name, "btn outl wide", () => sendTo(b, [x.code], false, x.name)); card.append(b); });
   card.append(msg, btn("Close", "btn ghost wide", close));
@@ -6747,7 +6882,7 @@ function addSharedDeck(d) {
   const base = String(d.name || "Shared deck").slice(0, DECK_MAX);
   let name = base, i = 2; const taken = x => decks.names.includes(x) || x === mineName() || themesNow().includes(x);
   while (taken(name)) name = `${base.slice(0, DECK_MAX - 3)} ${i++}`;
-  if (decks.names.length >= 100) { toast("You have too many decks. Delete one first.", 3000); return false; }
+  if (decks.names.length >= 100) { gsay("That's a lot of decks! Delete one first.", { ms: 4000 }); return false; }
   decks.names.push(name); decks.made[deckKey(name)] = localDay(); let added = 0, moved = 0;
   (d.words || []).forEach(x => {
     const word = conv(String(x.word || "").trim()); if (!word) return;
@@ -6756,10 +6891,10 @@ function addSharedDeck(d) {
     delete deleted[word];
     myWords.push({ word, pinyin: x.pinyin || "", meaning: x.meaning || "", added: localDay(), decks: [name], got: 1 }); added++;
   });
-  if (!added && !moved) { decks.names = decks.names.filter(x => x !== name); toast("You have all these words already.", 3000); return false; }  // every word is in another deck
+  if (!added && !moved) { decks.names = decks.names.filter(x => x !== name); gsay("You have all these words already!", { ms: 3500 }); return false; }  // every word is in another deck
   decks.ids[d.id] = deckKey(name); saveDecks(); saveWords(); logDay("n");
   setList(deckKey(name)); setTab("wordsScreen"); renderWords(); play("right");
-  toast(`${esc(name)} added · ${num(added)} new word${added === 1 ? "" : "s"}`, 3000);
+  gsay(`${esc(name)} added! ${num(added)} new word${added === 1 ? "" : "s"}.`, { ms: 3500 });
   return true;
 }
 async function getShared(id) {
@@ -6775,7 +6910,7 @@ async function deckPending() {
   if (document.querySelector(".sheet")) { setTimeout(deckPending, 3000); return; }
   store.set("radical-deck-pending", "");
   if (haveShared(id)) { setList(decks.ids[id]); setTab("wordsScreen"); renderWords(); return; }
-  try { offerDeck(await getShared(id)); } catch (e) { toast(esc(e.message), 3000); }
+  try { offerDeck(await getShared(id)); } catch (e) { gsay("That deck didn't load. Pull down and I'll try again.", { ms: 4500 }); }
 }
 function offerDeck(d, then) {
   const sheet = el("div", "sheet"), card = el("div", "sheetcard"), close = () => sheet.remove();
@@ -7192,7 +7327,7 @@ function addBtn(word = wordState.word) {
   const doAdd = async a => {
     b.disabled = true;
     const w = await addEntry(word, { context: s.context && s.context !== word ? s.context : undefined, ...(a.length ? { decks: a } : {}) });
-    play("right"); addedToast(a); idle(); if (word === s.word) refreshWordPage();
+    play("right"); addedToast(a, word); idle(); if (word === s.word) refreshWordPage();
     ensureCard(w).then(refreshWordPage).catch(() => {});
   };
   b.onclick = async () => {
@@ -7846,7 +7981,7 @@ const moreSize = t => { const n = Math.max(myWords.filter(w => w.set === t).leng
 async function addThemeSet(theme, more) {
   if (hasSet(theme) && !more) { setList(theme); setTab("wordsScreen"); renderWords(); return; }
   const st = $("addStatus"), n = more ? moreSize(theme) : topicSize(); st.textContent = more ? `Adding to ${theme}…` : `Making ${theme}…`;
-  if (more) toast(`Adding to ${esc(theme)}…`, 2500);
+  if (more) gsay(`Adding to ${esc(theme)}…`, { ms: 3000, key: "theme" });
   try {
     // v59: a built deck comes from the catalog (its top n words); a deck not built yet, or + More past 50, asks the AI
     const cat = catOf(theme), stored = cat && cat.built ? await builtWords(theme).catch(() => null) : null;
@@ -7858,7 +7993,7 @@ async function addThemeSet(theme, more) {
     setCache[theme] = [...(setCache[theme] || []), ...take]; store.set("radical-setwords", setCache);  // v52: kept as the deck, not added
     record({ kind: "list", title: theme, words: take.map(x => x.word) });
     st.textContent = take.length ? "" : `Nothing new in ${theme}.`;
-    if (more) toast(take.length ? `+${take.length} in ${esc(theme)}` : `Nothing new in ${esc(theme)}.`, 2500);
+    if (more) gsay(take.length ? `${take.length} more in ${esc(theme)}!` : `Nothing new in ${esc(theme)}.`, { ms: 3500, key: "theme" });
     play("right"); if (take.length) setList(theme); setTab("wordsScreen"); renderWords();
   } catch (e) { st.textContent = e.message; failRetry(st, () => addThemeSet(theme, more)); }
 }
@@ -8111,7 +8246,7 @@ function deckChip(w, after) {
 // v53: a DECK (or DECKS) label in front, so the chip reads as a control
 const deckRow = w => { const r = el("div", "deckline"), lab = el("span", "decklab"), set = () => lab.textContent = wDecks(w).length + (w.common || w.set ? 1 : 0) + (starterIn(w) && w.set !== starterIn(w).deck ? 1 : 0) > 1 ? "Decks" : "Deck";
   set(); r.append(lab, deckChip(w, set)); return r; };
-const addedToast = a => toast(`Added to <b>${esc(a && a.length ? a.map(deckLabel).join(", ") : mineName())}</b>`, 2200);
+const addedToast = (a, word) => gsay(`${word ? `<span lang="zh">${esc(conv(word))}</span>, into` : "Added to"} <b>${esc(a && a.length ? a.map(deckLabel).join(", ") : mineName())}</b>! Card's ready for tomorrow.`, { ms: 4000, key: "added" });
 // v51: + Add names its deck: the one you picked last ("" is Basecamp), so a word never lands somewhere you didn't see.
 // v52: the decks picked last (several, or [] for Basecamp); the deck sheet opens with them ticked.
 const lastDecks = () => { let a = store.get("radical-last-decks", null); if (!a) { const n = store.get("radical-last-deck", ""); a = n ? [n] : []; } return a.filter(n => decks.names.includes(n) || (isRm(n) && rmOk(rmKey(n)))); };
@@ -8321,7 +8456,7 @@ function renderSelBar(shown) {
   const into = btn("Add to deck ▾", "btn", () => deckPicker({ title: `Add ${picks.size} to`, start: [], save: a => {
     if (!a.length) return;
     const ws = [...picks]; ws.forEach(w => setDecks(w, [...wDecks(w), ...a])); picks.clear(); sorting = false; saveWords(); renderWords(); updateCounts();
-    toast(`${num(ws.length)} added to <b>${esc(a.map(deckLabel).join(", "))}</b>`, 2500); } }));
+    gsay(`${num(ws.length)} words, into <b>${esc(a.map(deckLabel).join(", "))}</b>!`, { ms: 3500 }); } }));
   const own = isDeck(curList) ? curList.slice(2) : curList === "mine" && [...picks].some(w => inDeck(w, BASE_TAG)) ? BASE_TAG : "";
   const out = own && btn(`Take out of ${own === BASE_TAG ? mineName() : own.length > 12 ? own.slice(0, 11) + "…" : own}`, "btn ghost", () => {
     [...picks].forEach(w => setDecks(w, wDecks(w).filter(x => x !== own))); picks.clear(); saveWords(); renderWords(); updateCounts(); });
@@ -8724,7 +8859,9 @@ const newScore = () => ({ right: 0, shaky: 0, missed: 0, run: 0, best: 0, repeat
 const scoreText = sc => `${sc.right} right · ${sc.shaky} half · ${sc.missed} wrong${sc.repeats ? ` · ${sc.repeats} repeat${sc.repeats === 1 ? "" : "s"}` : ""}`;
 // The running score in characters: 對 right, 半 half, 錯 wrong (green, yellow, red), following 繁/简.
 // With the score shown before (prev), the count that went up glows for a moment and its number rolls over like a dial.
-const scoreHTML = (sc, prev) => { const z = c => typeof conv === "function" ? conv(c) : c;
+// v139: 對 半 錯 in the app's own drawn strokes (green, yellow, red come from the class), never the blocky system font
+function inkMark(ch) { try { if (typeof cache !== "undefined" && cache[ch]) { const s = svgFor(ch, false, false); s.classList.add("inkmark"); s.removeAttribute("role"); return s.outerHTML; } } catch (e) {} return ch; }
+const scoreHTML = (sc, prev) => { const z = c => inkMark(typeof conv === "function" ? conv(c) : c);
   const one = (k, cls, ch) => { const up = prev && sc[k] > prev[k];
     // A count that went up rolls once the big 對 半 錯 has faded (so it reads as landing in the score), the new number
     // dropping in from above.
@@ -9001,6 +9138,7 @@ function revBar(label, flipLabel, flipIcon, onFlip, actions, cls, sub) {
   if (actions.length) { const row = el("div", cls); actions.forEach(a => row.append(a)); bar.append(row); }  // no actions: a slim bar
 }
 function showFront() {
+  if (sayNow && sayNow._key === "ctip") sayNow._done(true);
   if (rq) rq.slice(0, 2).forEach(w => ensureCard(w).catch(() => {}));  // have the full card ready by the time the answer shows (this one and the next)
   const box = $("revCard"), prog = $("revProg"); box.innerHTML = ""; box.classList.remove("practicing");
   $("revPrev").style.visibility = revHist.length ? "visible" : "hidden";  // keeps its space, so the card never jumps
@@ -9014,7 +9152,7 @@ function showFront() {
   $("revQuit").style.visibility = rq.length || rDone ? "hidden" : "";  // during a session Quit is the way out; the finish screen has its own buttons
   $("revEnd").hidden = !rq.length;
   if (!rq.length) {
-    prog.textContent = ""; $("revBar").replaceChildren(); $("revBar").classList.remove("glow"); $("revPrev").style.visibility = "hidden";
+    prog.textContent = ""; $("revNum").textContent = ""; $("revBar").replaceChildren(); $("revBar").classList.remove("glow"); $("revPrev").style.visibility = "hidden";
     if (!rDone) { box.append(el("p", "wmean", "Nothing to review right now."), btn("Back to my words", "btn wide", () => history.back())); return; }
     // The finish: 完 (finished) draws itself in the lit ink, then the session in one glance, what it earned, what's next.
     const fin = el("div", "finish"), mark = el("div", "finmark");
@@ -9044,19 +9182,21 @@ function showFront() {
     if (missed.length) acts.append(btn(`Go over the ones you missed (${missed.length})`, "btn ghost wide", () => { history.back(); setTimeout(() => openLook(missed), 60); }));
     acts.append(btn("Done", more ? "btn ghost wide" : "btn wide", () => history.back()));
     }
-    if (todayReady) todayFinish(ended, acts);  // v138: a session from Today ends with Back to the guide
-    fin.append(acts); box.append(fin);
+    if (todayReady) todayFinish(ended, acts, fin, missed);  // v138: a session from Today ends with Back to the guide
+    fin.append(acts); box.append(fin); if (todayReady) paintDock();
     if (performance.now() - (cardsDone.at || -1e9) > 3000) play("reward"); setTimeout(() => checkMilestones(true, MILESTONES.map(m => m[0]).filter(k => k !== "rw")), 1800);
     return;
   }
   const w = rq[0];
   const m0 = howOf(w);
-  prog.innerHTML = `${rDone + 1}/${rDone + revLeft()}${w[srsKey(w)] ? "" : ' <span class="ptag">new</span>'}${isMulti(curHow || revHow) ? ` <span class="ptag">${{ read: "Read", write: "Write", listen: "Listen" }[m0]}</span>` : ""}${inList(w) ? "" : ` <span class="ptag pdeck">${esc(keyName(keyOf(w)))}</span>`}`;
+  $("revNum").textContent = `${rDone + 1} / ${rDone + revLeft()}`;  // v139: the count stays in the top bar, keyboard or not
+  prog.innerHTML = `${w[srsKey(w)] ? "" : ' <span class="ptag">new</span>'}${isMulti(curHow || revHow) ? ` <span class="ptag">${{ read: "Read", write: "Write", listen: "Listen" }[m0]}</span>` : ""}${inList(w) ? "" : ` <span class="ptag pdeck">${esc(keyName(keyOf(w)))}</span>`}`;
   revSide = null;
   $("revScript").replaceChildren(scriptToggle(async () => {  // 繁/简 for the whole set; the card you're on is redrawn
     const back = revSide; await ensure(rq.map(x => conv(x.word) + conv(x.context || "") + exList(x).map(e => conv(e.example)).join("")).join(""));
     showFront(); if (back) showFront.reveal(back.how === "check" ? "show" : back.how, back.stats);
   }));
+  if (teachNew(w)) return;
   if (howOf(w) === "write") { writeFront(w); return; }
   const listen = howOf(w) === "listen";
   if (listen) {
@@ -9147,6 +9287,8 @@ function showFront() {
   showFront.reveal = reveal;
   if (!listen) big.after(hintBox);
   box.append(form);
+  // v139: the first few sessions, one tip from the guide on the first quiz card
+  if (guideOn() && cardTipFor !== rScore) { cardTipFor = rScore; const n = store.get("radical-card-tips", 0); if (n < CARD_TIPS.length) { store.set("radical-card-tips", n + 1); setTimeout(() => { if (box.isConnected && !revSide) gsay(esc(CARD_TIPS[n]), { key: "ctip" }); }, 1200); } }
   // v64: Listen cards keep a 🔊 in the bar, so the word can be played again with the keyboard up (it keeps the focus)
   const replay = listen ? btn("", "btn ghost replay", () => sayPaced(conv(w.word))) : null;
   if (replay) { replay.innerHTML = SPK; replay.setAttribute("aria-label", "Play again"); ["pointerdown", "mousedown"].forEach(t => replay.addEventListener(t, e => e.preventDefault())); }
@@ -9362,7 +9504,7 @@ function showBack(w, how, st) {
   const hinted = how !== "write" && hintsUsed > 0, quiet = st && st.quiet;
   // The sound and the big 對 半 錯 wait while the card asks you whether a meaning it couldn't check was right; they
   // come when you answer (Right or Wrong).
-  let asking = false; const fanfare = !quiet || !!(st && st.answered);
+  let asking = false, fbR = null; const fanfare = !quiet || !!(st && st.answered);
   if (how === "write" && st && st.strokes) {
     // v122: forgiveness. A stroke counts against you if it was missed or hinted; one free per 10% of strokes
     // (rounded, so 5+ strokes get one). Within that is Good, up to double (at least 1) is Hard, more is Again.
@@ -9394,6 +9536,7 @@ function showBack(w, how, st) {
       yn.append(btn("I was right", "btn ghost small wasright", () => { okGuess(w, guess.mean); dispute(w, guess.mean); redo(true); }));
       results.lastElementChild.append(yn);
     }
+    fbR = { rp, rm, asking };
     const score = [rp.ok, rm.ok].map(x => x === true ? 2 : x === "part" ? 1 : 0).reduce((a, b) => a + b, 0);
     slip = !!rp.toneOnly && rm.ok === true;
     suggest = score === 4 ? "good" : score >= 1 ? "hard" : "again";
@@ -9413,7 +9556,7 @@ function showBack(w, how, st) {
   box.querySelectorAll(".resmark").forEach(x => x.remove());
   if (!asking && ["check", "write", "know"].includes(how) && revOutcome.get(w)) {
     const [ch, cls] = { right: ["對", "ok"], shaky: ["半", "part"], missed: ["錯", "no"] }[revOutcome.get(w)];
-    const m = el("div", `resmark ${cls}${fanfare ? " late" : ""}`, conv(ch)); m.lang = "zh"; m.setAttribute("aria-label", { ok: "Right", part: "Partly right", no: "Missed" }[cls]);
+    const m = el("div", `resmark ${cls}${fanfare ? " late" : ""}`, inkMark(conv(ch))); m.lang = "zh"; m.setAttribute("aria-label", { ok: "Right", part: "Partly right", no: "Missed" }[cls]);
     box.append(m);
   }
   // The colors used on this side (the big word and the example sentence), right under the big characters.
@@ -9459,7 +9602,7 @@ function showBack(w, how, st) {
       if (out === "missed") { sc.run = 0; if (!sc.mw.includes(w)) sc.mw.push(w); } else { sc.run++; sc.best = Math.max(sc.best, sc.run); }
       if (g === "again") { sc.repeats++; if (!sc.mw.includes(w)) sc.mw.push(w); }
       revOutcome.delete(w);
-      tick(g); const mast = grade(w, g, k, ansQ); if (mast) masteredBloom(k); if (knowNew && g === "easy") { knowSkill(w, k); saveWords(); } rq.shift(); rDone++; if (g === "again") rq.splice(Math.min(3, rq.length), 0, w);
+      tick(g); const mast = grade(w, g, k, ansQ); if (mast) masteredBloom(k, w); if (knowNew && g === "easy") { knowSkill(w, k); saveWords(); } rq.shift(); rDone++; if (g === "again") rq.splice(Math.min(3, rq.length), 0, w);
       else if (k !== "wsrs" && chainW.has(w)) { const gap = chainW.get(w); chainW.delete(w); cardMode.set(w, "write"); rq.splice(Math.min(gap, rq.length), 0, w); }
       // Today in Mix: a word due in another mode too comes back in that mode, so Today really empties.
       else if (lastSet && lastSet.mode === "today" && isMulti(curHow)) { const more = modesOf(curHow).filter(m => modeDue(w, m) && !(noListen && m === "listen")); if (more.length && !rq.includes(w)) { cardMode.set(w, more[0]); rq.push(w); } }
@@ -9503,6 +9646,43 @@ function showBack(w, how, st) {
     $("revBar").querySelector(".revbartop").insertBefore(pw, $("revBar").querySelector(".revbartop .flipbtn"));
   }
   if (!quiet) { $("revBar").classList.add("glow"); placeAnswer(); }  // a light sweeps the whole rating bar: your turn
+  // v139: all card feedback comes from the guide, in a bubble by her face over the rating bar (fixed lines, filled from the card)
+  if (sayNow && sayNow._key === "ctip") sayNow._done(true);
+  if (guideOn() && !(fbR && fbR.asking)) {
+    const rl = $("revBar").querySelector(".revbartop .rl"), line = cardSay(w, how, suggest, fbR, ex1);
+    if (rl && line) { const b = el("div", "gbub gfeed", `${gNameHTML(guide().key)}<span class="gsay">${line}</span>`); rl.replaceWith(b); inkify(b); }
+  }
+}
+// v139: a word you've never studied opens face up, taught by the guide (Got it); it's quizzed a few cards later
+const taught = new Set(); let cardTipFor = null;
+function teachNew(w) {
+  if (!guideOn() || taught.has(w.word) || w.srs || w.wsrs || w.lsrs || practiced(w)) return false;
+  taught.add(w.word);
+  const box = $("revCard"); box.append(bigWord(conv(w.word)));
+  revSide = { how: "show" }; showBack.hints = 0; showBack(w, "teach", { quiet: true });
+  $("revProg").insertAdjacentHTML("beforeend", ' <span class="ptag">meet</span>');
+  const got = btn("Got it ›", "btn", () => { rq.shift(); rq.splice(Math.min(3, rq.length), 0, w); showFront(); $("reviewScreen").scrollTop = 0; });
+  revBar("x", null, "", null, [got], "grades one");
+  const rl = $("revBar").querySelector(".revbartop .rl"), b = el("div", "gbub gfeed", `${gNameHTML(guide().key)}<span class="gsay">${esc(gLine("teach", {}, true))}</span>`);
+  if (rl) rl.replaceWith(b);
+  setTimeout(() => { try { speak(conv(w.word)); } catch (e) {} }, 400);
+  return true;
+}
+// What she says on the answer side: right = plain praise; close = the tone hint; wrong = what was right, and the sentence
+function cardSay(w, how, suggest, fb, ex) {
+  const py = pyWordHTML(patternPy(wPinyin(w))), mean = esc(String(wMeaning(w) || "").split(/[;；]/)[0]), zh = `<span lang="zh">${esc(conv(w.word))}</span>`;
+  const sent = ex && ex.example && [...ex.example].length <= 16 ? ` Think <span lang="zh">${esc(conv(ex.example))}</span>.` : "";
+  if (how === "teach") return "";
+  if (how === "show") return `Here it is: ${zh}, ${py}, “${mean}”.${sent}`;
+  if (how === "know" || suggest === "good" || suggest === "easy") return esc(gLine("right", {}, true));
+  if (how === "write") return suggest === "hard" ? esc(gLine("close", { fix: "A few strokes slipped." }, true)) : `Watch it drawn, then you'll have it! ${zh}, ${py}.`;
+  if (suggest === "hard") {
+    const tip = fb && fb.rp && fb.rp.ok !== true ? ((fb.rp.detail || "").match(/<span class="tips">(.*?)(<br>|<\/span>)/) || [])[1] : "";
+    const fix = tip ? `${tip}.` : fb && fb.rm && fb.rm.ok !== true ? `It means “${mean}”.` : `It's ${py}.`;
+    if (fb && fb.rp && fb.rp.ok === true && fb.rm && fb.rm.ok === false) return `Sound is right! ${zh} is “${mean}”.${sent}`;
+    return gLine("close", { fix: "{fix}" }, true).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]).replace("{fix}", fix);
+  }
+  return esc(gLine("wrong", { py: "{py}", mean: "{mean}" }, true)).replace("{py}", py).replace("{mean}", mean) + sent;
 }
 // After checking, the screen shows the characters, the result and the rating bar together; if the result is too tall
 // for that, the result wins and the characters may go partly off the top.
@@ -9510,16 +9690,36 @@ function bloom(out) {
   document.querySelectorAll(".bloom").forEach(x => x.remove());
   const [ch, cls] = { right: ["對", "ok"], shaky: ["半", "part"], missed: ["錯", "no"] }[out] || [];
   if (!ch) return;
-  const b = el("div", "bloom " + cls, conv(ch)); b.lang = "zh"; b.setAttribute("aria-hidden", "true");
+  const b = el("div", "bloom " + cls, inkMark(conv(ch))); b.lang = "zh"; b.setAttribute("aria-hidden", "true");
   document.body.append(b); setTimeout(() => b.remove(), 2100);
   bloom.until = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Date.now() + 1900;  // the score's count rolls after this
 }
 // v43: a word just became Mastered on this card: 掌握 and the word "Mastered" bloom, with a sweep up the guzheng.
-function masteredBloom(k) {
+function masteredBloom(k, w) {
+  if (w && guideOn() && !$("reviewScreen").hidden) { masteredCard(k, w); return; }
   play("master");
   document.querySelectorAll(".bloom").forEach(x => x.remove());
   const b = el("div", "bloom master", `<span lang="zh">掌握</span><span class="en">Mastered</span>${SKILL_NAME[k] ? `<span class="en">${SKILL_NAME[k]}</span>` : ""}`); b.setAttribute("aria-hidden", "true");
   document.body.append(b); setTimeout(() => b.remove(), 2700);  // v128: two lines, green, holds small mid screen about 2s, then bursts to fill and goes
+}
+// v139: Mastered gets its moment: a green seal of the word in its own strokes, the journey, and the guide (confetti round her)
+function masteredCard(k, w) {
+  play("master"); feel("goal");
+  const box = $("revCard"), word = conv(w.word), nth = Object.keys(learned).length;
+  const first = w.added || (w.t ? localDay(w.t) : localDay()), days = Math.max(1, dayGap(first, localDay()) + 1);
+  const reps = ["srs", "wsrs", "lsrs"].reduce((a, x) => a + ((w[x] && (w[x].reps || w[x].n)) || 0), 0) || 1;
+  const c = el("div", "mastered noink"), seal = el("div", "mseal");
+  [...word].forEach(ch => { const s = cache[ch] ? svgFor(ch, false, true) : el("span", "mzh", esc(ch)); seal.append(s); });
+  const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  c.append(seal, el("div", "mtitle", "Mastered"), el("div", "mskill", `in ${{ srs: "reading", wsrs: "writing", lsrs: "listening" }[k] || "reading"}`));
+  const mo = new Date(Date.parse(first)).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const j = el("div", "mjour", `<div><b>${esc(mo)}</b><span>first met</span></div><div><b>${num(days)}</b><span>day${days === 1 ? "" : "s"}</span></div><div><b>${num(reps)}</b><span>review${reps === 1 ? "" : "s"}</span></div>`);
+  c.append(j, el("div", "mdots", Array.from({ length: Math.min(14, reps) }, () => "<i></i>").join("")));
+  if (w.book) c.append(el("p", "mbook", `First met in ${esc(w.book)}`));
+  const say = gSpeech(guide().key, esc(gLine("mastered", { word: "{w}", nth: ord(nth) })).replace("{w}", `<span lang="zh">${esc(word)}</span>`));
+  c.append(say);
+  box.querySelectorAll(".mastered").forEach(x => x.remove()); box.prepend(c); $("reviewScreen").scrollTop = 0;
+  setTimeout(() => { const f = say.querySelector(".gface"); if (f && f.isConnected) confetti(f, 36); }, 350);
 }
 function placeAnswer() {
   const go = () => {
@@ -9644,7 +9844,8 @@ function buildLab() {
   box.append(acts, msg);
 }
 // ================= settings
-async function openSettings(welcome) {
+async function openSettings(welcome, fromSetup) {
+  $("settingsScreen").classList.toggle("fromsetup", !!fromSetup); $("setBack").textContent = fromSetup ? "Done" : "Back";
   await ensure(SAMPLE.join("") + sample().join(""));
   buildPalettes();
   $("setTitle").textContent = welcome ? "Pick your colors" : "Settings";
@@ -9654,7 +9855,7 @@ async function openSettings(welcome) {
   acctSent = false; renderAccount();
   buildLab(); setSums(); if (!session && !welcome) $("secAcct").open = true;  // not signed in: Account starts open
   if (!$("paceHost").childElementCount) $("paceHost").append(paceSeg(() => sayPaced("我們在登山口附近搭帳篷。")));
-  go("settingsScreen");
+  go("settingsScreen"); if (fromSetup) paintDock();
 }
 function saveSettings() { store.set("radical-palette", palette); myWords.filter(w => !w.card).forEach(queueCard); }
 // v113: a brand-new user goes straight to picking a deck; the tour waits until their first session is done
@@ -10441,7 +10642,7 @@ function pathOpen() { if (stack[stack.length - 1] !== "pathScreen") go("pathScre
 async function lessonReady(id) {
   if (!payOk("cards")) return null;
   const es = await lessonEntries(id);
-  if (!es.length) { toast("The lesson didn't load. Pull down to try again.", 3000); return null; }
+  if (!es.length) { gsay("The lesson didn't load. Pull down and I'll try again.", { ms: 4500 }); return null; }
   return es;
 }
 function pathEnd(id, step) {
@@ -10521,7 +10722,7 @@ async function pathQuiz(id, C) {
 // Story: the lesson's story in Read (tap words, Listen, as usual); under it, the pair.
 async function pathStory(id) {
   const L = await loadLessons(), s = L[id];
-  if (!s) { toast("The story didn't load. Pull down to try again.", 3000); return; }
+  if (!s) { gsay("The story didn't load. Pull down and I'll try again.", { ms: 4500 }); return; }
   if (stack.length) { history.back(); await new Promise(r => setTimeout(r, 80)); }
   pathReadId = id; setText(conv(s.text), false, "story", conv(s.t)); pathReadText = $("src").value; paintPathRead();
 }
@@ -10731,7 +10932,7 @@ document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
       if (!$("adminScreen").hidden) { paintTally(store.get("radical-ai-tally", null)); noticePanel(); topicPanel(true); giftPanel(); hitsPanel(); judgePanel(); soundPanel(); prebuildPanel(); aiTally(); }
       if (await newerVersion()) { reloadKeep(); return; }
     } catch (e) {}
-    setTimeout(() => { busy = false; ptr.classList.remove("on", "spin"); show(0); if (restarted + retried) toast(`Trying ${restarted + retried === 1 ? "it" : "those"} again…`, 1800); }, 500);
+    setTimeout(() => { busy = false; ptr.classList.remove("on", "spin"); show(0); if (restarted + retried) gsay(`Trying ${restarted + retried === 1 ? "it" : "those"} again…`, { ms: 2500 }); }, 500);
   }
   // A newer version: the app takes it through the live update; the website just reloads
   async function newerVersion() {
@@ -10918,10 +11119,10 @@ const FACE = {};
 FACE.BG = { m3: "g:#E7A898,#B9604C", m4: "g:#E7A898,#B9604C", ma: "g:#E7A898,#B9604C", mb: "g:#E7A898,#B9604C" };
 let faceN = 0;
 const GUIDES = {
-  anan: { zh: "安安", py: "Ān'ān", face: "m3", voice: "classic", she: true },
-  wenwen: { zh: "文文", py: "Wénwén", face: "m4", voice: "cheeky", she: true },
-  aming: { zh: "阿明", py: "Ā Míng", face: "ma", voice: "steady" },
-  ajie: { zh: "阿杰", py: "Ā Jié", face: "mb", voice: "hype" }
+  anan: { zh: "安安", py: "Ān'ān", face: "m3", voice: "classic", she: true, en: "peace, calm", note: "安 doubled, the way families make a pet name." },
+  wenwen: { zh: "文文", py: "Wénwén", face: "m4", voice: "cheeky", she: true, en: "culture, refined", note: "文 is writing and culture. Doubled, it's a pet name." },
+  aming: { zh: "阿明", py: "Ā Míng", face: "ma", voice: "steady", en: "bright", note: "阿 is a friendly prefix, like calling a friend by a nickname." },
+  ajie: { zh: "阿杰", py: "Ā Jié", face: "mb", voice: "hype", en: "outstanding", note: "阿 is a friendly prefix. 杰 is a hero, someone outstanding." }
 };
 const GUIDE_ORDER = ["anan", "wenwen", "aming", "ajie"];
 const guideCfg = () => { const g = store.get("radical-guide", null) || {}; return { on: g.on !== false, who: GUIDES[g.who] ? g.who : "anan" }; };
@@ -10931,6 +11132,46 @@ const gName = () => conv(guide().zh);
 function setGuide(o) { store.set("radical-guide", { ...guideCfg(), ...o }); paintDock(); if ($("todayScreen") && !$("todayScreen").hidden) renderToday(); setSums(); }
 const faceSvg = (k = guide().key) => FACE.mk[GUIDES[k].face]("gf" + (faceN++) + "_");
 function faceEl(k, cls = "") { const d = el("span", "gface noink " + cls); d.innerHTML = faceSvg(k); d.setAttribute("aria-hidden", "true"); return d; }
+// v139: the guide speaks through one helper: big face (tap for the name card), name with pinyin, then the line
+const gNameHTML = k => `<span class="gnmrow"><b class="gnm" lang="zh">${esc(conv(GUIDES[k].zh))}</b><i class="gpy">${esc(GUIDES[k].py)}</i></span>`;
+function gSpeech(k, html, cls = "", size = "xl") {
+  const r = el("div", "glrow " + cls), f = faceEl(k, size + " gtap"); f.setAttribute("role", "button"); f.setAttribute("aria-hidden", "false"); f.setAttribute("aria-label", `${GUIDES[k].py}: about the name`);
+  f.onclick = e => { e.stopPropagation(); nameCard(k); };
+  r.append(f, el("div", "gbub", `${gNameHTML(k)}<span class="gsay">${html}</span>`)); return r;
+}
+function guidePick(k, on, fn) { const b = el("button", "gpick" + (on ? " on" : "")); b.type = "button"; b.append(faceEl(k), el("span", "gpn", `<b lang="zh">${esc(conv(GUIDES[k].zh))}</b><i>${esc(GUIDES[k].py)}</i>`)); b.onclick = fn; return b; }
+function nameCard(k = guide().key) {
+  const g = GUIDES[k], sheet = el("div", "sheet namecard"), card = el("div", "sheetcard"), close = () => sheet.remove();
+  card.append(faceEl(k, "huge"), el("div", "ncname", `<b lang="zh">${esc(conv(g.zh))}</b>`), el("div", "ncpy", esc(g.py)), el("div", "ncen", esc(g.en)), el("p", "ncnote", esc(conv(g.note))));
+  const say = btn("🔊 Hear it", "btn outl small", () => speak(conv(g.zh))); say.dataset.say = "";
+  card.append(say, btn("Close", "btn ghost wide", close));
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.append(card); document.body.append(sheet); feel("tap");
+}
+// v139: the guide speaks for the app. One line at a time in a bubble by her face (the dock, or her own small face where
+// there's no dock), 8 seconds, then three blinks and gone. Tap the bubble to close it. Scrolling doesn't. Guide off: a plain toast.
+const sayQ = []; let sayNow = null;
+function gsay(html, o = {}) {
+  if (!guideOn()) { if (!o.chips) toast(html, o.ms || 3000); return; }
+  if (o.key) { for (let i = sayQ.length - 1; i >= 0; i--) if (sayQ[i].key === o.key) sayQ.splice(i, 1); if (sayNow && sayNow._key === o.key) { sayNow._done(true); } }
+  sayQ.push({ html, ...o }); if (!sayNow) sayNext(); else if (sayNow._t1 && !sayNow._chips) { clearTimeout(sayNow._t1); sayNow._t1 = setTimeout(() => sayNow && sayNow._blink(), 1800); }
+}
+function sayNext() {
+  const x = sayQ.shift(); if (!x) { sayNow = null; return; }
+  const g = guide(), d = $("guideDock"), dock = d && !d.hidden && d.getBoundingClientRect().width > 0;
+  const b = el("div", "gsays" + (dock ? "" : " solo") + (x.cls ? " " + x.cls : "")), bub = el("div", "gbub", `${gNameHTML(g.key)}<span class="gsay">${x.html}</span>`);
+  if (!dock) { const f = faceEl(g.key, "sm"); b.append(f); } else b.style.bottom = `${Math.max(70, innerHeight - d.getBoundingClientRect().top + 14)}px`;
+  if (x.chips) { const row = el("div", "gchips"); x.chips.forEach(([t, fn, cls]) => row.append(btn(t, "gchip" + (cls ? " " + cls : ""), e => { e.stopPropagation(); done(); fn(); }))); bub.append(row); }
+  b.prepend(bub); b._key = x.key; b._chips = !!x.chips;
+  let t2 = 0;
+  const done = quick => { clearTimeout(b._t1); clearTimeout(t2); if (b._gone) return; b._gone = true; b.classList.add("out"); setTimeout(() => { b.remove(); if (sayNow === b) { sayNow = null; sayNext(); } }, quick ? 0 : 240); };
+  b._done = done; b._blink = () => { b.classList.add("blink"); t2 = setTimeout(done, 1500); };
+  bub.onclick = e => { if (e.target.closest(".gnmrow")) return; done(); };
+  document.body.append(b); sayNow = b; if (x.ink !== false) inkify(bub);
+  b._t1 = setTimeout(b._blink, x.ms || (sayQ.length ? 3000 : 8000));
+  if (x.then) x.then(b);
+}
+function sayClear() { sayQ.length = 0; if (sayNow) sayNow._done(true); }
 const firstName = () => store.get("radical-first-name", "") || (store.get("radical-friends", {}) || {}).first || "";
 const withName = (s, n = firstName()) => n ? s.replace(/\{name\}/g, n) : s.replace(/,? \{name\}/g, "").replace(/\{name\},? ?/g, "");
 // The time-of-day greeting in Chinese (Taiwan or mainland; 晚安 only late at night, since it means good night)
@@ -10939,57 +11180,124 @@ const partOfDay = () => { const h = new Date().getHours(); return h < 11 && h >=
 // ---- what the guides say: English, each in their own voice; only the greeting is Chinese
 const LINES = {
   classic: {
-    hello: ["Good {pod}, {name}. {hi} Shall we begin?", "Good {pod}, {name}. {hi} Today: {plan}.", "Good {pod}, {name}. {hi} About {min} minutes today. Take your time."],
-    first: ["Hello, {name}. I am {guide}. One small plan a day. Here is today's.", "Nice to meet you, {name}. We will start with the cards. I will keep it short."],
-    back: ["Welcome back, {name}. It is good to see you. Shall we begin?", "Welcome back, {name}. No catching up. Just today's plan."],
-    nudge: ["{left} to go. Please take your time.", "Nicely done so far. {left} remain."],
-    done: ["Well done today, {name}. You did lovely work.", "That is today's plan complete. Rest well."],
+    hello: ["Good {pod}, {name}. {hi} Today: {plan}. Shall we begin?", "Good {pod}, {name}. {hi} About {min} minutes today. I'm so glad you're here!", "Good {pod}, {name}. {hi} A lovely day for reading. Shall we?"],
+    first: ["Hello, {name}! I am {guide}. One small plan a day. Here is today's!", "Nice to meet you, {name}! We will start with the cards. I will keep it short."],
+    back: ["Welcome back, {name}! It is so good to see you. Shall we begin?", "Welcome back, {name}! No catching up. Just today's plan."],
+    nudge: ["{left} to go. You are doing beautifully!", "Nicely done so far! {left} remain."],
+    done: ["Well done today, {name}! You did lovely work.", "That is today's plan complete! I'm proud of you.", "All done! What a good day of study, {name}."],
     round: ["If you would like, round {r} is ready. Five quiet minutes.", "Round {r} is prepared, if you have a few minutes."],
-    rounds: ["Three rounds today. That is wonderful, {name}. Rest well."],
-    book: ["You finished {book}. Well done, {name}. What shall we read next?"],
+    rounds: ["Three rounds today! That is wonderful, {name}. Rest well."],
+    book: ["You finished {book}! Every page. I'm so proud of you, {name}!", "The whole of {book}! That is a real achievement, {name}. Well done!", "{book}, finished! You should be very proud, {name}."],
     trial: ["Your free trial ends {date}. Then {price}, unless you cancel. I wanted you to know."],
-    lesson: ["Lesson {lesson} today: {new} new words. Shall we begin?"]
+    lesson: ["Lesson {lesson} today: {new} new words. Shall we begin?"],
+    offscript: ["You read {title} instead. Lovely! That counts. {pick} can wait for tomorrow.", "{title}! A fine choice. It counts for today."],
+    cardslead: ["{n} cards today. New ones I'll show you first, then we practice.", "{n} cards. Take your time, I'm right here."],
+    teach: ["A new word! Look, listen, then tap Got it.", "Here's a new one. Have a good look!"],
+    right: ["Perfect!", "Well done!", "Lovely, that's right!", "Exactly right!", "Beautiful!"],
+    close: ["So close! {fix}", "Almost! {fix}"],
+    wrong: ["Not this time. It's {py}, “{mean}”.", "Nearly. It's {py}, “{mean}”. You'll get it next time!"],
+    cardsdone: ["All {n} cards done! Lovely work, {name}.", "{n} cards, finished! Well done!", "That's every card! I'm proud of you."],
+    goal: ["Goal met! {w} words read today. Wonderful!", "{w} words! Your goal is met, {name}. Well done!"],
+    readlead: ["Here's today's reading! About {min} minutes.", "I picked this one for you. Enjoy!"],
+    readlead_b: ["Page {n} of {book}! Shall we see what happens?", "On to page {n}. I've been looking forward to this!"],
+    mastered: ["{word} is yours now! That's your {nth}.", "{word}, mastered! That's your {nth}. Well done!"],
+    readask: ["{left} to go. What do you need?"],
+    saved: ["Got it: before {w}. Saved!"],
+    tapword: ["Tap the word where you stopped."],
+    enjoy: ["Page {n}. Enjoy!", "Enjoy your reading!"],
+    readdone: ["Lovely reading, {name}!", "Well read! {w} words today."]
   },
   steady: {
-    hello: ["Good {pod}, {name}. {hi} Today: {plan}. Let us begin.", "Good {pod}, {name}. {hi} About {min} minutes today.", "Good {pod}, {name}. {hi} Let us begin."],
-    first: ["Hello, {name}. I am {guide}. One plan a day. Here is today's.", "Good to meet you, {name}. Cards first, then a short read."],
-    back: ["Welcome back, {name}. We will keep today short.", "Welcome back, {name}. Same plan. Nothing piled up."],
-    nudge: ["{left} to go. About {min} minutes.", "Good progress. {left} to go."],
-    done: ["Well done, {name}. That is today's plan complete.", "Thank you for today. Until tomorrow."],
+    hello: ["Good {pod}, {name}. {hi} Today: {plan}. Let us begin!", "Good {pod}, {name}. {hi} About {min} minutes today. Good to see you!", "Good {pod}, {name}. {hi} Ready when you are."],
+    first: ["Hello, {name}! I am {guide}. One plan a day. Here is today's.", "Good to meet you, {name}! Cards first, then a short read."],
+    back: ["Welcome back, {name}! We will keep today short.", "Welcome back, {name}! Same plan. Nothing piled up."],
+    nudge: ["{left} to go. Good, steady work!", "Good progress! {left} to go."],
+    done: ["Well done, {name}! That is today's plan complete.", "Strong work today! Until tomorrow.", "Plan complete. That is real progress, {name}!"],
     round: ["If you have five minutes, round {r} is prepared.", "Round {r} is ready when you are."],
-    rounds: ["Three rounds. Well done, {name}. Until tomorrow."],
-    book: ["You finished {book}. Well done, {name}. What shall we read next?"],
+    rounds: ["Three rounds! Excellent work, {name}. Until tomorrow."],
+    book: ["You finished {book}! A whole book, {name}. Excellent!", "{book}, done! That takes real discipline. Well done!", "The last page of {book}! Be proud of that, {name}."],
     trial: ["Your free trial ends {date}. Then {price}, unless you cancel."],
-    lesson: ["Lesson {lesson}: {new} new words. Let us begin."]
+    lesson: ["Lesson {lesson}: {new} new words. Let us begin."],
+    offscript: ["You read {title}. Good! It counts. {pick} moves to tomorrow.", "{title} it was. Good choice. It counts."],
+    cardslead: ["{n} cards today. New words first, then practice.", "{n} cards. One at a time."],
+    teach: ["New word. Look, listen, then Got it.", "A new one. Take a good look."],
+    right: ["Correct!", "Good!", "Right. Well done!", "Spot on!", "Excellent!"],
+    close: ["Close! {fix}", "Nearly there. {fix}"],
+    wrong: ["Not quite. It's {py}, “{mean}”.", "Not this time. It's {py}, “{mean}”. Next time!"],
+    cardsdone: ["All {n} cards done! Good work, {name}.", "{n} cards, complete. Well done!", "Every card done. Excellent!"],
+    goal: ["Goal met! {w} words read today. Well done!", "{w} words today. Goal met, {name}!"],
+    readlead: ["Today's reading. About {min} minutes.", "I picked this for you. Let us read!"],
+    readlead_b: ["Page {n} of {book}. Let us read on!", "Page {n}. Let us see what happens."],
+    mastered: ["{word} is yours now! That's your {nth}.", "{word}: mastered. Your {nth}. Well done!"],
+    readask: ["{left} to go. What do you need?"],
+    saved: ["Got it: before {w}. Saved!"],
+    tapword: ["Tap the word where you stopped."],
+    enjoy: ["Page {n}. Enjoy!", "Enjoy the read!"],
+    readdone: ["Good reading, {name}!", "Well read! {w} words today."]
   },
   cheeky: {
-    hello: ["{Pod}, {name}. {hi} {plan}. It isn't gonna do itself.", "{Pod}, {name}. {hi} About {min} minutes. You've done harder things before coffee.", "{Pod}, {name}. {hi} Let's get this over with. Kidding. Mostly."],
-    first: ["Hey {name}, I'm {guide}. One small plan a day. Here's today's.", "Hi {name}. Cards first. I'll keep it short, promise."],
-    back: ["Oh hey, look who's back. Easy start, promise.", "{name}! Thought you ghosted me. Today's plan, nothing extra."],
-    nudge: ["{left} to go. You've got this, I guess.", "{left} left. Not bad so far."],
-    done: ["Okay, not bad. Not bad at all.", "Done. Cool, I'm out. Same time tomorrow?"],
-    round: ["Round {r}? Only if you're feeling brave.", "Round {r}. Five minutes. Your call."],
-    rounds: ["Three rounds. Okay, show-off. See you tomorrow."],
-    book: ["You finished {book}. Okay, that's actually impressive, {name}. What's next?"],
+    hello: ["{Pod}, {name}. {hi} {plan}. It isn't gonna do itself!", "{Pod}, {name}. {hi} About {min} minutes. You've done harder things before coffee.", "{Pod}, {name}. {hi} Let's get this over with. Kidding! Mostly."],
+    first: ["Hey {name}, I'm {guide}! One small plan a day. Here's today's.", "Hi {name}! Cards first. I'll keep it short, promise."],
+    back: ["Oh hey, look who's back! Easy start, promise.", "{name}! Thought you ghosted me. Today's plan, nothing extra."],
+    nudge: ["{left} to go. Look at you go!", "{left} left. Not bad so far!"],
+    done: ["Okay, not bad. Not bad at all!", "Done! Honestly? Impressive.", "Plan done. Fine, I'm impressed, {name}!"],
+    round: ["Round {r}? Only if you're feeling brave.", "Round {r}. Five minutes. Your call!"],
+    rounds: ["Three rounds. Okay, show-off! See you tomorrow."],
+    book: ["You finished {book}?! Okay, that's actually amazing, {name}!", "A whole book. Not bad. Not bad at all! Seriously, well done!", "{book}, done! I'd clap, but I'm a drawing. Bravo, {name}!"],
     trial: ["Heads up: your free trial ends {date}. Then {price}, unless you cancel."],
-    lesson: ["Lesson {lesson}. {new} new words. Let's go, I guess."]
+    lesson: ["Lesson {lesson}. {new} new words. Let's go!"],
+    offscript: ["{title}, huh? Rebel. Fine, it counts! {pick} can wait till tomorrow.", "Went off script with {title}. Respect! It counts."],
+    cardslead: ["{n} cards. New ones I'll show you first. Then no peeking!", "{n} cards. Quick ones, promise."],
+    teach: ["New word! Look, listen, Got it. Easy.", "Fresh one. Have a look!"],
+    right: ["Not bad!", "Nailed it!", "Okay, show-off!", "Yep. Correct!", "Look at you!"],
+    close: ["So close! {fix}", "Almost had it! {fix}"],
+    wrong: ["Nope! It's {py}, “{mean}”. You'll get it.", "Not this time. It's {py}, “{mean}”."],
+    cardsdone: ["{n} cards. Done! Not bad. Not bad at all!", "All {n}! Okay, I'm impressed.", "Cards done! Who even are you?"],
+    goal: ["Goal met! {w} words. Not bad at all!", "{w} words today! Okay, bookworm!"],
+    readlead: ["Picked this one for you. You're welcome!", "Today's read. About {min} minutes. Go!"],
+    readlead_b: ["Page {n} of {book}! What happens next? Go find out!", "Page {n}. No spoilers. Go!"],
+    mastered: ["{word} is yours now! That's your {nth}. Not bad!", "{word}, mastered! Your {nth}. Show-off!"],
+    readask: ["{left} to go. What's up?"],
+    saved: ["Got it: before {w}. Saved!"],
+    tapword: ["Tap the word where you stopped."],
+    enjoy: ["Page {n}. Enjoy!", "Enjoy. I'll be quiet. Mostly."],
+    readdone: ["Nice reading! Not bad at all!", "{w} words today. Bookworm!"]
   },
   hype: {
-    hello: ["Yo, {name}! {hi} {plan}. Let's go!", "{Pod}, {name}! {hi} {min} minutes. Let's ride it.", "{Pod}, {name}! {hi} New day. Let's go!"],
-    first: ["Hey {name}! I'm {guide}. One plan a day, and here's today's. Let's go!", "Day one, {name}! Tap the first row and we're off."],
-    back: ["There you are! Shake off the rust: {cards} cards.", "{name}! Welcome back. Easy start, let's go."],
-    nudge: ["{left} to go. Quick ones. Let's go.", "Keep it rolling. {left} left."],
-    done: ["Goal smashed. Love it.", "You are crushing it, {name}."],
-    round: ["Round {r}? You're warmed up. Let's ride it.", "Round {r}. Five minutes. Let's go!"],
-    rounds: ["Three rounds! You are crushing it. Keep it rolling tomorrow."],
-    book: ["You finished {book}! Huge, {name}. What are we reading next?"],
+    hello: ["Yo, {name}! {hi} {plan}. Let's go!", "{Pod}, {name}! {hi} {min} minutes. Let's ride it!", "{Pod}, {name}! {hi} New day. Let's go!"],
+    first: ["Hey {name}! I'm {guide}. One plan a day, and here's today's. Let's go!", "Day one, {name}! Tap the first row and we're off!"],
+    back: ["There you are! Shake off the rust: {cards} cards.", "{name}! Welcome back. Easy start, let's go!"],
+    nudge: ["{left} to go. Quick ones. Let's go!", "Keep it rolling! {left} left."],
+    done: ["Goal smashed! Love it!", "You are crushing it, {name}!", "Plan done! What a day!"],
+    round: ["Round {r}? You're warmed up. Let's ride it!", "Round {r}. Five minutes. Let's go!"],
+    rounds: ["Three rounds! You are crushing it. Keep it rolling tomorrow!"],
+    book: ["You finished {book}! HUGE, {name}! A whole book!", "{book}, DONE! You're a reader now, {name}! Let's go!", "Last page of {book}! Legend!"],
     trial: ["Quick heads up: your free trial ends {date}. Then {price}, unless you cancel."],
-    lesson: ["Lesson {lesson}: {new} new words. Let's go!"]
+    lesson: ["Lesson {lesson}: {new} new words. Let's go!"],
+    offscript: ["You read {title}! Love it, that counts! {pick} moves to tomorrow.", "{title}! Freestyle reading. It counts!"],
+    cardslead: ["{n} cards! New ones first, then we drill. Let's go!", "{n} cards. Let's ride!"],
+    teach: ["New word! Look, listen, Got it!", "Fresh one! Check it out!"],
+    right: ["Yes!", "Boom!", "Let's go!", "Crushed it!", "Nice!"],
+    close: ["So close! {fix}", "Almost! {fix}"],
+    wrong: ["Not this time! It's {py}, “{mean}”. Next one!", "Nope, it's {py}, “{mean}”. Shake it off!"],
+    cardsdone: ["All {n} cards! Crushed it!", "{n} cards done! Let's go!", "Cards smashed! Love it!"],
+    goal: ["Goal met! {w} words! Let's go!", "{w} words today! Crushing it!"],
+    readlead: ["Today's read! About {min} minutes. Let's go!", "Picked this for you. Dive in!"],
+    readlead_b: ["Page {n} of {book}! Let's go!", "Page {n}! What happens next?!"],
+    mastered: ["{word} is yours now! That's your {nth}! Let's go!", "{word}, mastered! Number {nth}!"],
+    readask: ["{left} to go! What do you need?"],
+    saved: ["Got it: before {w}. Saved!"],
+    tapword: ["Tap the word where you stopped."],
+    enjoy: ["Page {n}. Enjoy!", "Enjoy the ride!"],
+    readdone: ["Great reading! {w} words today!", "Reading done! Love it!"]
   }
 };
-// One line per situation a day (the same line all day, a different one tomorrow)
-function gLine(kind, vars = {}) {
-  const bank = LINES[guide().voice][kind] || LINES.classic[kind] || [""], d = localDay(), i = [...(d + kind)].reduce((a, c) => a + c.charCodeAt(0), 0) % bank.length;
+// Tips she gives: cards for the first few sessions, reading once a visit (then just "Enjoy")
+const CARD_TIPS = ["Type the pinyin, then the meaning. Tone numbers work: ni3.", "Stuck? Tap a character for a clue.", "Not sure? Show answer is fine. No shame.", "Tap 🔊 to hear it again."];
+const READ_TIPS = ["Tap a word to peek. Tap again to open it.", "A gold ✓ means a line counted. Read at your own pace.", "Tap 。 to hear or translate one sentence.", "Hold a character to see it big."];
+// One line per situation a day (the same line all day, a different one tomorrow); fresh = a new pick each time
+function gLine(kind, vars = {}, fresh) {
+  const bank = LINES[guide().voice][kind] || LINES.classic[kind] || [""], d = localDay(), i = fresh ? Math.floor(Math.random() * bank.length) : [...(d + kind)].reduce((a, c) => a + c.charCodeAt(0), 0) % bank.length;
   const pod = partOfDay();
   return withName(bank[i]).replace(/\{(\w+)\}/g, (m, k) => k === "pod" ? pod : k === "Pod" ? pod[0].toUpperCase() + pod.slice(1) : k === "hi" ? hiZh() + "！" : k === "guide" ? gName() : vars[k] != null ? vars[k] : "");
 }
@@ -11008,7 +11316,7 @@ function setupScreen(existing) {
     know: "So I can choose readings that suit you.",
     skills: "Choose one or more. You may change this at any time.",
     target: "Small and steady is best. You can always do more.",
-    yours: "There is much more you can adjust. You will find it all here, under the menu."
+    yours: "There are many other adjustable features. You can customize now or later at any time in the menu under Settings."
   };
   const lv = () => ans.region === "tw" ? ["TOCFL 2 to 3", "TOCFL 4", "TOCFL 5 and up"] : ["HSK 2 to 3", "HSK 4", "HSK 5 and up"];
   const choice = (zh, t, sub, on, fn, cls = "") => { const b = el("button", "suopt" + (on ? " on" : "") + cls, `<span class="suzh" lang="zh">${zh}</span><span class="sut"><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="suck" aria-hidden="true">${on ? "✓" : ""}</i>`); b.type = "button"; b.onclick = fn; return b; };
@@ -11016,15 +11324,16 @@ function setupScreen(existing) {
     const k = steps[i], body = el("div", "subody"); S.replaceChildren();
     const top = el("div", "sutop");
     top.append(i ? btn("‹ Back", "linkbtn suback", () => { i--; paint(); }) : el("span"), el("div", "sudots", steps.map((x, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")), el("span"));
-    const sp = el("div", "glrow"); sp.append(faceEl(ans.who, "sm"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(GUIDES[ans.who].zh))}</b><span>${esc(typeof say[k] === "function" ? say[k]() : say[k])}</span>`));
+    const sp = gSpeech(ans.who, esc(typeof say[k] === "function" ? say[k]() : say[k]));
     S.append(top, sp, body);
     if (k === "guide") {
       body.append(el("h2", "suh", "Pick your guide"));
       const row = el("div", "guiderow");
-      GUIDE_ORDER.forEach(g => { const b = el("button", "gpick" + (ans.who === g ? " on" : "")); b.type = "button"; b.append(faceEl(g), el("span", "", `<span lang="zh">${esc(conv(GUIDES[g].zh))}</span>`)); b.onclick = () => { ans.who = g; paint(); }; row.append(b); });
-      const nm = el("input", "srcname suname"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = `Your first name (so ${conv(GUIDES[ans.who].zh)} can greet you)`; nm.value = ans.name; nm.autocomplete = "given-name";
+      GUIDE_ORDER.forEach(g => row.append(guidePick(g, ans.who === g, () => { ans.who = g; paint(); })));
+      const lab = el("label", "sulab sunamelab", `What should <span lang="zh">${esc(conv(GUIDES[ans.who].zh))}</span> call you?`);
+      const nm = el("input", "srcname suname"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = "Your first name (optional)"; nm.value = ans.name; nm.autocomplete = "given-name"; nm.id = "suName"; lab.htmlFor = "suName";
       nm.oninput = () => { ans.name = nm.value.trim(); };
-      body.append(row, nm);
+      body.append(row, lab, nm);
     } else if (k === "chinese") {
       body.append(el("h2", "suh", "Which Chinese?"),
         choice("简体", "Simplified", "Mainland China · 普通话", ans.region === "cn", () => { ans.region = "cn"; setRegion("cn"); paint(); }),
@@ -11048,14 +11357,16 @@ function setupScreen(existing) {
         el("p", "sulab", "Words read a day"), grid([100, 200, 500], ans.read, [2, 4, 10], v => ans.read = v));
     } else {
       body.append(el("h2", "suh", "Make it yours"));
-      const pic = el("button", "supic"); pic.type = "button";
-      pic.innerHTML = `<span class="suphead"><b>Radical</b><i>☰</i></span><span class="sumenu"><span><b lang="zh">設</b>Settings</span><span><b lang="zh">信</b>Send feedback</span><span><b lang="zh">部</b>About</span></span><span class="suchips"><i>Looks</i><i>Voice &amp; speed</i><i>Daily goal</i><i>Your guide</i><i>Flash cards</i><i>Sounds</i></span>`;
-      pic.onclick = () => { S.hidden = true; setupScreen.back = () => { S.hidden = false; }; openSettings(false); };
-      body.append(pic, el("p", "note", "Tap it to look around now. Back brings you here."));
+      const pic = el("div", "supic noink"); pic.setAttribute("aria-hidden", "true");
+      pic.innerHTML = `<span class="suphead"><span class="suphb"><svg class="brandMark" viewBox="0 0 1024 1024"></svg><b>Radical</b></span><i class="suring">☰</i></span><span class="sumenu"><span class="gold"><b lang="zh">設</b>Settings</span><span><b lang="zh">信</b>Send feedback</span><span><b lang="zh">介</b>About</span></span><span class="suchips"><i>Looks</i><i>Voice &amp; speed</i><i>Daily goal</i><i>Your guide</i><i>Flash cards</i><i>Sounds</i></span>`;
+      ensure("部").then(() => { try { const m = goldMark(); m.classList.add("brandMark"); pic.querySelector(".brandMark").replaceWith(m); } catch (e) {} });
+      body.append(pic);
     }
     const last = i === steps.length - 1, ok = k !== "know" || ans.know;
     const next = btn(last ? "Start learning" : "Next", last ? "btn wide sugo gold" : "btn wide sugo", () => { if (!ok) return; if (k === "guide") { store.set("radical-first-name", ans.name); setGuide({ who: ans.who }); } if (last) finish(); else { i++; paint(); } });
-    next.disabled = !ok; S.append(next);
+    next.disabled = !ok;
+    if (last) { const cz = btn("Customize now", "btn outl wide sucust", () => { S.hidden = true; setupScreen.back = () => { S.hidden = false; paintDock(); }; openSettings(false, true); }); const two = el("div", "sutwo"); two.append(cz, next); S.append(two); }
+    else S.append(next);
   };
   const finish = () => {
     if (!existing) {
@@ -11151,7 +11462,7 @@ async function courseRoll() {
 // Meet then Quiz, on the lesson page; then back to Today
 async function courseWords() {
   const c = courseNow(); if (!c || !payOk("cards")) return;
-  const es = await courseEntries(c); if (!es.length) { toast("The lesson didn't load. Pull down to try again.", 3000); return; }
+  const es = await courseEntries(c); if (!es.length) { gsay("The lesson didn't load. Pull down and I'll try again.", { ms: 4500 }); return; }
   lessonWords(es); const near = await courseNear(c, es), id = courseName(c);
   pathMeet(id, { es, title: id, done: () => { courseMark("meet"); pathQuiz(id, { es, near, title: id, done: () => { courseMark("quiz"); lessonDone(id); } }); } });
 }
@@ -11163,7 +11474,7 @@ function lessonDone(id) {
 async function courseStoryOpen(c = courseNow(), quiet) {
   if (!c) return null;
   if (c.sys === "starter") {
-    const L = await loadLessons(), s = L[`${c.level}-${c.lesson}`]; if (!s) { if (!quiet) toast("The story didn't load. Pull down to try again.", 3000); return null; }
+    const L = await loadLessons(), s = L[`${c.level}-${c.lesson}`]; if (!s) { if (!quiet) gsay("The story didn't load. Pull down and I'll try again.", { ms: 4500 }); return null; }
     if (!quiet) openStory(conv(s.text), conv(s.t), { sys: c.sys, level: c.level, lesson: c.lesson });
     return conv(s.t);
   }
@@ -11187,7 +11498,7 @@ async function lessonStory(sys, level, lesson, quiet) {
     if (!r || !r.text) return null;
     cache[k] = { title: r.title, en: r.en || "", text: r.text }; const ks = Object.keys(cache); if (ks.length > 60) delete cache[ks[0]];
     store.set("radical-lessons", cache); return cache[k];
-  } catch (e) { if (!quiet) toast(esc(e.message), 3000); return null; }
+  } catch (e) { if (!quiet) gsay("That didn't load. Pull down and I'll try again.", { ms: 4500 }); return null; }
 }
 
 // ---- the plan for today. Cards: Today's flash cards (your learning focus, every deck you study). Reading: the course
@@ -11202,7 +11513,7 @@ function readRows() {
     rows.push({ k: "lesson", c: { ...c } });
     if (courseStory(c)) rows.push({ k: "lstory", c: { ...c } });
   } else if (nx && nx.day < d) {
-    rows.push({ k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
+    rows.push(nx.row || { k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
   } else if (r && r.book && books.list[r.book] && !books.list[r.book].ended) {
     const h = textHistory.find(x => x.id === r.hid) || bookPages(r.book).slice(-1)[0];
     if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read page ${h.bn}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
@@ -11211,10 +11522,35 @@ function readRows() {
     const h = textHistory.find(x => x.id === r.hid);
     if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read ${h.title || histName(h)}`, sub: dayWordOf(r.day) });
     const n = nextStory(r.story); if (n) rows.push({ k: "nextstory", st: n.st, title: n.title });
-  } else if (r && r.hid && textHistory.some(x => x.id === r.hid) && r.day >= localDay(Date.now() - 3 * DAY)) {
-    rows.push({ k: "read", hid: r.hid, title: `Read ${readGoal()} words`, sub: r.title });
-  } else rows.push({ k: "read", title: `Read ${readGoal()} words`, sub: beginnerish() ? "A beginner story" : "Something new" });
+  } else if (r && r.hid && textHistory.some(x => x.id === r.hid && !x.fin) && r.day >= localDay(Date.now() - 7 * DAY)) {
+    rows.push({ k: "read", hid: r.hid, title: `Keep reading ${r.title}`, sub: `Where you left off ${dayWordOf(r.day)}` });
+  } else {
+    // v139: she always names one text, opened in one tap: a story at your level (beginners), else today's top Wikipedia pick
+    const st = beginnerish() && nextStarterStory();
+    if (st) rows.push({ k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `${st.en ? st.en + " · " : ""}Starter ${st.deck} story` });
+    else {
+      const pk = pickTarget() && !topPick.none ? topPick() : null;
+      if (pk) rows.push({ k: "pick", t: pk.t, title: conv(pk.t), en: pk.en || "", sub: `${pk.en ? pk.en + " · " : ""}Wikipedia · you know about ${pk.sc}%` });
+      else if (pickTarget() && !topPick.none && navigator.onLine !== false) { rows.push({ k: "wait", title: "Finding today's article…", sub: "Wikipedia, at your level" }); return rows; }
+      else { const lv = storyLevel(), st2 = lv.sys === "starter" && nextStarterStory();
+        if (st2) rows.push({ k: "story", i: st2.i, title: conv(st2.t), en: st2.en || "", sub: `${st2.en ? st2.en + " · " : ""}Starter ${st2.deck} story` });
+        else rows.push({ k: "lvstory", title: `${COURSE_SYS[lv.sys] || "Starter"} ${lv.level} · Lesson 1 story`, sub: "A story at your level" }); }
+    }
+  }
   store.set("radical-today-read", { day: d, rows }); return rows;
+}
+// The first Starter story you haven't read, up to your Starter level
+function nextStarterStory() {
+  if (!storyCache) return null; const lv = Math.max(1, ...levelsOn().filter(isStarter).map(L => +L.split(" ")[1]));
+  const had = new Set(textHistory.filter(h => h.kind === "story").map(h => h.title));
+  const i = storyCache.findIndex(x => x.deck <= lv && !had.has(conv(x.t)) && !had.has(x.t)); return i >= 0 ? { ...storyCache[i], i } : null;
+}
+// Today's top Wikipedia pick (found once a day; Today waits a moment the first time)
+function topPick() {
+  const c = store.get("radical-picks", null);
+  if (c && c.day === localDay() && c.items && c.items.length) { const x = c.items[0]; if (x.en == null && !topPick.en) { topPick.en = true; englishTitles([x.t], false).then(e => { x.en = (e && e[0]) || ""; store.set("radical-picks", c); store.set("radical-today-read", null); planChanged(); }).catch(() => {}); } return x; }
+  if (!topPick.job && navigator.onLine !== false) topPick.job = Promise.resolve(paintPicks()).catch(() => {}).then(() => setTimeout(() => { topPick.job = null; const c2 = store.get("radical-picks", null); if (!(c2 && c2.day === localDay() && (c2.items || []).length)) topPick.none = true; planChanged(); }, 300));
+  return null;
 }
 const dayWordOf = day => day === localDay() ? "today" : day === localDay(Date.now() - DAY) ? "yesterday" : "last time";
 function nextStory(st) {
@@ -11228,32 +11564,51 @@ function planNow() {
   const hasWords = myWords.length || levelsOn().length;
   items.push({ k: "cards", t: "Flash cards", s: total ? `${Math.min(done.size, total)} of ${total} · ${goal.map(m => HOW_NAME[m]).join(" · ")}` : hasWords ? "All caught up" : "Pick a deck to start",
     n: Math.min(done.size, total), of: total, done: !!t.q || (!left && hasWords && (done.size > 0 || !total)), sess: !!savedSession() });
-  readRows().forEach(r => items.push(rowState(r)));
-  const read = t.w || 0, rdone = items.filter(x => x.k !== "cards").every(x => x.done);
-  if (rdone && read < readGoal()) items.push({ k: "more", t: `Read ${num(readGoal() - read)} more words`, s: "Anything you like", n: read, of: readGoal(), done: false });
+  const rows = readRows(); let off = null;
+  rows.forEach(r => items.push(rowState(r)));
+  // v139: off script. You read something else: the reading row becomes what you read (✓) and her pick waits for tomorrow
+  const mine = items.filter(x => ["read", "story", "lvstory", "pick", "nextstory", "reread", "next", "wait"].includes(x.k));
+  if (mine.length && !mine.some(x => x.done)) {
+    const by = (store.get("radical-read-by", null) || {}), ids = by.day === localDay() ? Object.keys(by.by || {}) : [], planned = new Set(rows.map(r => r.hid).filter(Boolean));
+    const h = ids.map(id => textHistory.find(y => y.id === id)).find(y => y && !planned.has(y.id) && readEnough(y));
+    if (h) {
+      off = { title: histName(h), pick: mine[0].t };
+      const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next"].includes(r.k)), nx = store.get("radical-next-read", null);
+      if (pk && !(nx && nx.day === localDay())) store.set("radical-next-read", { day: localDay(), row: pk, label: pk.title || pk.label });
+      mine.forEach(x => items.splice(items.indexOf(x), 1));
+      items.splice(1, 0, { k: "did", hid: h.id, t: `Read ${off.title}`, s: "Your pick today. It counts!", done: true });
+    }
+  }
+  const read = t.w || 0, rdone = items.filter(x => x.k !== "cards").every(x => x.done), last = readNow();
+  if (rdone && read < readGoal()) items.push({ k: "more", hid: last && last.hid, t: `Read ${num(readGoal() - read)} more words`, s: last && last.title ? `Keep going with ${last.title}` : "Any text counts", n: read, of: readGoal(), done: false });
   const all = items.every(x => x.done) && goalMet(t);
-  return { items, all, done: items.filter(x => x.done).length, ws };
+  return { items, all, done: items.filter(x => x.done).length, ws, off };
 }
 function rowState(r) {
   const d = localDay(), x = { ...r, k: r.k };
   if (r.k === "lesson") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · 10 new words · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
-  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) }); }
+  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) }); }
   else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
   else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) }); }
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
-  else { const w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g }); }
+  else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) }); }
+  else if (r.k === "wait") Object.assign(x, { t: r.title, s: r.sub, done: false });
+  else if (r.k === "lvstory") Object.assign(x, { t: r.title, s: r.sub, done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
+  else { const h = r.hid && textHistory.find(y => y.id === r.hid), w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g || readEnough(h) || !!(h && h.fin && r.k === "read") }); }
   return x;
 }
 const sameStory = (a, b) => !!a && !!b && (a.sys ? a.sys === b.sys && a.level === b.level && a.lesson === b.lesson : a.deck === b.deck && a.i === b.i);
 // Doing a row
 async function doRow(x, from) {
+  if (guideOn() && from !== "lead" && READ_ROWS.includes(x.k) && !(x.k === "more" && !x.hid)) { todayFrom = "today"; return readLead(x); }  // v139: the handoff
   todayFrom = from || "today";
   if (x.k === "cards") {
     if (!x.of && !myWords.length) { setTab("wordsScreen"); openSets(); return; }
     if (x.sess) { setTab("wordsScreen"); return; }
-    const was = revHow; revHow = howKey(goal); todayRun = "cards";
-    try { await openReview("today"); } finally { revHow = was; }
+    const start = async () => { const was = revHow; revHow = howKey(goal); todayRun = "cards"; try { await openReview("today"); } finally { revHow = was; } };
+    if (guideOn() && x.of > x.n) { cardsLead(x, start); return; }
+    await start();
     return;
   }
   if (x.k === "lesson") { courseWords(); return; }
@@ -11262,7 +11617,187 @@ async function doRow(x, from) {
   if (x.k === "addpage") { books.last = x.book; saveBooks(); paintBookChip(); newText(); return; }
   if (x.k === "nextstory") { openSeries(x.st); return; }
   if (x.k === "next") { runPick(x.pick, true); return; }
+  if (x.k === "story") { const ss = (await loadStories()).stories || [], y = ss[x.i]; if (y) setText(conv(y.text), false, "story", conv(y.t)); return; }
+  if (x.k === "pick") { openArticle(x.t); return; }
+  if (x.k === "wait") { openExplore("wiki"); return; }
+  if (x.k === "lvstory") { runPick("story"); return; }
+  if (x.k === "did") { const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
   if (x.k === "more" || x.k === "read") { const h = x.hid && textHistory.find(y => y.id === x.hid); if (h) openHistory(h); else if (beginnerish()) openExplore("beg"); else newText(); }
+}
+// v139: lead-in screens (cards, reading): the guide, what's coming, one Start. Back to Today on top.
+function leadScreen(cls) {
+  const o = el("div", "lead " + (cls || "")), top = el("div", "leadtop");
+  const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 200); };
+  top.append(btn("‹ Today", "linkbtn", () => { close(); openToday(); }));
+  o.append(top); document.body.append(o); o._close = close; return o;
+}
+function cardsLead(x, start) {
+  const ws = todayList(goal).filter(w => w && w.word), fresh = ws.filter(w => !practiced(w)).length, n = Math.max(ws.length, x.of - x.n);
+  const o = leadScreen("cardslead");
+  o.append(gSpeech(guide().key, esc(gLine("cardslead", { n }))), el("h2", "leadh", "Flash cards"));
+  const tiles = el("div", "leadtiles");
+  [[fresh, "new"], [Math.max(0, n - fresh), "review"], [goal.map(m => HOW_NAME[m]).join(" · "), "skills"]].forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${typeof v === "number" ? num(v) : esc(v)}</b><span>${l}</span>`)));
+  o.append(tiles);
+  if (fresh) o.append(el("p", "leadnote", "New words come face up. Then I'll quiz you on them."));
+  o.append(el("div", "leadgo")); o.lastChild.append(btn(`Start ${n} card${n === 1 ? "" : "s"}`, "btn wide", async () => { await start(); o.remove(); }));
+  inkify(o);
+}
+// ---- v139 reading with the guide: a handoff before, one tip in, an end card, done screens, and a bookmark you place
+let readOpenAt = 0;
+const READ_ROWS = ["reread", "read", "story", "pick", "nextstory", "did", "more"];
+async function readLead(x) {
+  let h = x.hid ? textHistory.find(y => y.id === x.hid) : null, text = "", title = x.title || x.t || "", en = x.en || "", sc = null;
+  if (h) { text = textOf(h); title = histName(h); }
+  if (x.k === "story") { const ss = (await loadStories()).stories || [], y = ss[x.i]; if (y) { text = conv(y.text); title = conv(y.t); en = y.en || en; } }
+  if (x.k === "pick") { const c = store.get("radical-picks", null), it = c && (c.items || []).find(i => i.t === x.t); if (it) { text = conv(it.intro || ""); sc = it.sc; } title = conv(x.t); }
+  const book = h && h.book && books.list[h.book] ? h.book : "", bn = book ? h.bn : 0, b = book ? books.list[book] : null;
+  const words = text ? wordsIn(text) : 0, min = text ? Math.max(1, Math.round(hanIn(text) / (readPace() * 60))) : 0;
+  const o = leadScreen("readlead");
+  o.append(gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: min || 5 }))));
+  const card = el("div", "rlcard");
+  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "story" ? "A story at your level" : "Your reading"),
+    el("h2", "rltitle", `<span lang="zh">${esc(title)}</span>${en ? `<small>${esc(en)}</small>` : ""}`));
+  if (b && b.story) card.append(el("p", "rlstory", `<b>Story so far:</b> ${esc(String(b.story).split(/(?<=[.!?])\s/)[0].slice(0, 180))}`));
+  if (text) card.append(el("p", "rlprev", esc([...text.replace(/\s+/g, "")].slice(0, 64).join("") + "…")));
+  const stats = el("div", "leadtiles");
+  if (words) stats.append(el("div", "ltile", `<b>${num(words)}</b><span>words</span>`), el("div", "ltile", `<b>${min}</b><span>min</span>`));
+  const known = el("div", "ltile", `<b>${sc != null ? sc + "%" : "…"}</b><span>you know</span>`); if (text) stats.append(known);
+  card.append(stats); o.append(card);
+  if (text && sc == null) ensure(text).then(() => { const ws = segment(text.slice(0, 1500)).map(t => t.chars.join("")).filter(w => /\p{Script=Han}/u.test(w)), k = knownWords(); known.querySelector("b").textContent = ws.length ? Math.round(100 * ws.filter(w => k.has(toSimp(w)) || k.has(w)).length / ws.length) + "%" : "–"; }).catch(() => {});
+  const go = el("div", "leadgo");
+  go.append(btn("Start reading", "btn wide", async () => { o._close(); await doRow(x, "lead"); readStarted(h); }));
+  if (book && bn > 1) { const prev = bookPages(book).find(p => p.bn === bn - 1); if (prev) go.append(btn(`Reread page ${bn - 1} first`, "btn outl wide", () => { o._close(); openHistory(prev); readStarted(prev); })); }
+  go.append(btn("Pick something else", "btn ghost wide", () => { o._close(); pickElse(); }));
+  o.append(go); inkify(o);
+}
+function pickElse() {
+  const sheet = el("div", "sheet"), card = el("div", "sheetcard bookendsheet"), close = () => sheet.remove(), lv = storyLevel();
+  card.append(gSpeech(guide().key, "Sure! What would you like?", "", "sm"));
+  const ch = (zh, t, sub, pick) => { const b = el("button", "suopt"); b.type = "button"; b.innerHTML = `<span class="suzh" lang="zh">${zh}</span><span class="sut"><b>${esc(t)}</b><small>${esc(sub)}</small></span><i class="suck">›</i>`; b.onclick = () => { close(); runPick(pick); }; card.append(b); };
+  ch("寫", "Something of your own", "Class notes, a book, an article: paste it, take a photo, or pick a file", "own");
+  ch("故", "A story at your level", lv.label, "story");
+  ch("探", "A Wikipedia article", "Search any topic, browse, or take a pick", "wiki");
+  card.append(btn("Close", "btn ghost wide", close));
+  sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet); inkify(card);
+}
+// In the reader: one tip a visit (about 2s in, 8s, three blinks), then quiet. After a few visits just "Page 5. Enjoy!"
+function readStarted(h) {
+  readOpenAt = Date.now();
+  setTimeout(() => { const hid = h && h.id, sp = hid && (store.get("radical-scroll", {}) || {})[hid]; if (hid && !ribbonOf(hid) && sp) $("readScreen").scrollTop = sp; else if (hid && ribbonOf(hid)) { const r = document.querySelector("#reader .ribbon"); if (r) r.scrollIntoView({ block: "center" }); } }, 500);
+  setTimeout(() => {
+    if (!inReader() || !guideOn()) return;
+    const n = store.get("radical-read-tips", 0), cur = curHist();
+    store.set("radical-read-tips", n + 1);
+    gsay(esc(n < READ_TIPS.length ? READ_TIPS[n] : cur && cur.bn ? gLine("enjoy", { n: cur.bn }) : LINES[guide().voice].enjoy[1]), { key: "rtip" });
+  }, 2000);
+}
+function saveScroll() { const h = curHist(); if (!h || !$("src").value.trim()) return; const m = store.get("radical-scroll", {}) || {}; m[h.id] = $("readScreen").scrollTop; const ks = Object.keys(m); if (ks.length > 60) delete m[ks[0]]; store.set("radical-scroll", m); }
+// Words goal met mid-text: she says so once, with a Wrap up chip
+function goalSay() {
+  if (!guideOn() || !inReader()) return;
+  const w = (store.get("radical-days", {})[localDay()] || {}).w || 0;
+  gsay(esc(gLine("goal", { w: num(w) })), { key: "goal", chips: [["Wrap up", () => readDone(false), "gold"]] });
+}
+// The bottom of a text: her line and what next
+function endCard() {
+  const h = curHist(); if (!h) return null;
+  const card = el("div", "endcard"), b = h.book && books.list[h.book], last = b && bookPages(h.book).slice(-1)[0], newest = !!b && last && last.id === h.id;
+  if (b && b.ended && newest) { card.append(gSpeech(guide().key, esc(`The end of ${h.book}.`), "", "sm"), btn("Not the end after all", "linkbtn", () => { delete b.ended; saveBooks(); planChanged(true); render(); })); return card; }
+  card.append(gSpeech(guide().key, esc(b ? `End of page ${h.bn}.` : "The end!") + (newest ? " Is that the whole book?" : ""), "", "sm"));
+  const acts = el("div", "endacts");
+  if (newest) acts.append(btn("Yes, I finished it!", "btn wide", () => bookDone(h)), btn(`＋ Add page ${h.bn + 1}`, "btn outl wide", () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }), btn("I'm done for now", "btn ghost wide", () => readDone(true)));
+  else {
+    acts.append(btn("I'm done", "btn wide", () => readDone(true)));
+    const nx = storyNextRow(h); if (nx) acts.append(nx);
+    else if (!b) acts.append(btn("Read more like this", "btn outl wide", () => h.kind === "wiki" ? openExplore("wiki") : h.kind === "story" ? openExplore("beg") : newText()));
+  }
+  card.append(acts); inkify(card); return card;
+}
+// Reading done: 讀, today's numbers, what's next in the plan
+function readDone(fromEnd) {
+  sayClear(); saveScroll();
+  const h = curHist(); if (fromEnd && h) { h.fin = true; saveHistory(); }
+  planChanged();
+  const t = store.get("radical-days", {})[localDay()] || {}, mins = readOpenAt ? Math.max(1, Math.round((Date.now() - readOpenAt) / 6e4)) : Math.max(1, Math.round((t.w || 0) * 1.7 / (readPace() * 60)));
+  const o = leadScreen("rdone"), mark = el("div", "finmark rdmark");
+  o.append(mark); ensure("讀").then(() => { const svg = svgFor(conv("讀"), false, true); mark.append(svg); animate(svg, conv("讀"), 1.2); });
+  o.append(el("h2", "leadh center", "Reading done"), gSpeech(guide().key, esc(gLine("readdone", { w: num(t.w || 0) }))));
+  const tiles = el("div", "leadtiles"); [[t.w || 0, "words read"], [t.n || 0, "words saved"], [mins, "minutes"]].forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${num(v)}</b><span>${l}</span>`))); o.append(tiles);
+  const p = planNow(), nx = p.items.find(x => !x.done), go = el("div", "leadgo"), toToday = () => { todayJust = p.items.find(x => x.done && READ_ROWS.includes(x.k)) ? (p.items.find(x => x.done && READ_ROWS.includes(x.k)) || {}).k : ""; o._close(); openToday(); };
+  if (nx) { go.append(el("div", "nextup", `<span class="eyebrow">Next in your plan</span><b>${esc(nx.t)}</b><small>${esc(nx.s || "")}</small>`), btn(nx.k === "cards" ? "Start the cards" : "Go", "btn wide", () => { o._close(); doRow(nx); }), btn("Back to Today", "btn ghost wide", toToday)); }
+  else go.append(btn("Back to Today", "btn wide", toToday));
+  o.append(go); inkify(o);
+}
+// The whole book, finished: lots of praise
+function bookDone(h) {
+  const name = h.book, b = books.list[name]; if (!b) return;
+  b.ended = Date.now(); saveBooks(); const ps = bookPages(name); ps.forEach(p => p.fin = true); saveHistory(); store.set("radical-today-read", null); planChanged();
+  const words = ps.reduce((a, p) => a + wordsIn(textOf(p)), 0), first = ps.reduce((a, p) => Math.min(a, madeOf(p)), Date.now()), days = Math.max(1, dayGap(localDay(first), localDay()) + 1);
+  const o = leadScreen("bookdone");
+  const cover = el("div", "bcover", `<span class="bcz" lang="zh">${esc(conv(name))}</span><small>The end</small>`);
+  o.append(cover, el("h2", "leadh center", "Book finished!"), gSpeech(guide().key, esc(gLine("book", { book: name }))));
+  const tiles = el("div", "leadtiles"); [[ps.length, "pages"], [words, "words"], [days, "days"]].forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${num(v)}</b><span>${l}</span>`))); o.append(tiles);
+  const go = el("div", "leadgo"); go.append(btn("Pick my next book", "btn wide", () => { o._close(); newText(); }), btn("Back to Today", "btn ghost wide", () => { o._close(); openToday(); })); o.append(go);
+  inkify(o); play("today"); feel("goal"); setTimeout(() => confetti(cover), 200);
+}
+function confetti(anchor, n = 46) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = anchor.getBoundingClientRect(), layer = el("div", "confl"); layer.setAttribute("aria-hidden", "true");
+  layer.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+  const cols = ["var(--on,#3DDC97)", "var(--gold2)", "var(--cinnabar)", "var(--accent)", "#fff"];
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * Math.max(90, r.width * .9), c = el("i", "conf");
+    c.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 30}px;--r:${Math.random() * 720 - 360}deg;--d:${(Math.random() * .3).toFixed(2)}s;background:${cols[i % cols.length]}`; layer.append(c); }
+  document.body.append(layer); setTimeout(() => layer.remove(), 2600);
+}
+// The bookmark: you tap the word where you stopped (she never guesses). A gold ribbon goes before it. Moving it never
+// touches the words already counted.
+let markMode = false;
+const ribbonOf = hid => { const m = (store.get("radical-marks", {}) || {})[hid]; return m && Date.now() - m.t < 30 * DAY ? m : null; };
+function markStart() {
+  if (!inReader()) return;
+  markMode = true; document.body.classList.add("marking"); unpick();
+  gsay(esc(gLine("tapword")), { key: "mark", ms: 20000, chips: [["Cancel", () => { markMode = false; document.body.classList.remove("marking"); }]] });
+}
+function setMark(line, cell, group, tok) {
+  markMode = false; document.body.classList.remove("marking");
+  const h = curHist(); if (!h) return;
+  const li = [...$("reader").querySelectorAll(".line")].indexOf(line), w = (tok && tok.chars ? tok.chars.join("") : "") || [...(group || cell).querySelectorAll(".cell")].map(c => c._ch || "").join("") || cell._ch || "";
+  const m = store.get("radical-marks", {}) || {}; m[h.id] = { li, at: cell._at || 0, w, t: Date.now(), day: localDay() }; store.set("radical-marks", m);
+  paintRibbon(); sayClear(); feel("tap");
+  gsay(esc(gLine("saved", { w: "{w}" })).replace("{w}", `<span lang="zh">${esc(conv(w))}</span>`), { key: "mark", ms: 4000 });
+}
+function paintRibbon() {
+  document.querySelectorAll("#reader .ribbon").forEach(x => x.remove());
+  const h = curHist(), m = h && ribbonOf(h.id); if (!m) return;
+  const line = $("reader").querySelectorAll(".line")[m.li]; if (!line) return;
+  const cell = [...line.querySelectorAll(".cell")].find(c => (c._at || 0) >= m.at); if (!cell) return;
+  const r = el("button", "ribbon"); r.type = "button"; r.setAttribute("aria-label", "Your bookmark. Tap to move it");
+  r.style.left = `${cell.offsetLeft - 7}px`; r.style.top = `${cell.offsetTop - 4}px`; r.style.height = `${cell.offsetHeight + 8}px`;
+  r.onclick = e => { e.stopPropagation(); markStart(); };
+  let p = cell.offsetParent; if (p && p !== line && line.contains(p)) { r.style.left = `${cell.getBoundingClientRect().left - line.getBoundingClientRect().left - 7}px`; r.style.top = `${cell.getBoundingClientRect().top - line.getBoundingClientRect().top - 4}px`; }
+  line.append(r);
+}
+function bookmarkFor() {
+  const r = readNow(), h = r && textHistory.find(y => y.id === r.hid), m = h && !h.fin && ribbonOf(h.id);
+  return m ? { ...m, h } : null;
+}
+function pickUpRow(m) {
+  const c = el("div", "pickup");
+  c.append(el("span", "eyebrow", "Pick up where you left off"), el("b", "", esc(histName(m.h))), el("small", "", `Ribbon at <span lang="zh">${esc(conv(m.w))}</span>`));
+  const row = el("div", "pickacts");
+  row.append(btn("Keep reading", "btn small", () => { openHistory(m.h); readStarted(m.h); }),
+    btn("Start the page over", "btn ghost small", () => { const all = store.get("radical-marks", {}) || {}; delete all[m.h.id]; store.set("radical-marks", all); const s = store.get("radical-scroll", {}) || {}; delete s[m.h.id]; store.set("radical-scroll", s); openHistory(m.h); readStarted(m.h); }));
+  c.append(row); return c;
+}
+// Today: what was mastered today, green; and what's almost there, grey
+function masteredToday() { const st = wordStages(), d = localDay(); return [...st.learned.entries()].filter(([, v]) => String(v) === d).map(([k]) => k); }
+function mastPills(ws) {
+  const box = el("div", "mastbox"), learnedNow = new Set(Object.keys(learned));
+  box.append(el("span", "eyebrow mastey", "Mastered today"));
+  const row = el("div", "mastpills"); ws.slice(0, 12).forEach(w => row.append(el("span", "mpill", `<span lang="zh">${esc(conv(w))}</span>`))); box.append(row);
+  const near = myWords.filter(w => !learnedNow.has(w.word) && w.mk && Object.keys(w.mk).length).slice(0, 6);
+  if (near.length) { box.append(el("span", "eyebrow nearey", "Almost there")); const r2 = el("div", "mastpills"); near.forEach(w => r2.append(el("span", "mpill near", `<span lang="zh">${esc(conv(w.word))}</span>`))); box.append(r2); }
+  return box;
 }
 function newText() { stack.length = 0; setTab("readScreen"); $("addPanel").open = true; $("readScreen").scrollTop = 0; setTimeout(() => { try { $("srcIn").focus(); } catch (e) {} }, 250); }
 async function openSeries(st) {
@@ -11304,20 +11839,39 @@ async function doRoundItem(x) {
 }
 let roundReading = null;
 // The finish screen of a session started from Today (the tag in todayRun)
-function todayFinish(ended, acts) {
+function todayFinish(ended, acts, fin, missed = []) {
   const tag = todayRun; todayRun = null; if (!tag) return false;
   if (!ended && tag.startsWith("r:")) roundMark(tag.slice(2));
-  if (guideOn()) acts.prepend(btn(`Back to ${conv(guide().zh)}`, "btn wide", () => { history.back(); setTimeout(() => openToday(), 80); }));
+  if (!guideOn()) return true;
+  const toToday = () => { todayJust = tag === "cards" ? "cards" : ""; history.back(); setTimeout(() => openToday(), 80); };
+  if (tag !== "cards" || ended) { acts.prepend(btn("Back to Today", "btn wide", toToday)); return true; }
+  // v139: cards done. Her line, 完 and the tally stay; then what's next in the plan, or the day done
+  fin.prepend(gSpeech(guide().key, esc(gLine("cardsdone", { n: rDone }))));
+  acts.replaceChildren();
+  const p = planNow(), nx = p.items.find(x => !x.done && x.k !== "cards");
+  if (p.all || !nx) {
+    const h = fin.querySelector("h3"); if (h) h.textContent = p.all ? "Day done" : "Cards done";
+    if (p.all) { const seals = el("div", "seals noink finseals"); ["一", ...ROUNDS].forEach((z, i) => seals.append(el("i", "seal " + (i === 0 ? "fin" : i === 1 ? "cur" : "fut"), z))); fin.querySelector(".finmark").after(seals); }
+    acts.append(btn(p.all ? "Round 二 · about 5 min" : "Back to Today", "btn wide", toToday));
+    if (p.all) acts.append(btn("That's enough for today", "btn ghost wide", () => { history.back(); setTimeout(() => setTab("trackScreen"), 80); }));
+  } else {
+    const nb = el("div", "nextup", `<span class="eyebrow">Next in your plan</span><b>${esc(nx.t)}</b><small>${esc(nx.s || "")}</small>`);
+    acts.append(nb, btn(nx.k === "addpage" ? `Add page ${nx.n}` : "Read it now", "btn wide", () => { history.back(); setTimeout(() => doRow(nx), 80); }));
+  }
+  if (missed.length) acts.append(btn(`Go over missed (${missed.length})`, "btn ghost wide", () => { history.back(); setTimeout(() => openLook(missed), 60); }));
+  if (!p.all && nx) acts.append(btn("Back to Today", "btn ghost wide", toToday));
   return true;
 }
 // ---- the screen
 let todayOpenNow = false;
-function openToday(auto) {
+let todayJust = "";  // v139: the row you just finished ticks itself off as you arrive
+function openToday(auto, keepBack) {
   if (!guideOn()) return;
+  if (!keepBack) todayBack = null; sayClear(); if (tab === "readScreen") saveScroll();
   store.set("radical-today-seen", localDay()); courseRoll().then(() => {
     stack.length = 0; endSession(); if (reading) stopReading();
     tab = "todayScreen"; showOnly("todayScreen"); todayOpenNow = true; document.querySelectorAll("[data-tab]").forEach(b => b.removeAttribute("aria-current"));
-    $("todayScreen").classList.remove("folding"); renderToday(); $("todayScreen").scrollTop = 0; paintDock();
+    $("todayScreen").classList.remove("folding"); renderToday(); todayJust = ""; $("todayScreen").scrollTop = 0; paintDock();
     dockDot(false);
   });
 }
@@ -11332,10 +11886,14 @@ function renderToday() {
   $("todayDate").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", " ·");
   box.replaceChildren();
   // the guide: face and one line
-  const lineTxt = todayLine(p, rs), gl = el("div", "glrow tguide");
-  gl.append(faceEl(g.key, "big"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${lineTxt}</span>`));
-  const hide = btn("", "hpill", hideToday); hide.innerHTML = `Hide <span lang="zh">${esc(conv(g.zh))}</span> ⌄`;
-  box.append(el("div", "hhead"), gl); box.firstChild.append(hide);
+  const lineTxt = todayLine(p, rs), gl = gSpeech(g.key, lineTxt, "tguide");
+  const hide = btn("", "hpill", () => { todayBack ? goBack() : hideToday(); }); hide.innerHTML = `Hide <span lang="zh">${esc(conv(g.zh))}</span> ⌄`;
+  const hh = el("div", "hhead");
+  if (todayBack) hh.append(btn(todayBack.k === "card" ? `‹ Back to card ${todayBack.n}` : "‹ Back to reading", "linkbtn tback", goBack));  // v139: back to exactly where you were
+  hh.append(hide); box.append(hh);
+  const mark = bookmarkFor(); if (mark && !p.all) box.append(pickUpRow(mark));
+  box.append(gl);
+  const mt = masteredToday(); if (mt.length) box.append(mastPills(mt));
   // the plan, or (done) a bar for it and the next round
   if (p.all) {
     const db = el("button", "donebar noink"); db.type = "button";
@@ -11346,7 +11904,7 @@ function renderToday() {
     planDoneOnce();
   } else {
     const hero = el("div", "thero"), head = el("div", "thhead");
-    const chip = btn("", "pchip", plansSheet); chip.innerHTML = `Plan: <b>${esc(planTitle())}</b> <i>⌄</i>`;
+    const chip = btn("", "pchip", plansSheet); chip.innerHTML = `Study plan: <b>${esc(planTitle())}</b> <i>▾</i>`;
     head.append(chip, el("span", "tcount", `${p.done}<small>/${p.items.length}</small>`));
     hero.append(head, el("p", "anyo", "Any order"), planList(p));
     const nx = p.items.find(x => !x.done);
@@ -11356,7 +11914,7 @@ function renderToday() {
   box.append(weekRow(), tallyTiles());
   inkify(box);
 }
-function planTitle() { const c = courseNow(); if (c && c.on) return courseName(c); const r = readNow(); return r ? (r.book || r.title || "Your reading") : "Your day"; }
+function planTitle() { const c = courseNow(); if (c && c.on) return courseName(c); return "Self-study"; }  // v139: one self-guided plan, plus any courses
 function bigLabel(x) {
   if (x.k === "cards") return x.sess ? "Resume flash cards" : x.of ? (x.n ? `Finish the last ${x.of - x.n} flash cards` : `Start ${x.of} flash cards`) : x.t;
   if (x.k === "lesson") return `Start lesson ${x.c.lesson}`;
@@ -11368,9 +11926,9 @@ function todayLine(p, rs) {
   const away = lastDay ? dayGap(lastDay, localDay()) : 0, c = courseNow();
   const tr = trialLine(); if (tr) return esc(tr);
   if (p.all) { const k = (rs.sealed || []).length; return esc(k >= 2 ? gLine("rounds") : k === 1 || p.items.length ? (k ? gLine("round", { r: ROUNDS[Math.min(k, 1)] }) : gLine("done") + " " + gLine("round", { r: "二" })) : gLine("done")); }
+  if (p.off) return esc(gLine("offscript", { title: p.off.title, pick: p.off.pick }));
   if (p.done) return esc(gLine("nudge", { left: `${p.items.length - p.done} of ${p.items.length}`, min: 5 }));
   if (!lastDay) return esc(gLine("first"));
-  const ai = aiLine(); if (ai) return esc(`${greetHead()} ${ai}`);
   if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
   if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: 10 }).replace(/^Lesson/, "Lesson")}`);
   const plan = p.items.map(x => x.t.replace(/^Flash cards$/, `${p.items[0].of} cards`)).slice(0, 2).join(", then ").toLowerCase().replace(/^\w/, m => m.toUpperCase());
@@ -11380,8 +11938,8 @@ const greetHead = () => withName(`Good ${partOfDay()}, {name}.`) + ` ${hiZh()}�
 function planList(p, quiet) {
   const list = el("div", "tlist");
   p.items.forEach(x => {
-    const b = el("button", "trow" + (x.done ? " done" : "")); b.type = "button";
-    const icon = { cards: "練", lesson: "課", lstory: "故", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
+    const b = el("button", "trow" + (x.done ? " done" : "") + (x.done && todayJust && x.k === todayJust ? " pop" : "")); b.type = "button";
+    const icon = { cards: "練", lesson: "課", lstory: "故", story: "故", lvstory: "故", pick: "探", wait: "探", did: "讀", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
     b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b>${esc(x.t)}</b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="tbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${x.done ? "✓" : x.add ? "＋" : "›"}</i>`;
     b.onclick = () => doRow(x); list.append(b);
     if (x.k === "cards" && p.ws && p.ws.size && !quiet) list.append(wordsDrop(p));
@@ -11454,7 +12012,9 @@ function planChanged(reset) {
 function paintDock() {
   let d = $("guideDock");
   if (!d) { d = el("button", "gdock"); d.id = "guideDock"; d.type = "button"; d.setAttribute("aria-label", "Your guide: today's plan"); d.onclick = dockTap; document.body.append(d); d._who = ""; }
-  const on = guideOn() && !$("setup") && $("todayScreen") && $("todayScreen").hidden && !document.querySelector(".sheet.planmid");
+  const su = $("setup"), setSet = !!su && su.hidden && $("settingsScreen").classList.contains("fromsetup");  // v139: setup's Customize now keeps her in the corner
+  const fin = !$("reviewScreen").hidden && !!$("revCard").querySelector(".finish .glrow");  // the finish screen has her already
+  const on = (guideOn() || setSet && guideCfg().on) && (!su || setSet) && $("todayScreen") && $("todayScreen").hidden && !fin;
   d.hidden = !on; document.body.classList.toggle("hasdock", on); if (!on) return;
   if (d._who !== guide().key) { d._who = guide().key; d.replaceChildren(faceEl(guide().key), el("i", "gdot")); d.insertAdjacentHTML("afterbegin", '<svg class="gring" viewBox="0 0 40 40" aria-hidden="true"><circle class="g0" cx="20" cy="20" r="19" pathLength="100"/><circle class="g1" cx="20" cy="20" r="19" pathLength="100" stroke-dasharray="0 100"/></svg>'); }
   const p = planNow(), f = p.items.length ? Math.round(100 * p.done / p.items.length) : 0;
@@ -11471,37 +12031,36 @@ function dockPlace() {
 }
 function dockTap() {
   feel("tap"); dockDot(false);
-  const mid = !$("reviewScreen").hidden ? "card" : (!$("readScreen").hidden && $("src").value.trim()) || stack.length ? "read" : "";
-  if (!mid) { openToday(); return; }
-  planSheet(mid);
+  const card = !$("reviewScreen").hidden && rq && rq.length, read = !card && tab === "readScreen" && !stack.length && !$("readScreen").hidden && $("src").value.trim();
+  // v139: mid-reading before the goal: she asks what you need (her face otherwise always opens Today)
+  if (read) { const w = (store.get("radical-days", {})[localDay()] || {}).w || 0, left = readGoal() - w;
+    if (left > 0 && !sayNow) { readAsk(left); return; } if (sayNow && sayNow._key === "ask") { sayNow._done(true); } }
+  todayBack = card ? { k: "card", n: rDone + 1 } : read ? { k: "read", top: $("readScreen").scrollTop, hid: (curHist() || {}).id } : null;
+  if (card) saveSession();
+  openToday(false, true);
 }
-// Mid-task: the plan over what you're doing; nothing under it changes. Close by dragging down, tapping outside, or Back.
-function planSheet(mid) {
-  const sheet = el("div", "sheet planmid"), card = el("div", "sheetcard"), close = () => { sheet.classList.add("out"); setTimeout(() => { sheet.remove(); paintDock(); }, 220); };
-  const p = planNow(), g = guide();
-  const grab = el("div", "grab"); card.append(grab);
-  const head = el("div", "glrow"); head.append(faceEl(g.key, "sm"), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${esc(planTitle())} · ${p.done} of ${p.items.length} done</span>`)); card.append(head);
-  card.append(planList(p, true));
-  card.append(btn(`Open today with ${conv(g.zh)}`, "btn outl wide", () => { sheet.remove(); openToday(); }));
-  const n = rq && rq.length ? rDone + 1 : 0;
-  card.append(btn(mid === "card" && n ? `Back to card ${n}` : mid === "card" ? "Back to cards" : "Back to reading", "btn wide", close));
-  let y0 = null; grab.onpointerdown = e => { y0 = e.clientY; grab.setPointerCapture(e.pointerId); };
-  grab.onpointermove = e => { if (y0 != null) card.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; };
-  grab.onpointerup = e => { if (y0 != null && e.clientY - y0 > 70) close(); else card.style.transform = ""; y0 = null; };
-  sheet.onclick = e => { if (e.target === sheet) close(); };
-  sheet.append(card); document.body.append(sheet); inkify(card); paintDock();
+// Back from Today to exactly where you were
+let todayBack = null;
+function goBack() {
+  const b = todayBack; todayBack = null; if (!b) return;
+  todayOpenNow = false;
+  if (b.k === "card") { setTab("wordsScreen"); if ($("reviewScreen").hidden) resumeSession(); return; }
+  setTab("readScreen"); const top = b.top; requestAnimationFrame(() => { $("readScreen").scrollTop = top; setTimeout(() => { $("readScreen").scrollTop = top; }, 120); });
+}
+function readAsk(left) {
+  gsay(esc(gLine("readask", { left: `${num(left)} words` })), { key: "ask", ms: 9000, chips: [
+    ["Save my place", () => markStart()], ["Wrap up for now", () => readDone(false)], ["Show me Today", () => { todayBack = { k: "read", top: $("readScreen").scrollTop }; openToday(false, true); }]] });
 }
 // ---- Plans: your reading and any course; + Start a course
 function plansSheet() {
   const sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove(), c = courseNow(), r = readNow();
-  const head = el("div", "sheethead"); head.append(el("h3", "", "Your plans"), btn("✕", "iconbtn", close)); card.append(head);
+  const head = el("div", "sheethead"); head.append(el("h3", "", "Study plan"), btn("✕", "iconbtn", close)); card.append(head);
   const row = (zh, cls, em, title, sub, on, fn) => { const b = el("button", "bk" + (on ? " on" : "")); b.type = "button"; b.innerHTML = `<i class="bi ${cls}" lang="zh">${zh}</i><span class="bt"><em>${em}</em><b>${esc(title)}</b><small>${esc(sub)}</small></span><i class="bc">${on ? "✓" : ""}</i>`; b.onclick = fn; card.append(b); };
   const own = !(c && c.on);
-  if (r) row("書", "bkb", "Your reading", r.book || r.title || "What you read last", r.book ? `Left off on page ${r.bn} · ${(books.list[r.book] || {}).pages + 1 || ""} next` : `Read ${dayWordOf(r.day)}`, own, () => { if (c) { c.on = false; store.set("radical-course", c); } planChanged(true); close(); });
-  else row("書", "bkb", "Your reading", "Anything you read", "Read something and it becomes your plan", own, () => { if (c) { c.on = false; store.set("radical-course", c); } planChanged(true); close(); });
+  const rr = readRows().find(x => x.title || x.label), sub = r && r.book ? `${r.book} · page ${r.bn}` : r && r.title ? r.title : rr ? (rr.title || rr.label) : "Your cards and your reading";
+  row("書", "bkb", "Self-guided", "Self-study", sub, own, () => { if (c) { c.on = false; store.set("radical-course", c); } planChanged(true); close(); });
   if (c) row("課", "crs", "Course", `${courseL(c)}`, `Left off on Lesson ${c.lesson}`, !own, () => { c.on = true; store.set("radical-course", c); planChanged(true); close(); });
   const add = btn("＋ Start a course", "bk add", () => { close(); courseSheet(); }); card.append(add);
-  card.append(el("p", "note snote", "Each plan keeps its place. Flash cards are shared."));
   sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet);
 }
 function courseSheet() {
@@ -11533,10 +12092,10 @@ function bookEndRow(h) {
 function bookEndSheet(name) {
   const sheet = el("div", "sheet"), card = el("div", "sheetcard bookendsheet"), close = () => sheet.remove(), g = guide();
   const lv = storyLevel(), met = goalMet(store.get("radical-days", {})[localDay()] || null);
-  const head = el("div", "glrow"); head.append(faceEl(g.key), el("div", "gbub", `<b class="gnm" lang="zh">${esc(conv(g.zh))}</b><span>${esc(gLine("book", { book: name }))}</span>`)); card.append(head);
+  const head = el("div", "glrow"); head.append(faceEl(g.key), el("div", "gbub", `${gNameHTML(g.key)}<span>${esc(gLine("book", { book: name }))}</span>`)); card.append(head);
   const ch = (zh, t, sub, pick) => { const b = el("button", "suopt"); b.type = "button"; b.innerHTML = `<span class="suzh" lang="zh">${zh}</span><span class="sut"><b>${esc(t)}</b><small>${esc(sub)}</small></span><i class="suck">›</i>`; b.onclick = () => { close(); choose(pick, t); }; card.append(b); };
   const choose = (pick, label) => {
-    if (met) { store.set("radical-next-read", { day: localDay(), pick, label }); toast(`Tomorrow's reading: ${esc(label)}`, 3000); return; }
+    if (met) { store.set("radical-next-read", { day: localDay(), pick, label }); gsay(`Tomorrow's reading: ${esc(label)}. I'll have it ready!`, { ms: 5000 }); return; }
     store.set("radical-today-read", null); runPick(pick);
   };
   ch("寫", "Something of your own", "Class notes, a book, an article: paste it, take a photo, or pick a file", "own");
@@ -11564,21 +12123,6 @@ function storyNextRow(h) {
   const st = storyOf(h); if (!st) return null; const n = nextStory(st); if (!n) return null;
   return btn(`Next: ${n.title} ›`, "btn outl wide storynext", () => openSeries(n.st));
 }
-// ---- the AI line: one a day in the guide's voice, fitted to your day (signed in; a cheap model; written lines otherwise)
-function aiLine() {
-  const a = store.get("radical-guide-ai", null);
-  if (a && a.day === localDay() && a.who === guide().key) return a.line;
-  if (!aiLine.asked && session && navigator.onLine !== false) { aiLine.asked = true; askLine(); }
-  return "";
-}
-async function askLine() {
-  try {
-    const p = planNow(), r = readNow(), s = streakStats();
-    const facts = [`Today's plan: ${p.items.map(x => x.t + (x.s ? ` (${x.s})` : "")).join("; ")}`, r ? `Reading: ${r.book ? `${r.book}, page ${r.bn}` : r.title}` : "", s.now > 1 ? `Streak: ${s.now} days` : "", `Words recognized: ${wordStages().familiar.size}`].filter(Boolean).join("\n");
-    const out = await claude({ action: "guideline", guide: guide().key, voice: guide().voice, facts });
-    if (out && out.line) { store.set("radical-guide-ai", { day: localDay(), who: guide().key, line: String(out.line).slice(0, 160) }); if (!$("todayScreen").hidden) renderToday(); }
-  } catch (e) {}
-}
 // ---- pricing: the guide says plainly when the free trial ends
 function trialLine() {
   if (!payOn() || !ent.sub || !ent.sub.trial || !ent.sub.until) return "";
@@ -11593,17 +12137,17 @@ function paintGuideSet() {
   const g = guide(), dd = el("button", "gdd"); dd.type = "button"; dd.innerHTML = `<span>Your guide</span><span class="gcur"></span>`;
   dd.querySelector(".gcur").append(faceEl(g.key, "xs"), el("span", "", `<span lang="zh">${esc(conv(g.zh))}</span> ⌄`));
   const row = el("div", "guiderow"); row.hidden = true;
-  GUIDE_ORDER.forEach(k => { const b = el("button", "gpick" + (k === g.key ? " on" : "")); b.type = "button"; b.append(faceEl(k), el("span", "", `<span lang="zh">${esc(conv(GUIDES[k].zh))}</span>`)); b.onclick = () => { setGuide({ who: k }); paintGuideSet(); }; row.append(b); });
+  GUIDE_ORDER.forEach(k => row.append(guidePick(k, k === g.key, () => { setGuide({ who: k }); paintGuideSet(); })));
   dd.onclick = () => { row.hidden = !row.hidden; };
   host.append(dd, row);
 }
 $("guideSw").onclick = () => { setGuide({ on: !guideCfg().on }); paintGuideSet(); };
 paintGuideSet();
-// Tap a guide's name (or any Chinese in her card) for its pinyin
+// v139: tap a guide's name for the name card (the face does the same)
 document.addEventListener("click", e => {
-  const n = e.target.closest && e.target.closest(".gnm"); if (!n) return;
-  const z = n.textContent.trim(), g = Object.values(GUIDES).find(x => conv(x.zh) === z || x.zh === z);
-  if (g) toast(`<span lang="zh">${esc(z)}</span> ${esc(g.py)}`, 2200);
+  const n = e.target.closest && e.target.closest(".gnmrow"); if (!n) return;
+  const z = n.querySelector(".gnm").textContent.trim(), k = Object.keys(GUIDES).find(x => conv(GUIDES[x].zh) === z || GUIDES[x].zh === z);
+  if (k) nameCard(k);
 });
 // Keep the dock out of the way: faint while a screen scrolls, and right on the card bar
 let dockT = 0;
@@ -11686,7 +12230,7 @@ function addTopicChip(box) {
   b.onclick = () => {
     const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 30; inp.placeholder = "A topic, in Chinese or English"; inp.autocomplete = "off";
     const go = async () => { const v = inp.value.trim(); if (!v) return; let zh = v, en = "";
-      if (!/\p{Script=Han}/u.test(v)) { en = v; zh = await zhQuery(v) || ""; if (!zh) { toast("Couldn't find that topic in Chinese.", 2500); return; } }
+      if (!/\p{Script=Han}/u.test(v)) { en = v; zh = await zhQuery(v) || ""; if (!zh) { gsay("I couldn't find that topic in Chinese.", { ms: 4000 }); return; } }
       const mine = store.get("radical-mytopics", []).filter(t => t.zh !== toTrad(zh)); mine.unshift({ zh: toTrad(zh), en }); store.set("radical-mytopics", mine.slice(0, 6));
       noteTopic(zh, en); wikiLabels(); markChip(toTrad(zh)); wikiSearch(conv(zh), en); };
     inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
@@ -11750,7 +12294,7 @@ todayReady = true;
     { const saved = store.get("radical-text", null); if (saved !== null) $("src").value = saved; }
     $("addPanel").open = !$("src").value.trim();  // nothing to read yet: the box to add text starts open
     upgradeKnown(); applyPalette(); onNewText(); updateCounts(); showDocBar(); updateRing();
-    await ensure("部");
+    await ensure("部"); ensure("對半錯对错完讀").catch(() => {});  // v139: the drawn 對 半 錯
     document.querySelectorAll(".brandMark").forEach(x => { const m = goldMark(); m.classList.add("brandMark"); x.replaceWith(m); });  // the gold 部 heads every tab
     const am = goldMark(); am.style.width = am.style.height = "56px"; $("aboutMark").replaceWith(am);
     const big = goldMark(); big.classList.add("mark"); if ($("splashMark")) $("splashMark").replaceWith(big);
