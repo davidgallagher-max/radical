@@ -2347,7 +2347,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v141";
+const APP_VERSION = "v142";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4655,7 +4655,8 @@ function remember(text) {
 // v93: pasted books keep their paragraphs: odd line breaks (\r, U+2028/9) become \n, and an indent of two
 // ideographic spaces (or four plain ones) inside a line starts a new paragraph, as Kindle and most e-books indent
 const paraBreaks = t => String(t).replace(/\r\n?|[\u2028\u2029\u0085]/g, "\n").replace(/([^\s])[ \t]*(?:\u3000{2,}|[ \t]{4,})(?=[^\s])/g, "$1\n\u3000\u3000");
-function setText(text, keepDoc, kind = "typed", title = "", fromHist) {
+function setText(...a) { const r = setText0(...a); if (!a[4]) setTimeout(() => noteOpened(curHist()), 0); return r; }  // v142: a text you open becomes today's reading
+function setText0(text, keepDoc, kind = "typed", title = "", fromHist) {
   if (!keepDoc && doc) closeDoc();
   if (!fromHist) text = paraBreaks(text);
   const name = fromHist ? "" : takeName();
@@ -4922,7 +4923,8 @@ function storySheet(h) {  // v108: a page, or a binder's name (from History)
   sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); }; document.body.append(sheet);
 }
 $("bookChip").onclick = () => bookPicker(); paintBookChip();
-function openHistory(h) {
+function openHistory(h) { const r = openHistory0(h); setTimeout(() => noteOpened(h), 0); return r; }
+function openHistory0(h) {
   if (h.kind === "list") { const ws = (h.words || []).map(findWord).filter(Boolean); if (ws.length) openLook(ws); return; }
   if (h.doc) {
     if (doc) closeDoc();
@@ -5413,7 +5415,7 @@ async function sandGet() { const db = await sandDB(); return new Promise((ok, no
 function sandFresh() {  // a fresh day: today's tally, list, done words, rounds and read ticks cleared
   const d = localDay(), days = store.get("radical-days", {}); delete days[d]; rawSet("radical-days", days);
   const rl = readLines(); Object.keys(rl).forEach(k => { if (rl[k] === d) delete rl[k]; }); rawSet("radical-read-lines", rl);
-  ["radical-today-plan", "radical-today-done", "radical-rounds", "radical-today-read", "radical-today-seen", "radical-plan-done", "radical-read-by", "radical-part", "radical-rev-resume", "radical-scroll"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  ["radical-today-plan", "radical-today-done", "radical-rounds", "radical-today-read", "radical-today-open", "radical-today-seen", "radical-plan-done", "radical-read-by", "radical-part", "radical-rev-resume", "radical-scroll"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
 }
 async function sandOn() {
   const snap = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-")) snap[k] = localStorage.getItem(k); }
@@ -11448,8 +11450,9 @@ const LINES = {
     trk_left: ["Just {left} left today. Shall we?", "Only {left} left today, and then you're done!"],
     trk_done: ["And today's list is finished. I'm so proud of you!"],
     note: ["David left you a note!"],
-    upd_read: ["I updated your reading to what you just read."],
-    upd_cards: ["I updated your flash cards to what you've been studying."]
+    upd_read: ["I updated your reading to {title}."],
+    upd_cards: ["I updated your flash cards to your {deck} cards."],
+    upd_cards0: ["I updated your flash cards to match what you studied."]
   },
   steady: {
     hello: ["Good {pod}, {name}. {hi} Today I have {plan} for you. Let's begin!", "Good {pod}, {name}. {hi} I've planned about {min} minutes for today. It's good to see you!", "Good {pod}, {name}. {hi} I'm ready whenever you are."],
@@ -11868,6 +11871,17 @@ function nextStory(st) {
   if (st.sys) { return { st: { ...st, lesson: st.lesson + 1 }, title: `${COURSE_SYS[st.sys]} ${st.level} · Lesson ${st.lesson + 1} story` }; }
   const ss = storyCache || [], x = ss[st.i + 1]; return x ? { st: { deck: x.deck, i: st.i + 1 }, title: conv(x.t) } : null;
 }
+// v142: the text you opened in Read today (not one of her rows) becomes today's reading, and she says so by name
+function rowIs(r, h) {
+  if (!r || !h) return false;
+  return r.hid === h.id || (r.book && h.book === r.book) || (r.k === "story" && h.kind === "story" && h.title === r.title) || (r.k === "pick" && h.kind === "wiki" && (h.title === r.t || h.title === r.title))
+    || (r.k === "nextstory" && h.kind === "story" && sameStory(storyOf(h), r.st)) || (["lesson", "lstory", "lvstory"].includes(r.k) && h.kind === "story");
+}
+function noteOpened(h) {
+  if (!h || h.kind === "list" || !guideOn() || performance.now() < 6000) return;  // the text you were on at launch doesn't count
+  const rows = store.get("radical-today-read", null); if (rows && rows.day === localDay() && (rows.rows || []).some(r => rowIs(r, h))) return;
+  store.set("radical-today-open", { day: localDay(), hid: h.id }); planChanged();
+}
 function planNow() {
   const ws = todayPlan(), done = doneToday(), left = dueCount(), total = Math.min(dailyMax(), done.size + left);
   const t = store.get("radical-days", {})[localDay()] || {};
@@ -11883,7 +11897,15 @@ function planNow() {
   const mine = items.filter(x => ["read", "story", "lvstory", "pick", "nextstory", "reread", "next", "wait"].includes(x.k));
   if (mine.length && !mine.some(x => x.done)) {
     const by = (store.get("radical-read-by", null) || {}), ids = by.day === localDay() ? Object.keys(by.by || {}) : [], planned = new Set(rows.map(r => r.hid).filter(Boolean));
-    const h = ids.map(id => textHistory.find(y => y.id === id)).find(y => y && !planned.has(y.id) && readEnough(y));
+    const h = ids.map(id => textHistory.find(y => y.id === id)).find(y => y && !planned.has(y.id) && !rows.some(r => rowIs(r, y)) && readEnough(y));
+    const op = store.get("radical-today-open", null), oh = !h && op && op.day === localDay() && textHistory.find(y => y.id === op.hid);
+    if (oh && !rows.some(r => rowIs(r, oh))) {  // v142: opened, not read yet: it's today's reading now
+      off = { title: histName(oh), pick: mine[0].t };
+      const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next"].includes(r.k)), nx = store.get("radical-next-read", null);
+      if (pk && !(nx && nx.day === localDay())) store.set("radical-next-read", { day: localDay(), row: pk, label: pk.title || pk.label });
+      const at = items.indexOf(mine[0]); mine.forEach(x => items.splice(items.indexOf(x), 1));
+      items.splice(Math.max(1, at), 0, rowState({ k: "read", hid: oh.id, title: off.title, sub: "Your pick today" }));
+    }
     if (h) {
       off = { title: histName(h), pick: mine[0].t };
       const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next"].includes(r.k)), nx = store.get("radical-next-read", null);
@@ -11895,8 +11917,9 @@ function planNow() {
   const read = t.w || 0, rdone = items.filter(x => x.k !== "cards").every(x => x.done), last = readNow();
   if (rdone && read < readGoal()) items.push({ k: "more", hid: last && last.hid, t: `Read ${num(readGoal() - read)} more words`, s: last && last.title ? `Keep going with ${last.title}` : "Any text counts", n: read, of: readGoal(), done: false });
   const all = items.every(x => x.done) && (rulesOn(localDay()).rule === "plan" || goalMet(t));
-  const pw = todayPlan(), offCards = !!pw && [...done].some(w => !pw.has(w));  // v141: cards studied outside her list
-  return { items, all, done: items.filter(x => x.done).length, ws, off, offCards };
+  const pw = todayPlan(), offW = pw ? [...done].filter(w => !pw.has(w)) : [], offCards = !!offW.length;  // v141: cards studied outside her list
+  let offDeck = ""; if (offCards) { const n = {}; offW.forEach(x => { const w = myWords.find(y => y.word === x); if (w) { const k = keyOf(w); n[k] = (n[k] || 0) + 1; } }); const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; offDeck = k ? keyName(k) : ""; }
+  return { items, all, done: items.filter(x => x.done).length, ws, off, offCards, offDeck };
 }
 function rowState(r) {
   const d = localDay(), x = { ...r, k: r.k };
@@ -12339,8 +12362,8 @@ function todayLine(p, rs) {
   const tr = trialLine(); if (tr) return esc(tr);
   if (p.all) { const k = (rs.sealed || []).length; return esc(k >= 2 ? gLine("rounds") : k === 1 || p.items.length ? (k ? gLine("round", { r: ROUNDS[Math.min(k, 1)] }) : gLine("done") + " " + gLine("round", { r: "二" })) : gLine("done")); }
   // v141 (David): off script, she says plainly what she changed on the list
-  if (p.off) return esc(gLine("upd_read"));
-  if (p.offCards) return esc(gLine("upd_cards"));
+  if (p.off) return esc(gLine("upd_read", { title: p.off.title }));  // v142 (David): she names the thing
+  if (p.offCards) return esc(p.offDeck ? gLine("upd_cards", { deck: p.offDeck }) : gLine("upd_cards0"));
   if (p.done) {  // v140: a full sentence naming what's left
     const l = p.items.filter(x => !x.done);
     if (l.length === 1 && l[0].k === "cards") return esc(gLine("nudge_cards", { words: numWord(Math.max(1, (l[0].of || 0) - (l[0].n || 0))) }));
