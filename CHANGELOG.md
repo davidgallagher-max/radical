@@ -1,5 +1,27 @@
 # Changelog
 
+## v140
+
+- Her face is on every screen, the menu and Settings too. Tap it and she says something about where you are, with choices: Show me Today ›, Hide, and the ones that fit (I'm stopping here in Read, Start my cards in Practice). Tap her name for the name card. Only one face shows at a time; the one on screen carries the plan ring.
+- One bubble everywhere: her face inside the top right corner, neutral chips underneath. Plain lines fade in place (6 seconds, then a 4 second fade), no blinking.
+- Every line rewritten as full, warm sentences in all four voices.
+- Flash cards lead-in: the title first, her line ("I've got 20 cards for you. Quick ones. I promise."), one-line tiles (no 0 new tile), "10 words · 20 cards", and today's words listed underneath.
+- Answer side: all feedback comes from her bubble, in one line ("Not quite. It's jìn, not zhù. 進 means "to enter", not "to live". Think 請進！"). The Pinyin and Meaning boxes show only what you typed, edged green, yellow or red. "I was right" is a chip in her bubble, and she answers it. Hide tucks her beside Easy; tap her face to bring her back.
+- Three icons at the card's top right: 🗑 delete, 🖌 Write, ⟲ back to the front. The Write/Front row is gone.
+- Day done fits one screen: title, her line (gentle after a rough round), the seals, one stats line. No 完, no 對 半 錯 key. Round 二 is in plain ink and the glowing seal starts it too. "Back to Today".
+- Reading lead-in always names one text with a big Start, and lists the other choices right there: binder page, a story at your level, today's Wikipedia pick, something of your own.
+- She always offers a next step in Read: an end card under whatever is shown (Keep going / Next page / I'm stopping here), and a choice when no text is open.
+- "I'm stopping here" replaces Save my place and Wrap up: tap the word where you stopped (or Skip), then Reading done. Goal met mid-text: Keep reading or I'm stopping here.
+- Tapping a word in Read opens her bubble: the word, speaker, pinyin, meaning, ＋ Add · Open › · Hide.
+- Reading tips: only the non-obvious ones (。, gold ✓, hold to enlarge), each shown once ever. Binder pages: "Page N. Enjoy!"
+- Her words to go match the header (rounded up to 5).
+- Goal = her plan. With the guide on, the daily goal is her Today plan finished, cards and reading; the burst plays when the last item is done, and the streak and calendar count that. Guide off keeps the old rule.
+- Today: the done reading row names what you read; her line names the step that's left; the cards row counts words and cards ("4 of 10 words · 8 of 20 cards").
+- Mastered today pills reopen that word's Mastered card; Almost there pills open the word.
+- Track: tap her face for a line built from your week, streak and what's left. The 30-day bars are full height again (a v138 style clash), and you can drag across the chart to see each day's date, cards and words read.
+- Gone from the screens: Follow the builder and Notes from David. A posted note now comes from her bubble.
+- Button text is never rainbow-inked on gold or green buttons.
+
 ## v139
 
 - The guide leads by the hand. Her face beside every speech box is about twice as big, with pinyin beside her name (文文 Wénwén). Tap her face or name for a card: big face, pinyin, what the name means, and a speaker.
