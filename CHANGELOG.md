@@ -1,5 +1,11 @@
 # Changelog
 
+## v143
+
+- Her minutes are rounded the way people say them: about 5, 10, 15 (not "about 9").
+- A Chinese greeting keeps its ！ on the same line (午安！ no longer wraps before the mark). Same for any closing mark after Chinese.
+- Sandbox: words mastered earlier that day no longer show under Mastered today.
+
 ## v142
 
 - Open a new text in Read and it becomes today's reading on the daily list right away (her pick waits for tomorrow). The text you were on when the app opened doesn't count, and neither do her own rows.
