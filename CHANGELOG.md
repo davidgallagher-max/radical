@@ -1,5 +1,10 @@
 # Changelog
 
+## v142
+
+- Open a new text in Read and it becomes today's reading on the daily list right away (her pick waits for tomorrow). The text you were on when the app opened doesn't count, and neither do her own rows.
+- She names what she changed: "I updated your reading to 電影." / "I updated your flash cards to your HSK 2 cards."
+
 ## v141
 
 - Her face shows over the menu, from any screen (Today, lead-ins, done screens and Mastered used to hide it).
