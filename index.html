@@ -1186,7 +1186,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .drawn .dg{font-family:var(--font-zh);font-size:calc(var(--ds) * .82);line-height:var(--ds);color:var(--muted);width:calc(var(--ds) * .55);text-align:center}
 .drawn .dim{opacity:.55}
 /* v62: Chinese drawn in color in lists, titles and chips (inkify) */
-.ink{position:relative;display:inline;white-space:nowrap}
+.ink{position:relative;display:inline;white-space:nowrap}.inkw{white-space:nowrap}
 .ink>svg{width:1.12em;height:1.12em;vertical-align:-.2em;margin:0 -.01em}
 .ink .inkc{font-family:var(--font-zh)}
 .ink.drawn1 .inkt{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -2347,7 +2347,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v142";
+const APP_VERSION = "v143";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3723,7 +3723,9 @@ function inkText(n) {
     if (m.index > at) f.append(s.slice(at, m.index));
     const sp = el("span", "ink"); sp.lang = "zh"; sp.dataset.ink = m[0];
     const t = el("span", "inkt"); t.textContent = m[0]; sp.append(t);
-    f.append(sp); inkIO.observe(sp); at = m.index + m[0].length;
+    at = m.index + m[0].length; inkIO.observe(sp);
+    const cl = /^[！？。，、；：」』）〉》…!?.,;:)]+/.exec(s.slice(at));  // v142: closing marks stay on the line with their characters
+    if (cl) { const w = el("span", "inkw"); w.append(sp, cl[0]); f.append(w); at += cl[0].length; } else f.append(sp);
   }
   if (at < s.length) f.append(s.slice(at));
   n.replaceWith(f);
@@ -5412,7 +5414,14 @@ const SANDBOX = (() => { try { return localStorage.getItem("rsandbox-on") === "1
 function sandDB() { return new Promise((ok, no) => { const r = indexedDB.open("radical-sandbox", 1); r.onupgradeneeded = () => r.result.createObjectStore("snap"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 async function sandPut(v) { const db = await sandDB(); return new Promise((ok, no) => { const t = db.transaction("snap", "readwrite"); t.objectStore("snap").put(v, "snap"); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); }
 async function sandGet() { const db = await sandDB(); return new Promise((ok, no) => { const r = db.transaction("snap").objectStore("snap").get("snap"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
-function sandFresh() {  // a fresh day: today's tally, list, done words, rounds and read ticks cleared
+// v142: words mastered earlier today stay out of the sandbox's fresh day
+function sandSkip() {
+  if (!SANDBOX) return new Set();
+  try { if (localStorage.getItem("rsandbox-skip") == null) sandSkipNow(); return new Set(JSON.parse(localStorage.getItem("rsandbox-skip") || "[]")); } catch (e) { return new Set(); }
+}
+function sandSkipNow() { const st = wordStages(), d = localDay(); localStorage.setItem("rsandbox-skip", JSON.stringify([...st.learned.entries()].filter(([, v]) => String(v) === d).map(([k]) => k))); }
+function sandFresh() {
+  try { sandSkipNow(); } catch (e) {}  // a fresh day: today's tally, list, done words, rounds and read ticks cleared
   const d = localDay(), days = store.get("radical-days", {}); delete days[d]; rawSet("radical-days", days);
   const rl = readLines(); Object.keys(rl).forEach(k => { if (rl[k] === d) delete rl[k]; }); rawSet("radical-read-lines", rl);
   ["radical-today-plan", "radical-today-done", "radical-rounds", "radical-today-read", "radical-today-open", "radical-today-seen", "radical-plan-done", "radical-read-by", "radical-part", "radical-rev-resume", "radical-scroll"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
@@ -5428,7 +5437,7 @@ async function sandOff() {
   const snap = await sandGet(); if (!snap || !snap.keys) throw new Error("No copy found. Sandbox stays on.");
   const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-")) kill.push(k); }
   kill.forEach(k => localStorage.removeItem(k)); Object.entries(snap.keys).forEach(([k, v]) => localStorage.setItem(k, v));
-  localStorage.removeItem("rsandbox-on"); reloading = true; location.reload();
+  localStorage.removeItem("rsandbox-on"); localStorage.removeItem("rsandbox-skip"); reloading = true; location.reload();
 }
 function sandPanel() {
   const box = $("sandPanel"); if (!box) return; box.innerHTML = "";
@@ -11882,6 +11891,8 @@ function noteOpened(h) {
   const rows = store.get("radical-today-read", null); if (rows && rows.day === localDay() && (rows.rows || []).some(r => rowIs(r, h))) return;
   store.set("radical-today-open", { day: localDay(), hid: h.id }); planChanged();
 }
+// v143 (David: humans don't need that much precision): minutes as a person says them: 2, 5, 10, 15...
+const niceMin = m => m <= 2.5 ? Math.max(1, Math.round(m)) : m < 7.5 ? 5 : Math.round(m / 5) * 5;
 function planNow() {
   const ws = todayPlan(), done = doneToday(), left = dueCount(), total = Math.min(dailyMax(), done.size + left);
   const t = store.get("radical-days", {})[localDay()] || {};
@@ -12032,7 +12043,7 @@ async function readLead(x) {
   const book = h && h.book && books.list[h.book] ? h.book : "", bn = book ? h.bn : 0, b = book ? books.list[book] : null;
   const words = text ? wordsIn(text) : 0, min = text ? Math.max(1, Math.round(hanIn(text) / (readPace() * 60))) : 0;
   const o = leadScreen("readlead");
-  o.append(el("h2", "leadh", "Today's reading"), gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: min || 5 }))));
+  o.append(el("h2", "leadh", "Today's reading"), gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: niceMin(min || 5) }))));
   const card = el("div", "rlcard");
   card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : "Her pick"),
     el("h2", "rltitle", `<span lang="zh">${esc(title)}</span>${en ? `<small>${esc(en)}</small>` : ""}`));
@@ -12188,7 +12199,7 @@ function pickUpRow(m) {
   c.append(row); return c;
 }
 // Today: what was mastered today, green; and what's almost there, grey
-function masteredToday() { const st = wordStages(), d = localDay(); return [...st.learned.entries()].filter(([, v]) => String(v) === d).map(([k]) => k); }
+function masteredToday() { const st = wordStages(), d = localDay(), sk = sandSkip(); return [...st.learned.entries()].filter(([k, v]) => String(v) === d && !sk.has(k)).map(([k]) => k); }
 function mastPills(ws) {
   const box = el("div", "mastbox"), learnedNow = new Set(Object.keys(learned));
   box.append(el("span", "eyebrow mastey", "Mastered today"));
@@ -12343,7 +12354,7 @@ function renderToday() {
     head.append(chip, el("span", "tcount", `${p.done}<small>/${p.items.length}</small>`));
     hero.append(head, el("p", "anyo", "Any order"), planList(p));
     const nx = p.items.find(x => !x.done);
-    if (nx) { const b = el("button", "bigbtn noink"); b.type = "button"; b.innerHTML = `${esc(bigLabel(nx))}<small>${esc(nx.k === "cards" && nx.of ? `${num(nx.of - nx.n)} word${nx.of - nx.n === 1 ? "" : "s"}${nx.cof > nx.of ? ` · ${num(Math.max(0, nx.cof - nx.cn))} cards` : ""} · about ${Math.max(1, Math.round((nx.cof - nx.cn || nx.of - nx.n) * .4))} min` : nx.s || "")}</small>`; b.onclick = () => doRow(nx); hero.append(b); }
+    if (nx) { const b = el("button", "bigbtn noink"); b.type = "button"; b.innerHTML = `${esc(bigLabel(nx))}<small>${esc(nx.k === "cards" && nx.of ? `${num(nx.of - nx.n)} word${nx.of - nx.n === 1 ? "" : "s"}${nx.cof > nx.of ? ` · ${num(Math.max(0, nx.cof - nx.cn))} cards` : ""} · about ${niceMin((nx.cof - nx.cn || nx.of - nx.n) * .4)} min` : nx.s || "")}</small>`; b.onclick = () => doRow(nx); hero.append(b); }
     box.append(hero);
   }
   box.append(weekRow(), tallyTiles());
@@ -12374,7 +12385,7 @@ function todayLine(p, rs) {
   if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
   if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: 10 }).replace(/^Lesson/, "Lesson")}`);
   const plan = p.items.map(x => x.t.replace(/^Flash cards$/, `${p.items[0].of} cards`)).slice(0, 2).join(", then ").toLowerCase().replace(/^\w/, m => m.toUpperCase());
-  return esc(gLine("hello", { plan, min: Math.max(5, Math.round((p.items[0].of || 10) * .4 + 5)) }));
+  return esc(gLine("hello", { plan, min: niceMin((p.items[0].of || 10) * .4 + 5) }));  // v143: a rough guess reads as one (5, 10, 15)
 }
 const NUM_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const numWord = (n, lower) => { const w = NUM_EN[n] || num(n); return lower ? w : w[0].toUpperCase() + w.slice(1); };
@@ -12441,7 +12452,7 @@ function weekRow() {
 }
 function tallyTiles() {
   const t = store.get("radical-days", {})[localDay()] || {}, st = wordStages(), d = localDay();
-  const mast = [...st.learned.values()].filter(v => String(v) === d).length, seen = [...st.seen.values()].filter(v => String(v) === d).length;
+  const sk = sandSkip(), mast = [...st.learned.entries()].filter(([k, v]) => String(v) === d && !sk.has(k)).length, seen = [...st.seen.values()].filter(v => String(v) === d).length;
   const g = el("div", "ttiles");
   [["c", t.c || 0, "cards today"], ["mz", mast, "mastered"], ["n", seen, "first seen"]].forEach(([c, n, l]) => g.append(el("div", "ttile " + c, `<b>${num(n)}</b><span>${l}</span>`)));
   return g;
