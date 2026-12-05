@@ -1,5 +1,12 @@
 # Changelog
 
+## v144
+
+- Day one is free on the server too, so a new account's first AI calls no longer pop the pay card.
+- The pay card checks the account before it opens: anyone with Radical (a gift, or bought on another device) never sees it. Coming back to the app checks again and closes an open card.
+- Pay card: "I have a code" (Apple's offer-code sheet in the iPhone app, Google Play's redeem page on Android) and, signed out, "Got a gift? Sign in".
+- Automatic AI calls never open the pay card.
+
 ## v143
 
 - Her minutes are rounded the way people say them: about 5, 10, 15 (not "about 9").

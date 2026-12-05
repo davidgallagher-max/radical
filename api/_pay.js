@@ -151,6 +151,10 @@ module.exports = ({ getJSON, putJSON, isOwner, idForEmail }) => {
     if (lifeOn(e) || (subOn(e) && !e.sub.trial)) return { kind: "paid", month: a.month * a.x, day: a.day * a.x, base: a.month, bonus: a.x > 1 ? a.bonus : "" };
     if (subOn(e) || (e.trialFrom && Math.round((Date.parse(today) - Date.parse(e.trialFrom)) / 864e5) < TRIAL_DAYS))
       return { kind: "trial", total: a.trial * a.x, day: a.trialDay * a.x, base: a.trial, bonus: a.x > 1 ? a.bonus : "" };
+    // v144: day one is free for everyone (the page asks when day one's plan is done), so a new account's first AI
+    // calls never hit the pay card. The first day the server sees them without a plan is kept as theirs.
+    if (!e.firstDay && DAY.test(String(today || ""))) { e.firstDay = today; await putJSON(path(user.id), e).catch(() => {}); }
+    if (e.firstDay === today) return { kind: "trial", total: a.trial * a.x, day: a.trialDay * a.x, base: a.trial, bonus: a.x > 1 ? a.bonus : "" };
     return { locked: true };
   }
   const meterPath = id => `users/${id}/meter.json`;

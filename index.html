@@ -2347,7 +2347,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v143";
+const APP_VERSION = "v144";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5063,7 +5063,8 @@ async function claude(payload, why) {
   if (r.status === 404) throw new Error("Online features only work on the live site, not the Mac test server.");
   if (r.status === 401 && token) { setSession(null); if (!$("settingsScreen").hidden) renderAccount(); throw new Error("Your sign-in has expired. Sign in again (Settings, Account)."); }
   if (free && (r.status === 401 || data.signin)) { store.set("radical-free-ai", FREE_AI); signInSheet({ why }); throw new Error("Sign in first."); }
-  if (r.status === 402 && data.pay) { payCard(); throw new Error(data.error); }  // v61: the trial is over
+  // v61: the trial is over. v144: the card only for something you asked for, and only if the page agrees (day one is free)
+  if (r.status === 402 && data.pay) { if (!AUTO_AI.includes(payload.action) && !payFree("ai")) payCard(); throw new Error(data.error); }
   if (r.status === 429 && data.aiout) aiOutSheet(AUTO_AI.includes(payload.action), data.aiout);
   if (!r.ok) throw new Error(data.error || `Something went wrong (${r.status}).`);
   if (free && r.headers.get("x-vercel-cache") !== "HIT" && !r.headers.get("x-radical-stored")) store.set("radical-free-ai", store.get("radical-free-ai", 0) + 1);  // a shared answer costs nothing
@@ -5231,6 +5232,17 @@ async function payInit() {
   await payRefresh();
   payHeadsUp();
 }
+// v144: back in the app (after the code sheet, the Play Store, or a gift sent meanwhile): ask again, and an open pay card
+// closes itself once you have Radical
+addEventListener("visibilitychange", async () => {
+  if (document.hidden || !payOn() || unlocked()) return;
+  const now = Date.now(); if (now - (payRefresh.at || 0) < 3e4 && now - (payCode.at || 0) > 6e5) return;
+  payRefresh.at = now;
+  if (now - (payCode.at || 0) < 6e5) try { const P = rcReady && await rcReady; if (P && typeof P.syncPurchases === "function") await P.syncPurchases(); } catch (e) {}  // a code just redeemed in the store
+  await payRefresh("check").catch(() => {});
+  const sh = document.querySelector(".sheet.paycard");
+  if (unlocked() && sh && !sh.querySelector(".paythanks")) { sh.remove(); if ($("planBox")) planBox(); gsay("You have Radical. Enjoy!", { ms: 3500 }); }
+});
 function rcAccount(id) { if (rcReady) rcReady.then(P => P && (id ? P.logIn({ appUserID: id }) : P.logOut()).then(() => payRefresh("check"))).catch(() => {}); }
 // The three products as the store sells them (local prices), and whether this Apple ID still gets the free trial
 async function rcProducts() {
@@ -5275,7 +5287,30 @@ function lifeWarn(card, plans, cur, buy) {
   w.append(row, el("p", "note", `Refunds: <a href="${REFUND_URL}" target="_blank" rel="noopener">${REFUND_URL.replace(/^https:\/\/|\/.*$/g, "")}</a>`));
   plans.after(w); w.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+// v144: before the card, ask the account (a gift or a purchase on another device may have landed); someone who has
+// Radical never sees it
 function payCard(opts = {}) {
+  if (document.querySelector(".sheet.paycard") || payCard.busy) return;
+  if (session && !opts.change && !opts.checked) {
+    payCard.busy = true;
+    const done = () => { payCard.busy = false; if (!unlocked()) payCard({ ...opts, checked: true }); };
+    Promise.race([entitleCall({ op: "get" }).then(j => j && setEnt(j)), new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(done);
+    return;
+  }
+  payCard0(opts);
+}
+// "I have a code": the store's own redemption (Apple's offer-code sheet, Google Play's redeem page); a gift needs no code
+async function payCode(close, msg) {
+  msg.textContent = "";
+  if (session) try { const j = await entitleCall({ op: "get" }); if (j) setEnt(j); } catch (e) {}
+  if (unlocked()) { close(); gsay("You have Radical. Enjoy!", { ms: 3500 }); return; }
+  if (!rcAvail()) { msg.textContent = "Codes work in the Radical app. A gift shows here once you sign in with the email it went to."; return; }
+  if (ANDROID) { window.open("https://play.google.com/redeem", "_blank", "noopener"); payCode.at = Date.now(); return; }
+  const P = rcReady && await rcReady;
+  try { if (P && typeof P.presentCodeRedemptionSheet === "function") { await P.presentCodeRedemptionSheet(); payCode.at = Date.now(); return; } } catch (e) {}
+  window.open("https://apps.apple.com/redeem?ctx=offercodes&id=6828138422", "_blank", "noopener"); payCode.at = Date.now();
+}
+function payCard0(opts = {}) {
   if (document.querySelector(".sheet.paycard")) return;
   const sheet = el("div", "sheet paycard"), card = el("div", "sheetcard"), msg = el("p", "note");
   const close = () => { sheet.remove(); if ($("planBox")) planBox(); }, days = (payCfg && payCfg.days) || 14, al = (payCfg && payCfg.allow) || { month: 2.5 };
@@ -5327,7 +5362,10 @@ function payCard(opts = {}) {
   const rs = btn("Restore purchase", "linkbtn"); rs.onclick = async () => { rs.disabled = true; msg.textContent = "";
     try { const ok = await payRestore(); if (ok) { close(); gsay("Restored! Welcome back.", { ms: 3500 }); } else msg.textContent = session ? "No purchase found for this account." : "No purchase found. Sign in if you bought it on another device."; }
     catch (e) { msg.textContent = e.message || "That didn't work."; } rs.disabled = false; };
-  card.append(rs, msg); sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
+  // v144: signed out, a gift is waiting on the account: sign in with the email it went to and it opens
+  if (!session) { const gi = btn("Got a gift? Sign in", "linkbtn paycode"); gi.onclick = () => { close(); signInSheet({ why: "open your gift", then: () => payRefresh("check").then(() => { if (unlocked()) gsay("You have Radical. Enjoy!", { ms: 3500 }); }) }); }; card.append(gi); }
+  const cd = btn("I have a code", "linkbtn paycode"); cd.onclick = async () => { cd.disabled = true; try { await payCode(close, msg); } finally { cd.disabled = false; } };
+  card.append(cd, rs, msg); sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
   document.body.append(sheet);
 }
 // What you have now, as a product id: Lifetime, a live subscription, or the $0 trial while it runs ("" otherwise)
