@@ -1411,7 +1411,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .gbub{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:9px 14px 11px;font-size:1rem;line-height:1.45;color:var(--fg)}
 .gbub .gnm{display:block;font-family:var(--font-zh);font-weight:600;font-size:.95rem;color:var(--gold2);cursor:pointer;margin-bottom:1px}
 .hhead{display:flex;justify-content:flex-end;margin:0 0 6px}
-.sandtag{position:fixed;top:calc(var(--top) + 2px);left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;background:var(--gold2);color:#1a1206;font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px #0005}
+.sandtag{position:fixed;top:calc(var(--top) + 2px);left:50%;transform:translateX(-50%);z-index:90;border:0;cursor:pointer;white-space:nowrap;background:var(--gold2);color:#1a1206;font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px #0005}
 #todayScreen::before,.lead::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--top);background:var(--bg);z-index:4;pointer-events:none}  /* v141: nothing scrolls under the status bar */
 .hpill{font:inherit;font-size:.85rem;font-weight:700;color:var(--accent);background:none;border:1.5px solid var(--accent);border-radius:99px;padding:3px 11px;cursor:pointer}
 #todayScreen .todayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
@@ -2353,7 +2353,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v146";
+const APP_VERSION = "v147";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5483,14 +5483,38 @@ async function sandOff() {
   kill.forEach(k => localStorage.removeItem(k)); Object.entries(snap.keys).forEach(([k, v]) => localStorage.setItem(k, v));
   localStorage.removeItem("rsandbox-on"); localStorage.removeItem("rsandbox-skip"); reloading = true; location.reload();
 }
+// v147: Start as a new user (test). Your real data is copied away (as Sandbox does; if Sandbox is already on, that copy
+// stays), then every radical-* key goes except the device's own (free tries, live page), so the app opens at first-run
+// setup, signed out, with nothing syncing. Sandbox off (Admin tools, or tap the gold Sandbox tag) puts your account back.
+const SAND_KEEP = ["radical-device", "radical-free-ai", "radical-live-v", "radical-live-ok", "radical-live-bad", "radical-live-tried", "radical-live-check", "radical-shell"];
+async function sandNew() {
+  if (!SANDBOX) {
+    const snap = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-")) snap[k] = localStorage.getItem(k); }
+    await sandPut({ at: Date.now(), keys: snap });
+    const back = await sandGet(); if (!back || Object.keys(back.keys).length !== Object.keys(snap).length) throw new Error("The copy didn't save. Nothing changed.");
+  } else { const had = await sandGet(); if (!had || !had.keys) throw new Error("No copy of your account found. Nothing changed."); }
+  clearTimeout(syncTimer); clearTimeout(readSync); syncTimer = readSync = 0;
+  const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-") && !SAND_KEEP.includes(k)) kill.push(k); }
+  kill.forEach(k => localStorage.removeItem(k));
+  localStorage.setItem("rsandbox-on", "1"); localStorage.setItem("rsandbox-skip", "[]"); reloading = true; location.reload();
+}
 function sandPanel() {
   const box = $("sandPanel"); if (!box) return; box.innerHTML = "";
   const msg = el("p", "note"), row = el("div", "row"), sw = el("button", "switch small", '<span class="track"><span class="knob"></span></span>'); sw.type = "button"; row.style.cssText = "justify-content:space-between;margin-top:10px"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", SANDBOX ? "true" : "false");
   row.append(el("span", "", "Sandbox"), sw);
   sw.onclick = async () => { msg.textContent = "…"; try { await (SANDBOX ? sandOff() : sandOn()); } catch (e) { msg.textContent = e.message; } };
-  box.append(el("p", "note", SANDBOX ? "On. Nothing syncs. Turn it off to put everything back exactly as it was." : "Play a fresh day freely. Turning it off puts everything back exactly and sends nothing."), row, msg);
+  const fresh = btn("Start as a new user (test)", "btn ghost small sandnew");
+  fresh.onclick = () => armConfirm(fresh, on => fresh.textContent = on ? "Wipe this phone and start over? Tap again" : "Start as a new user (test)", async () => { msg.textContent = "…"; try { await sandNew(); } catch (e) { msg.textContent = e.message; } });
+  box.append(el("p", "note", SANDBOX ? "On. Nothing syncs. Turn it off to put everything back exactly as it was." : "Play a fresh day freely. Turning it off puts everything back exactly and sends nothing."), row, fresh,
+    el("p", "note", "A new user starts at first-run setup, signed out. Your account is kept safe. To come back, tap the gold Sandbox tag at the top, or turn Sandbox off here."), msg);
 }
-function sandTag() { if (!SANDBOX || document.querySelector(".sandtag")) return; const t = el("div", "sandtag noink", "Sandbox"); t.setAttribute("aria-label", "Sandbox mode is on"); document.body.append(t); }
+function sandTag() {
+  if (!SANDBOX || document.querySelector(".sandtag")) return;
+  // v147: the tag is the way home (a new user has no Admin tools): tap, tap again, and your account comes back
+  const t = btn("Sandbox", "sandtag noink"); t.setAttribute("aria-label", "Sandbox mode is on. Tap to go back to your account");
+  t.onclick = () => armConfirm(t, on => t.textContent = on ? "Back to my account? Tap again" : "Sandbox", () => { t.textContent = "…"; sandOff().catch(e => { t.textContent = "Sandbox"; toast(e.message, 4000); }); }, true);
+  document.body.append(t);
+}
 function giftPanel() {
   const box = $("giftPanel"); if (!box) return; box.innerHTML = "";
   // v77: a full-width box that takes a friend code or an email
