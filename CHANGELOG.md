@@ -1,5 +1,24 @@
 # Changelog
 
+## v151
+
+- Her daily list keeps one order all day (done rows stay put); the lesson story row ticks once you've read it; the day's goal waits for your last card (it fired one card early); the week boxes fill from the bottom as rows get done, with the gold check only when the whole list is done (Track's calendar too). Her rule is always the daily list.
+- The big green button is pinned just above the tab bar. Her first line: "Every day I'll make you a plan. Tap the green button, or pick anything below."
+- The guide is always on (the Settings switch is gone; anyone who had her off gets her back). Her plain lines show 5 seconds and fade in 3. Tapping her face after a line fades shows the last thing she said on that screen. Tapping her face during a walk-through tucks it; another tap brings back the same step.
+- Words to go is exact (no rounding to 5), the same number she says. A short story from her list counts to its own end ("This story is short. Finish it and today's reading counts!"); ending under the words goal: "Well read! N words today, and that counts."
+- The end of a text: no face inside the page. Once the last line is ticked her corner face shows dots and a gold glow; her bubble opens on a tap or after 2 seconds without scrolling. A lesson story's end: "That's all you can read with the words you've learned so far" and one chip back to her list. The finish screen says "Story finished!" and what's next while reading is left on her list, "Reading done" when none is.
+- Face-up new words: about 12 lines per voice, "Word 3 of 10", never a repeat within 5; she shows 6 seconds on the first card of a run then tucks herself, stays tucked after, and pops up for the last one ("This is the last new one to review before we start testing you.").
+- First graded cards: she says what the Pinyin and Meaning boxes are for as you reach them, explains the rating row (first card) and "Tap a rating below" (cards 2 and 3), and explains I was right the first time it shows. A Chinese word of praise now and then (很好 (hěn hǎo)!, 太棒了, 加油 after a miss), in color with pinyin.
+- A meaning she can't check: ✓ Right / ✗ Wrong are chips in her bubble ("Was "very" close enough? You decide."), and the rating row waits for your answer. No I was right after you've judged it. Signed out she never opens the sign-in sheet mid-card; she adds "Sign in and I'll check answers like that for you."
+- Write cards: a word's first Write card is Watch + Trace (each character draws itself, then you trace the outline; not graded, back tomorrow from memory). After the last character the result shows by itself (no See answer). The Write walk points to Hint and Show answer, and calls Strokes training wheels. The grid is short dashes and stays visible; Strokes hides once a character is done. Card header tags are plain text and wrap instead of clipping; Your turn is gone.
+- The suggested rating gets a light sweeping across it with each pulse.
+- New in the menu: 基 Mandarin basics (Tones with the neutral tone and 3 change rules, Strokes with 8 rules and 十 and 國 stroke by stroke, Sounds with every beginning and ending to tap and hear) and 導 Show me around (every tour, played on demand; card tours use a practice card that's never graded). She points to new places with Go there now and a picture of the menu.
+- The tones intro has a fifth screen for the neutral tone (媽媽).
+- First time on each screen she says what it's for: lesson Meet and Quiz, Track, a word page, Word decks, History, Wikipedia, Settings. The first text you read gets a hands-on walk: she asks for each tap (word, open, 。, ，, 解, speaker, Pinyin, 字, ＋ Add, ＋ Add new words), the spot glows, and it picks up where it stopped. The first add explains Basecamp.
+- At every limit (free AI tries, sign-in-only features, day one, trial end, the reading cap) she says one short line with a chip to sign in or see plans, instead of a sheet popping up.
+- The daily goal is one celebration: "Daily goal met" in gold, confetti drifting down from the top, her "Daily goal done! Nice work!", and she blinks with excitement for a few seconds. No confetti from her face.
+- A thin scroll bar flashes on the right when a screen, sheet or page opens with more below, with a soft fade at the bottom edge.
+
 ## v150
 
 - Setup: the name box just says "Your first name", Next stays on screen (pinned to the bottom), Enter moves on.
