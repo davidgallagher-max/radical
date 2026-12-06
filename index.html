@@ -2353,7 +2353,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v147";
+const APP_VERSION = "v148";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -11447,7 +11447,7 @@ function guidePick(k, on, fn) { const b = el("button", "gpick" + (on ? " on" : "
 function nameCard(k = guide().key) {
   const g = GUIDES[k], sheet = el("div", "sheet namecard"), card = el("div", "sheetcard"), close = () => sheet.remove();
   card.append(faceEl(k, "huge"), el("div", "ncname", `<b lang="zh">${esc(conv(g.zh))}</b>`), el("div", "ncpy", esc(g.py)), el("div", "ncen", esc(g.en)), el("p", "ncnote", esc(conv(g.note))));
-  const say = btn("🔊 Hear it", "btn outl small", () => speak(conv(g.zh))); say.dataset.say = "";
+  const say = btn("🔊 Hear it", "btn outl small"); say.dataset.say = conv(g.zh);  // v148: the [data-say] listener speaks it (an empty one swallowed the tap)
   card.append(say, btn("Close", "btn ghost wide", close));
   sheet.onclick = e => { if (e.target === sheet) close(); };
   sheet.append(card); document.body.append(sheet); feel("tap");

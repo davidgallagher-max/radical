@@ -1,5 +1,9 @@
 # Changelog
 
+## v148
+
+- Fix: 🔊 Hear it on the guide's name card says her name again.
+
 ## v147
 
 - Admin tools, Sandbox: "Start as a new user (test)". Your real data is copied away on the phone, then the app wipes itself and opens at first-run setup, signed out, with nothing syncing. To come back, tap the gold Sandbox tag at the top (tap again to confirm), or turn Sandbox off in Admin tools. Everything returns exactly, sign-in included.
