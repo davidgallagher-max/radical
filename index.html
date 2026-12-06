@@ -5502,11 +5502,8 @@ function sandPanel() {
   const box = $("sandPanel"); if (!box) return; box.innerHTML = "";
   const msg = el("p", "note"), row = el("div", "row"), sw = el("button", "switch small", '<span class="track"><span class="knob"></span></span>'); sw.type = "button"; row.style.cssText = "justify-content:space-between;margin-top:10px"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", SANDBOX ? "true" : "false");
   row.append(el("span", "", "Sandbox"), sw);
-  sw.onclick = async () => { msg.textContent = "…"; try { await (SANDBOX ? sandOff() : sandOn()); } catch (e) { msg.textContent = e.message; } };
-  const fresh = btn("Start as a new user (test)", "btn ghost small sandnew");
-  fresh.onclick = async () => { msg.textContent = "…"; try { await sandNew(); } catch (e) { msg.textContent = e.message; } };  // v148: one tap (David)
-  box.append(el("p", "note", SANDBOX ? "On. Nothing syncs. Turn it off to put everything back exactly as it was." : "Play a fresh day freely. Turning it off puts everything back exactly and sends nothing."), row, fresh,
-    el("p", "note", "A new user starts at first-run setup, signed out. Your account is kept safe. To come back, tap the gold Sandbox tag at the top, or turn Sandbox off here."), msg);
+  sw.onclick = async () => { msg.textContent = "…"; try { await (SANDBOX ? sandOff() : sandNew()); } catch (e) { msg.textContent = e.message; } };  // v148: Sandbox on = a brand-new user
+  box.append(el("p", "note", SANDBOX ? "On. You're a new user and nothing syncs. Turn it off, or tap the gold Sandbox tag, to get your account back exactly." : "Try the app as a brand-new user. Your account is saved on this phone. Turn it off, or tap the gold Sandbox tag, to get it back exactly."), row, msg);
 }
 function sandTag() {
   if (!SANDBOX || document.querySelector(".sandtag")) return;
