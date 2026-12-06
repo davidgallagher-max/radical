@@ -2353,7 +2353,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v148";
+const APP_VERSION = "v149";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5040,7 +5040,7 @@ async function claude(payload, why) {
   const token = await accessToken();
   why = why || AI_WHY[payload.action] || "use the AI service";
   const free = !token && FREE_OK.has(payload.action) && store.get("radical-free-ai", 0) < FREE_AI;
-  if (!token && !free) { signInSheet({ why }); throw new Error("Sign in first."); }
+  if (!token && !free) { if (session && session.fake) throw new Error("Sandbox: this needs a real account."); signInSheet({ why }); throw new Error("Sign in first."); }
   if (!payOk("ai", AUTO_AI.includes(payload.action))) throw new Error("Get Radical to use this.");  // v61
   const auth = { ...(token ? { Authorization: `Bearer ${token}` } : { "x-radical-anon": deviceId() }), "x-radical-day": localDay() };
   // Cards and Word Sets are the same for everyone: asked with GET, so Vercel's CDN can answer them.
@@ -5102,6 +5102,7 @@ async function sbConfig() {
   return sbCfg;
 }
 async function sbAuth(path, body) {
+  if (SANDBOX && path === "otp") return {};  // v149: no email in Sandbox
   const c = await sbConfig();
   let r;
   try { r = await fetch(`${c.url}/auth/v1/${path}`, { method: "POST", headers: { apikey: c.anon, "content-type": "application/json" }, body: JSON.stringify(body) }); }
@@ -5113,14 +5114,20 @@ async function sbAuth(path, body) {
 // The access token lasts about an hour; it's renewed quietly a minute before it runs out.
 let refreshing = null;
 async function accessToken() {
-  if (!session) return null;
+  if (!session || session.fake) return null;  // v149: a Sandbox sign-in has no token
   if (session.expires_at * 1000 - Date.now() > 60000) return session.access_token;
   refreshing ||= sbAuth("token?grant_type=refresh_token", { refresh_token: session.refresh_token })
     .then(setSession).catch(e => { if (e.status === 400 || e.status === 401) setSession(null); }).finally(() => { refreshing = null; });
   await refreshing;
   return session && session.access_token;
 }
+// v149: in Sandbox any email and any code sign you in on this phone only: no email, no server, no sync
+function fakeSignIn(email) {
+  session = { fake: true, access_token: "", refresh_token: "", expires_at: 4e9, email: email || "you@sandbox", id: "" };
+  store.set("radical-session", session);
+}
 async function signIn(email, code) {
+  if (SANDBOX) { fakeSignIn(email); return 0; }
   let j;
   try { j = await sbAuth("verify", { type: "email", email, token: code }); }
   catch (e) {
@@ -5234,7 +5241,7 @@ async function payInit() {
   try { const j = await (await fetch(API + "/api/claude?action=config", { cache: "no-store" })).json(); if (j && j.pay) { payCfg = j.pay; store.set("radical-pay", j.pay); } } catch (e) {}
   if (!payCfg || !(payCfg.on || payTest())) return;
   const rcKey = ANDROID ? payCfg.android : payCfg.ios;
-  if (rcAvail() && rcKey) rcReady = (async () => { const P = plug("Purchases"); await P.configure({ apiKey: rcKey, appUserID: (session && session.id) || undefined }); return P; })().catch(() => null);
+  if (rcAvail() && rcKey) rcReady = (async () => { const P = plug("Purchases"); await P.configure({ apiKey: rcKey, appUserID: (session && !session.fake && session.id) || undefined }); return P; })().catch(() => null);
   await payRefresh();
   payHeadsUp();
 }
@@ -6060,16 +6067,16 @@ function renderAccount() {
     box.append(el("p", "note", "Keep your words with you, on any device. We'll email a 6-digit code."));
     const email = el("input"); email.type = "email"; email.id = "acctEmail"; email.placeholder = "Your email"; email.autocomplete = "email"; email.value = acctEmail;
     const send = btn(acctSent ? "Send a new code" : "Send code", acctSent ? "btn ghost small" : "btn", async () => {
-      acctEmail = email.value.trim(); if (!/^\S+@\S+\.\S+$/.test(acctEmail)) { msg.textContent = "That email doesn't look right."; return; }
+      acctEmail = email.value.trim(); if (!SANDBOX && !/^\S+@\S+\.\S+$/.test(acctEmail)) { msg.textContent = "That email doesn't look right."; return; }
       send.disabled = true; msg.textContent = "Sending…";
-      try { await sbAuth("otp", { email: acctEmail, create_user: true }); acctSent = true; renderAccount(); $("acctMsg").textContent = `Code sent to ${acctEmail}. Check spam if it's slow.`; setTimeout(() => $("acctCode") && $("acctCode").focus(), 50); }
+      try { await sbAuth("otp", { email: acctEmail, create_user: true }); acctSent = true; renderAccount(); $("acctMsg").textContent = SANDBOX ? "Sandbox: type any code." : `Code sent to ${acctEmail}. Check spam if it's slow.`; setTimeout(() => $("acctCode") && $("acctCode").focus(), 50); }
       catch (e) { msg.textContent = e.message; send.disabled = false; }
     });
     box.append(email);
     if (acctSent) {
       const code = el("input"); code.type = "text"; code.id = "acctCode"; code.inputMode = "numeric"; code.autocomplete = "one-time-code"; code.placeholder = "6-digit code"; code.maxLength = 10;
       const go = btn("Sign in", "btn", async () => {
-        const c = code.value.replace(/\D/g, ""); if (c.length < 6) { msg.textContent = "Enter the 6-digit code from the email."; return; }
+        const c = code.value.replace(/\D/g, ""); if (c.length < 6 && !SANDBOX) { msg.textContent = "Enter the 6-digit code from the email."; return; }
         go.disabled = true; msg.textContent = "Signing in…";
         try { const added = await signIn(acctEmail, c); acctSent = false; renderAccount(); play("right");
           $("acctMsg").textContent = `Signed in. Your ${myWords.length} words are in your account${added > 0 ? ` (${added} came from it)` : ""}.`; }
@@ -6100,13 +6107,13 @@ function signInSheet(o = {}) {
   let sent = false;
   const go = btn("Send code", "btn wide", async () => {
     if (!sent) {
-      acctEmail = email.value.trim(); if (!/^\S+@\S+\.\S+$/.test(acctEmail)) { msg.textContent = "That email doesn't look right."; return; }
+      acctEmail = email.value.trim(); if (!SANDBOX && !/^\S+@\S+\.\S+$/.test(acctEmail)) { msg.textContent = "That email doesn't look right."; return; }
       go.disabled = true; msg.textContent = "Sending…";
-      try { await sbAuth("otp", { email: acctEmail, create_user: true }); sent = true; code.hidden = false; go.textContent = "Sign in"; msg.textContent = `Code sent to ${acctEmail}. Check spam if it's slow.`; setTimeout(() => code.focus(), 50); }
+      try { await sbAuth("otp", { email: acctEmail, create_user: true }); sent = true; code.hidden = false; go.textContent = "Sign in"; msg.textContent = SANDBOX ? "Sandbox: type any code." : `Code sent to ${acctEmail}. Check spam if it's slow.`; setTimeout(() => code.focus(), 50); }
       catch (e) { msg.textContent = e.message; }
       go.disabled = false; return;
     }
-    const c = code.value.replace(/\D/g, ""); if (c.length < 6) { msg.textContent = "Enter the 6-digit code from the email."; return; }
+    const c = code.value.replace(/\D/g, ""); if (c.length < 6 && !SANDBOX) { msg.textContent = "Enter the 6-digit code from the email."; return; }
     go.disabled = true; msg.textContent = "Signing in…";
     try { await signIn(acctEmail, c); play("right"); done(true); }
     catch (e) { msg.textContent = /expired|invalid/i.test(e.message) ? "That code didn't work. Check it, or send a new one." : e.message; go.disabled = false; }

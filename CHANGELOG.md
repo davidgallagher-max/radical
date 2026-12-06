@@ -1,5 +1,9 @@
 # Changelog
 
+## v149
+
+- Sandbox sign-in: any email and any code work. No email is sent; the app acts signed in on this phone only (nothing syncs, nothing reaches your real account). AI that needs an account says "Sandbox: this needs a real account."
+
 ## v148
 
 - Fix: 🔊 Hear it on the guide's name card says her name again.
