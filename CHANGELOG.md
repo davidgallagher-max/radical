@@ -1,5 +1,14 @@
 # Changelog
 
+## v146
+
+- Setup, Make it yours: Customize now and Start learning sit above the menu picture, and tapping the picture opens Customize too.
+- Setup no longer jumps to the Practice tab behind the daily list; your deck opens quietly.
+- Beginners on a course meet the words first: today's lesson comes before flash cards, and new words come only from the lessons (no more 30 cold words on day one). Before the lesson, the Flash cards row says "After your lesson" and opens the lesson.
+- No deck yet: 安安 helps you pick. One question, one deck she recommends with a big Start, and "See all decks" as a small link. An empty Practice tab shows her and your lesson (or Help me pick) instead of the deck table.
+- Flash cards: words shown face up say "Look and listen"; when one comes back to answer it's tagged Your turn, and right after the face-up cards she says "Your turn!" above the card.
+- The "Robotic voice?" popup is gone (the help line stays in Settings, Speech).
+
 ## v145
 
 - Admin tools, Gift Lifetime: a list of everyone you've gifted (email and date), the box clears after a gift, and Take back is gone.

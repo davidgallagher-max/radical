@@ -344,6 +344,8 @@ p.busy{margin:-4px 4px 0}
 @keyframes mbgrow{0%{transform:translate(-50%,-50%) scale(.45)}100%{transform:translate(-50%,-50%) scale(2.8)}}@keyframes mbfade{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
 .sckey{color:var(--muted);font-weight:400}
 #revProg{font-family:var(--font-ui);font-size:.95rem;font-weight:600;color:var(--muted)}
+.ptag.turn{color:var(--accent);border-color:var(--accent)}
+.gbub.yourturn{margin:0 12px 10px}
 .ptag{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:1px 7px;vertical-align:2px}
 /* v64: a long deck name shortens; the title never clips */
 #reviewScreen .revhead .revtitle{display:flex;align-items:center;gap:.3em;min-width:0}
@@ -1684,6 +1686,10 @@ body.marking #reader .cell{cursor:crosshair}body.marking #reader{outline:2px das
 .sumenu span.gold{color:var(--gold2);font-weight:600}
 .sutwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .sutwo .sugo{margin-top:0}
+.supic.sutap{cursor:pointer}
+.deckhelp{display:grid;gap:12px}
+.deckall{justify-self:center;margin-top:10px}
+.sutwo+.supic{margin-top:14px}
 .sucust{min-height:52px;border-radius:26px;font-size:1.05rem}
 #settingsScreen.fromsetup .menubtn{display:none}
 #settingsScreen.fromsetup #setBack{border:1.5px solid var(--accent);border-radius:99px;padding:0 18px;line-height:32px;height:34px;min-width:0;width:max-content;margin-top:5px;color:var(--accent);font-weight:600}
@@ -2347,7 +2353,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v145";
+const APP_VERSION = "v146";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2419,7 +2425,7 @@ const voiceHelp = () => ANDROID
   : "Robotic voice? In Settings, search Voices (Read & Speak or Spoken Content), tap Chinese and download an Enhanced or Premium voice.";
 function voiceTip() {
   if (!voiceBasic || store.get("radical-voice-tip", false)) return;
-  store.set("radical-voice-tip", true); setTimeout(() => toast(esc(voiceHelp()), 9000, true), 600);
+  // v146 (David: "not necessary at all"): no popup any more; the help line stays in Settings › Speech
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 else document.documentElement.classList.add("nosay");
@@ -7869,7 +7875,17 @@ function renderStrip(sizes) {
   paintPath();
   const strip = $("revStrip"); strip.innerHTML = "";
   // No words yet: Word Sets takes this spot (there's nothing to practice).
-  if (!myWords.length) { strip.append(setsPanel()); return; }
+  if (!myWords.length) {
+    // v146: with the guide on, an empty Practice tab is her, not the deck table: your lesson, or she helps you pick
+    if (guideOn()) {
+      const c = courseNow(), box = el("div", "revpanel deckhelp");
+      box.append(gSpeech(guide().key, esc(c ? `Your words come from your lessons. Let's do Lesson ${c.lesson} together, and then they'll be here for practice.` : "You don't have any words yet. Let's pick some together.")),
+        c ? btn(`Start Lesson ${c.lesson}`, "btn wide", () => courseWords()) : btn("Help me pick", "btn wide", () => deckGuide()),
+        btn("See all decks", "linkbtn deckall", () => openSets()));
+      strip.append(box); return;
+    }
+    strip.append(setsPanel()); return;
+  }
   // v81: the red number (the same as 練's: cards left toward today's goal, any cards count) sits by the title, not on the Today pill
   const due = store.get("radical-badge", true) ? dueCount() : 0;
   const box = el("div", "revpanel"), head = el("div", "revhead", `<b>Flash cards</b>${due ? `<span class="pbadge fcbadge" title="Cards left for today's goal">${due}</span>` : ""}`);
@@ -8070,6 +8086,7 @@ async function fillTop(n) {
 let feeding = null;
 function feedCommon() {
   if (feeding || !isReady(curList) || curList === "top" && !commonSize() || todayPlan()) return feeding;
+  if (courseFeeds()) return null;  // v146: on a course, new words come from the lessons (met first), never cold from the deck
   feeding = (async () => {
     // Bring in enough new Top words to fill today's quota after what's due (v42: no separate new-word allowance)
     const k = KEYS[goal[0]], now = Date.now(), lw = listWords(), fresh = lw.filter(w => !w.skip && !w[k]).length;
@@ -9341,6 +9358,7 @@ function showFront() {
   if (sayNow && sayNow._key === "ctip") sayNow._done(true);
   if (rq) rq.slice(0, 2).forEach(w => ensureCard(w).catch(() => {}));  // have the full card ready by the time the answer shows (this one and the next)
   const box = $("revCard"), prog = $("revProg"); box.innerHTML = ""; box.classList.remove("practicing");
+  document.querySelectorAll(".gbub.yourturn").forEach(x => x.remove());
   toolsSide(null, null);
   $("revPrev").style.visibility = revHist.length ? "visible" : "hidden";  // keeps its space, so the card never jumps
   const sc = rScore || (rScore = newScore()), rep = n => `${n} repeat${n === 1 ? "" : "s"}`;
@@ -9397,6 +9415,7 @@ function showFront() {
     showFront(); if (back) showFront.reveal(back.how === "check" ? "show" : back.how, back.stats);
   }));
   if (teachNew(w)) return;
+  yourTurn(w);
   if (howOf(w) === "write") { writeFront(w); return; }
   const listen = howOf(w) === "listen";
   if (listen) {
@@ -9864,13 +9883,23 @@ function teachNew(w) {
   taught.add(w.word);
   const box = $("revCard"); box.append(bigWord(conv(w.word)));
   revSide = { how: "show" }; showBack.hints = 0; showBack(w, "teach", { quiet: true });
-  $("revProg").insertAdjacentHTML("beforeend", ' <span class="ptag">meet</span>');
+  $("revProg").insertAdjacentHTML("beforeend", ' <span class="ptag">Look and listen</span>'); $("revProg").innerHTML = $("revProg").innerHTML.replace('<span class="ptag">new</span>', ""); teachNew.last = true;
   const got = btn("Got it ›", "btn", () => { rq.shift(); rq.splice(Math.min(3, rq.length), 0, w); showFront(); $("reviewScreen").scrollTop = 0; });
   revBar("x", null, "", null, [got], "grades one");
   const rl = $("revBar").querySelector(".revbartop .rl"); let b; b = gBubble(guide().key, esc(gLine("teach", {}, true)), { cls: "gfeed", chips: [[dlChip(), showMeToday]], done: () => {}, onFace: () => tuck(b) });
   if (rl) rl.replaceWith(b); paintDock(); sayHandoff(b);
   setTimeout(() => { try { speak(conv(w.word)); } catch (e) {} }, 400);
   return true;
+}
+// v146 (David, his mom: "4 reviews and then all of a sudden a flashcard"): the switch from looking to answering is marked.
+// A word you just met comes back tagged Your turn; right after a run of face-up cards she says so in a bubble on top.
+function yourTurn(w) {
+  const switched = teachNew.last; teachNew.last = false;
+  if (!guideOn() || !taught.has(w.word)) return;
+  $("revProg").innerHTML = $("revProg").innerHTML.replace('<span class="ptag">new</span>', "") + ' <span class="ptag turn">Your turn</span>';
+  if (!switched) return;
+  const m = howOf(w), line = m === "write" ? "Your turn! Now write the word you just met." : m === "listen" ? "Your turn! Listen, then type what you heard." : "Your turn! You just met this word. Do you remember what it sounds like and means?";
+  setTimeout(() => { const box = $("revCard"); if (!box || $("reviewScreen").hidden || rq[0] !== w) return; const b = gBubble(guide().key, esc(line), { cls: "yourturn" }); box.before(b); }, 0);
 }
 // v141: tapping her face tucks her card bubble away (only her face does); her small face beside Easy brings it back
 function tuck(b) { b.classList.add("tucked"); b.hidden = true; feel("tap"); setTimeout(paintDock, 40); }
@@ -11733,7 +11762,9 @@ function setupScreen(existing) {
     const last = i === steps.length - 1, ok = k !== "know" || ans.know;
     const next = btn(last ? "Start learning" : "Next", last ? "btn wide sugo gold" : "btn wide sugo", () => { if (!ok) return; if (k === "guide") { store.set("radical-first-name", ans.name); setGuide({ who: ans.who }); } if (last) finish(); else { i++; paint(); } });
     next.disabled = !ok;
-    if (last) { const cz = btn("Customize now", "btn outl wide sucust", () => { S.hidden = true; setupScreen.back = () => { S.hidden = false; paintDock(); }; openSettings(false, true); }); const two = el("div", "sutwo"); two.append(cz, next); S.append(two); }
+    if (last) { const cz = btn("Customize now", "btn outl wide sucust", () => { S.hidden = true; setupScreen.back = () => { S.hidden = false; paintDock(); }; openSettings(false, true); }); const two = el("div", "sutwo"); two.append(cz, next);
+      // v146 (David: "Mom was trying to click the picture"): the buttons sit ABOVE the picture, and the picture opens Customize too
+      const pic = body.querySelector(".supic"); if (pic) { pic.before(two); pic.removeAttribute("aria-hidden"); pic.setAttribute("role", "button"); pic.tabIndex = 0; pic.classList.add("sutap"); pic.onclick = cz.onclick; } else S.append(two); }
     else S.append(next);
   };
   const finish = () => {
@@ -11741,8 +11772,9 @@ function setupScreen(existing) {
       store.set("radical-know", ans.know); store.set("radical-goal", ans.goal); goal = ans.goal.slice();
       goalRules(); store.set("radical-daily", ans.daily); store.set("radical-read-goal", ans.read); noteGoal();
       store.set("radical-goal-asked", true); store.set("radical-common-asked", true); store.set("radical-region-asked", true); store.set("radical-tour-seen", true);
-      if (ans.know === "start") { store.set("radical-beginner", true); startCourse({ sys: "starter", level: 1, lesson: 1 }, true); openLevel("Starter 1"); }
-      else { const sys = ans.region === "tw" ? "tocfl" : "hsk", n = { few: 2, thousand: ans.region === "tw" ? 4 : 3, several: 5 }[ans.know] || 2; openLevel(LEVELS[sys].name(n)); }
+      // v146: the deck opens quietly (openLevel jumped to the Practice tab, which is where David's mom landed: "a flashcard page full of decks")
+      if (ans.know === "start") { store.set("radical-beginner", true); startCourse({ sys: "starter", level: 1, lesson: 1 }, true); openLevelQuiet("Starter 1"); setList("Starter 1"); }
+      else { const sys = ans.region === "tw" ? "tocfl" : "hsk", n = { few: 2, thousand: ans.region === "tw" ? 4 : 3, several: 5 }[ans.know] || 2, L = LEVELS[sys].name(n); openLevelQuiet(L); setList(L); loadLevels(sys).then(() => { feedCommon(); updateCounts(); }); }
     }
     store.set("radical-setup", { at: Date.now(), v: 1 }); store.set("radical-palette", palette);
     S.remove(); nativeOrient(tab); updateCounts(); paintDock(); setTimeout(() => openToday(true), 150);
@@ -11785,6 +11817,8 @@ loadStories().then(j => { storyCache = j.stories || []; });
 // stories for levels 1 to 4, made once on the server and shared)
 const COURSE_SYS = { starter: "Starter", tocfl: "TOCFL", hsk: "HSK" };
 const courseNow = () => { const c = store.get("radical-course", null); return c && COURSE_SYS[c.sys] ? c : null; };
+// v146: a course on this deck feeds its own new words (each lesson's ten, after Meet and Quiz)
+const courseFeeds = (L = curList) => { const c = courseNow(); return !!(c && c.on !== false && L === courseL(c)); };
 const courseL = c => c.sys === "starter" ? `Starter ${c.level}` : LEVELS[c.sys].name(c.level);
 const courseName = c => `${courseL(c)} · Lesson ${c.lesson}`;
 const courseStory = c => c.sys === "starter" || c.level <= 4;
@@ -11949,6 +11983,10 @@ function planNow() {
     n: Math.min(done.size, total), of: total, cn, cof: ctot, done: !!t.q || (!left && hasWords && (done.size > 0 || !total)), sess: !!savedSession() });
   const rows = readRows(); let off = null;
   rows.forEach(r => items.push(rowState(r)));
+  // v146 (David's mom): a beginner meets the words first. While today's lesson isn't done, it comes before the cards,
+  // and with no cards yet the row waits for it instead of saying All caught up.
+  const les = items.find(x => x.k === "lesson" && !x.done);
+  if (les) { const cd = items.shift(); items.splice(items.indexOf(les) + 1, 0, cd); if (!cd.of && !t.q) Object.assign(cd, { s: "After your lesson: the words you just met", done: false, wait: true }); }
   // v139: off script. You read something else: the reading row becomes what you read (✓) and her pick waits for tomorrow
   const mine = items.filter(x => ["read", "story", "lvstory", "pick", "nextstory", "reread", "next", "wait"].includes(x.k));
   if (mine.length && !mine.some(x => x.done)) {
@@ -12004,7 +12042,8 @@ async function doRow(x, from) {
   if (guideOn() && from !== "lead" && READ_ROWS.includes(x.k)) { todayFrom = "today"; return readLead(x); }  // v139: the handoff
   todayFrom = from || "today";
   if (x.k === "cards") {
-    if (!x.of && !myWords.length) { setTab("wordsScreen"); openSets(); return; }
+    if (x.wait || !x.of && courseNow() && items0().some(y => y.k === "lesson" && !y.done)) { courseWords(); return; }  // v146: the lesson first
+    if (!x.of && !myWords.length) { deckGuide(); return; }  // v146: she helps you pick; never the bare deck table
     if (x.sess) { setTab("wordsScreen"); return; }
     const start = async () => { const was = revHow; revHow = howKey(goal); todayRun = "cards"; try { await openReview("today"); } finally { revHow = was; } };
     if (guideOn() && x.of > x.n) { cardsLead(x, start); return; }
@@ -12023,6 +12062,36 @@ async function doRow(x, from) {
   if (x.k === "lvstory") { runPick("story"); return; }
   if (x.k === "did") { const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
   if (x.k === "more" || x.k === "read") { const h = x.hid && textHistory.find(y => y.id === x.hid); if (h) openHistory(h); else if (beginnerish()) openExplore("beg"); else newText(); }
+}
+const items0 = () => { try { return planNow().items; } catch (e) { return []; } };
+// v146 (David: "if a person has not chosen a deck yet, she needs to walk them through how to do it"): one question,
+// one deck she recommends with a big Start, and the full list only behind a small link.
+function deckGuide(then) {
+  const o = leadScreen("deckguide"), tw = region === "tw", sys = tw ? "tocfl" : "hsk";
+  o.append(el("h2", "leadh", "Pick your words"));
+  const ask = "Let's find the right words for you. How much Chinese do you know?"; let sp = gSpeech(guide().key, esc(ask)); o.append(sp);
+  const said = t => { const n = gSpeech(guide().key, esc(t)); sp.replaceWith(n); sp = n; };
+  const list = el("div", "rlalts"), pickBox = el("div");
+  const opts = [["初", "I'm just starting", "Starter 1", "start"], ["百", "A few hundred words", LEVELS[sys].name(2), "few"], ["千", "About a thousand", LEVELS[sys].name(tw ? 4 : 3), "thousand"], ["萬", "Several thousand", LEVELS[sys].name(5), "several"]];
+  const show = async ([zh, label, L, k]) => {
+    list.hidden = true; pickBox.replaceChildren();
+    if (k !== "start") try { await loadLevels(sys); } catch (e) {}
+    const isStart = k === "start", n = isStart ? 100 : (levelData[L] || []).length;
+    const say = isStart ? "Then let's start at the very beginning. I'll teach you ten words at a time, and we'll practice them together." : `Then ${L} is a good fit. I'll give you a few new words a day, plus the ones you need to review.`;
+    said(say);
+    const card = el("div", "rlcard");
+    card.append(el("span", "eyebrow", "My pick for you"), el("h2", "rltitle", `<span>${esc(isStart ? "Starter 1" : L)}</span><small>${isStart ? "Your first 100 words, ten a lesson" : n ? `${num(n)} words` : "A level deck"}</small>`));
+    card.append(btn(isStart ? "Start Lesson 1" : "Start", "btn wide rlstart", async () => {
+      o._close(); store.set("radical-know", k);
+      if (isStart) { store.set("radical-beginner", true); startCourse({ sys: "starter", level: 1, lesson: 1 }, true); openLevelQuiet("Starter 1"); setList("Starter 1"); courseWords(); }
+      else { openLevelQuiet(L); setList(L); await loadLevels(levelSys(L)); await feedCommon(); updateCounts(); const c = items0().find(y => y.k === "cards"); if (c && c.of) doRow(c, "lead"); else openToday(); }
+      if (then) then();
+    }));
+    pickBox.append(card, btn("‹ Pick a different answer", "linkbtn", () => { list.hidden = false; pickBox.replaceChildren(); said(ask); }));
+  };
+  opts.forEach(x => { const r = el("button", "suopt"); r.type = "button"; r.innerHTML = `<span class="suzh" lang="zh">${x[0]}</span><span class="sut"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span><i class="suck">›</i>`; r.onclick = () => show(x); list.append(r); });
+  o.append(list, pickBox, btn("See all decks", "linkbtn deckall", () => { o._close(); setTab("wordsScreen"); openSets(); }));
+  inkify(o); return o;
 }
 // v139: lead-in screens (cards, reading): the guide, what's coming, one Start. Back to Today on top.
 function leadScreen(cls) {
