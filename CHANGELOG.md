@@ -1,5 +1,22 @@
 # Changelog
 
+## v150
+
+- Setup: the name box just says "Your first name", Next stays on screen (pinned to the bottom), Enter moves on.
+- New users start at 10 flash card words and 100 words read a day (your saved settings stay). "Cards a day" is now "Flash card words per day".
+- Her first hello on day one: "Nice to meet you, {name}! I'm here to guide you in your studies.", then how her daily list works. The big green button pulses slowly.
+- Every new line she says: typing dots (a random 0.3 to 1 second), then the line with a gold glow that fades. Every guide blinks now and then (big face every 3 to 7 seconds, corner face every 10 to 20, never while reading or on a card). None of this with reduced motion.
+- Card counts are exact: her lead-in says cards for your words, why some skills are resting (mastered, or not due yet). The first time, she explains the 10 to 20.
+- The first flash card ever: she teaches you to tap her face (she steps aside, the corner face wiggles "Tap me again", she comes back), then her usual line. The face-up tag says "New word".
+- First Read, Write and Listen cards, the Read tab, and Read opened from her plan each get a short walk-through, one bubble at a time. Pinyin is "Chinese spelled with the ABCs".
+- Resume flash cards (and a reading row you just left) goes straight back to the same card or spot.
+- Cards scroll fully above her bubble and the bar. "Full cards need you signed in." and other sign-in messages: tap "signed in", sign in, and you're back where you were.
+- Sign-in push: when the day's flash cards are done, signed out, she asks "Want me to save your progress?" (Save my progress / Later), on day one and after a Later on days 2, 4 and 7. The 5/25/100 nudge counts every word you practice.
+- Practice tab with the guide on: one card with today's flash cards and a big Start; the full panel waits behind "Choose your own cards ›". Type stays on Today after picking a deck.
+- Just starting: Meet the four tones (mā má mǎ mà with pitch lines and the phone's voice), then a 12-try listening drill that comes back on her list each day until all 12 are right.
+- 阿明 and 阿杰 use a male Chinese voice when the phone has one (Settings, Speech says how to add one).
+- Sandbox: the pay card acts out every plan (no Apple sheet, no charge, starts unpaid), Settings Account has Skip to day 2 / End my trial / Clear my plan, fresh free AI tries, a Sandbox sign-in uses your real account for AI only (nothing syncs), 1 and 5 words a day, and I know it masters the word at once.
+
 ## v149
 
 - Sandbox sign-in: any email and any code work. No email is sent; the app acts signed in on this phone only (nothing syncs, nothing reaches your real account). AI that needs an account says "Sandbox: this needs a real account."
