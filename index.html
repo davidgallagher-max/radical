@@ -5504,7 +5504,7 @@ function sandPanel() {
   row.append(el("span", "", "Sandbox"), sw);
   sw.onclick = async () => { msg.textContent = "…"; try { await (SANDBOX ? sandOff() : sandOn()); } catch (e) { msg.textContent = e.message; } };
   const fresh = btn("Start as a new user (test)", "btn ghost small sandnew");
-  fresh.onclick = () => armConfirm(fresh, on => fresh.textContent = on ? "Wipe this phone and start over? Tap again" : "Start as a new user (test)", async () => { msg.textContent = "…"; try { await sandNew(); } catch (e) { msg.textContent = e.message; } });
+  fresh.onclick = () => armConfirm(fresh, on => { fresh.classList.remove("confirm"); fresh.textContent = on ? "Tap again to start fresh. Your data is saved." : "Start as a new user (test)"; }, async () => { msg.textContent = "…"; try { await sandNew(); } catch (e) { msg.textContent = e.message; } });
   box.append(el("p", "note", SANDBOX ? "On. Nothing syncs. Turn it off to put everything back exactly as it was." : "Play a fresh day freely. Turning it off puts everything back exactly and sends nothing."), row, fresh,
     el("p", "note", "A new user starts at first-run setup, signed out. Your account is kept safe. To come back, tap the gold Sandbox tag at the top, or turn Sandbox off here."), msg);
 }
