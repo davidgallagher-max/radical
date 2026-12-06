@@ -5264,6 +5264,7 @@ async function rcProducts() {
   return { P, list, trial };
 }
 async function payBuy(id) {
+  if (SANDBOX) throw new Error("Sandbox: no purchase. Nothing was charged.");  // v148: never a real store buy while testing
   const { P, list } = await rcProducts(), product = list.find(x => x.identifier === id);
   if (!product) throw new Error("The store didn't answer. Try again in a minute.");
   try { readCI((await P.purchaseStoreProduct({ product: product.raw || product })).customerInfo); }
@@ -5272,6 +5273,7 @@ async function payBuy(id) {
   return true;
 }
 async function payRestore() {
+  if (SANDBOX) return unlocked();  // v148: a restore would move your real purchases onto the test user
   const P = rcReady && await rcReady;
   if (P) readCI((await P.restorePurchases()).customerInfo);
   if (session) { const j = await entitleCall({ op: "check" }); if (j) setEnt(j); }
@@ -5310,6 +5312,7 @@ async function payCode(close, msg) {
   msg.textContent = "";
   if (session) try { const j = await entitleCall({ op: "get" }); if (j) setEnt(j); } catch (e) {}
   if (unlocked()) { close(); gsay("You have Radical. Enjoy!", { ms: 3500 }); return; }
+  if (SANDBOX) { msg.textContent = "Sandbox: no codes."; return; }
   if (!rcAvail()) { msg.textContent = "Codes work in the Radical app. A gift shows here once you sign in with the email it went to."; return; }
   if (ANDROID) { window.open("https://play.google.com/redeem", "_blank", "noopener"); payCode.at = Date.now(); return; }
   const P = rcReady && await rcReady;

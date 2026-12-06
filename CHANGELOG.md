@@ -4,6 +4,7 @@
 
 - Fix: 🔊 Hear it on the guide's name card says her name again.
 - Sandbox is one switch: on makes you a brand-new user (first-run setup, signed out, nothing syncs; your account is saved on the phone). Off, or one tap on the gold Sandbox tag, brings your account back exactly. The separate Start as a new user button is gone.
+- In Sandbox the pay card shows but buys nothing: plan rows say "Sandbox: no purchase", Restore and codes do nothing, so your real Apple ID is never charged or moved.
 
 ## v147
 
