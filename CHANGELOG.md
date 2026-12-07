@@ -1,5 +1,17 @@
 # Changelog
 
+## v154
+
+- Tours lock the screen: while one runs, the page dims except what the step is about, and a tap anywhere else makes her bubble flash. Her bubble shows the tour's name and step ("READING TOUR · 3 OF 13") and a Cancel. Cancel closes whatever the tour opened (the peek, a sentence's ENG or 解, Pinyin), counts the tour as seen, and you stay where you are; replay it any time from Show me around.
+- A tour started from Show me around ends back on that list: her closing line stays up, tap it to go back to the list, or tap her face to stay. Cancel goes back to the list too. Read, Write and Listen card tours go back to the list when the card is done.
+- The reading tour follows the word you tap ("tap any word" means any), and one gold ring goes around the whole word instead of a box per character. While her peek bubble is open her tour line is inside it, never a second bubble with a second face. "Like 你" never picks up the pinyin.
+- Her lines no longer leak: a line held back during the face lesson came back belonging to no screen and stayed up for a day (it showed on Show me around). Tour lines close when you leave the reader.
+- Show me around drops its description line.
+- Her line keeps up: an open bubble retypes when you move on ("Word 3 of 10: 好."), and after the meaning part of a quiz question ("我 means I, me. Now, how do you say it?"). A face-tap line about a card closes when the next card comes.
+- When her bubble opens over buttons or answer tiles (or new ones appear under it), the page scrolls itself so they sit just above her, and settles back when she closes.
+- Lessons follow your daily word count: under 10 a day, each day meets and quizzes the next part of the lesson ("Lesson 1 · words 1–5"), and the lesson's story comes with its last part. 10 or more a day: a whole lesson a day, as before.
+- Watch and trace: the two plays wait until the pad is on screen and nothing covers the card. Her bubble follows each stage ("Once more.", "Now trace over it.") instead of a grey line under the pad, and has her daily list chip. The empty slot box above the pad is gone for one-character words.
+
 ## v153
 
 - Her lines with your real data: 29 lines in all four voices whose blanks come from what's on your phone ("Yesterday 我 tripped you up. Today you nailed it.", "That's 21 days in a row.", "This page has 4 words you've studied. Watch for them."). On the daily list, before and after flash cards, on a card's result, Mastered, reading, binders and Track. No AI and no cost. A line is said only when its fact is true, about half the time, at most once a day and not two days running, and only good or useful news.
