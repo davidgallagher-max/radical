@@ -2481,7 +2481,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v152";
+const APP_VERSION = "v153";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -7466,7 +7466,7 @@ function grade(w, g, k = "srs", q = {}) {
   // answer (or I know it again) then makes it Mastered. A Known word drawn early is graded like any other card.
   const s = w[k], ivl = nextIvl(s, g, q.slip), wasKnown = k === "srs" ? !!w.skip : !!(w.kn && w.kn[k]), checkDue = !!s.due && s.due <= Date.now();
   if (wasKnown && (g === "again" || g === "hard")) { if (k === "srs") w.skip = false; else unknow(w, k); unmaster(w, k); }  // a known word you missed (or found hard) is Learning again
-  logDay("c"); markDone(w, k);
+  logDay("c"); markDone(w, k); drecNote(w, g);  // v153: the daily record
   if (g === "again") { if (s.reps) s.lapses++; s.reps = 0; s.ivl = 0; s.ease = Math.max(1.3, s.ease - 0.2); s.due = Date.now(); unmaster(w, k); }
   else { s.ivl = wasKnown ? knownWait(ivl) : ivl; s.reps++; s.due = midnight() + s.ivl * DAY; if (g === "hard") s.ease = Math.max(1.3, s.ease - 0.15); if (g === "easy") s.ease += 0.15; }
   if (g !== "again") gotRight(w);
@@ -9460,7 +9460,7 @@ async function openReviewWith(ws, run = null) {
   if (!payOk("cards")) return;
   pathRun = run;
   noListen = false; lastSet = null; curHow = revHow; rq = ws.slice(); for (let i = rq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rq[i], rq[j]] = [rq[j], rq[i]]; }
-  assignModes(rq, curHow);
+  assignModes(rq, curHow); listenFirst(rq); drecNote.at = Date.now();
   rDone = 0; revHist = []; rScore = newScore(); scoreShown = null; go("reviewScreen");
   await ensure(rq.map(w => w.word + conv(w.word)).join(""));
   showFront();
@@ -9468,7 +9468,7 @@ async function openReviewWith(ws, run = null) {
 async function openReview(mode = "today", count = "all", again) {
   if (!payOk("cards")) return;
   curHow = revHow; if (!again) noListen = false; pathRun = null;
-  lastSet = { mode, count }; stampUsed(); rq = buildQueue(mode, count, curHow); if (mode === "today") lockToday(rq); rDone = 0; revHist = []; rScore = newScore(); scoreShown = null;
+  lastSet = { mode, count }; stampUsed(); rq = buildQueue(mode, count, curHow); if (mode === "today") { lockToday(rq); listenFirst(rq); } drecNote.at = Date.now(); rDone = 0; revHist = []; rScore = newScore(); scoreShown = null;
   if (!again) { go("reviewScreen"); } else $("reviewScreen").scrollTop = 0;
   await ensure(rq.map(w => w.word + conv(w.word)).join(""));
   showFront();
@@ -9561,19 +9561,19 @@ function checkPinyin1(given, target) {
   if (gs.length !== ts.length) {
     if (a.letters !== b.letters) return { ok: false, note: `Not quite: it's ${target}.` };
   }
-  const rows = [], tips = []; let wrongSound = 0, wrongTone = 0, noTone = 0, placement = 0;
+  const rows = [], tips = []; let wrongSound = 0, wrongTone = 0, noTone = 0, placement = 0, tg = null;
   ts.forEach((t, k) => {
     const g = gs[k] || "", gp = plainSyl(g), tp = plainSyl(t), gt = tone(g), tt = tone(t);
     if (gp !== tp) { wrongSound++; rows.push(`<i class="sy no">${pyHTML(esc(t))}</i>`); const tip = soundTip(gp, tp); tips.push(`<b>${esc(t)}</b>: ${tip || `you wrote ${esc(g || "nothing")}`}`); return; }
     if (gt === 5 && tt !== 5 && !/[1-5]/.test(g)) { noTone++; rows.push(`<i class="sy part">${pyHTML(esc(t))}</i>`); tips.push(`<b>${esc(t)}</b>: right sound, add the tone (${TONE_TIP[tt]})`); return; }
-    if (gt !== tt) { wrongTone++; rows.push(`<i class="sy part">${pyHTML(esc(t))}</i>`); tips.push(`<b>${esc(t)}</b>: ${TONE_TIP[tt]}; you wrote ${gt === 5 ? "no tone" : "the " + ["", "1st", "2nd", "3rd", "4th"][gt]}`); return; }
+    if (gt !== tt) { wrongTone++; if (!tg) tg = [gt, tt]; rows.push(`<i class="sy part">${pyHTML(esc(t))}</i>`); tips.push(`<b>${esc(t)}</b>: ${TONE_TIP[tt]}; you wrote ${gt === 5 ? "no tone" : "the " + ["", "1st", "2nd", "3rd", "4th"][gt]}`); return; }
     // Right sound and tone; if the mark was typed on the wrong letter, say where it goes.
     if (gt !== 5 && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(g) && g !== numToMarks(tp.replace(/v/g, "ü") + tt) && plainSyl(numToMarks(tp + tt)) === tp) { placement++; rows.push(`<i class="sy ok">${pyHTML(esc(t))}</i>`); tips.push(`<b>${esc(t)}</b>: right, but ${markRule(tp)}`); return; }
     rows.push(`<i class="sy ok">${pyHTML(esc(t))}</i>`);
   });
   const detail = `<span class="sylrow">${rows.join("")}</span>` + (tips.length ? `<span class="tips">${tips.slice(0, 3).join("<br>")}</span>` : "");
   if (wrongSound) return { ok: false, note: wrongSound === ts.length ? "Not quite." : "Some sounds are off.", detail };
-  if (noTone || wrongTone) return { ok: "part", toneOnly: true, note: noTone && !wrongTone ? "Right sounds; add the tones." : "Right sounds, a tone is off.", detail };
+  if (noTone || wrongTone) return { ok: "part", toneOnly: true, tg, note: noTone && !wrongTone ? "Right sounds; add the tones." : "Right sounds, a tone is off.", detail };
   return { ok: true, note: placement ? "Correct." : "Correct.", detail: placement ? detail : "" };
 }
 // Characters typed on a Listen card: the right characters (Traditional or Simplified) are full credit, tones and all.
@@ -10332,18 +10332,19 @@ function cardSay(w, how, suggest, fb, ex) {
   // v152: no line twice in a run; once a kind runs dry she gives the run's real numbers instead
   const gLine = (kind) => { const s = gFresh(kind, {}, 5, true); if (s) return s; const n = rDone + 1, r = ((rScore || {}).right || 0) + (suggest === "good" || suggest === "easy" ? 1 : 0); return gFresh("cdata", { n: num(n), r: num(r) }, 2) || ""; };
   if (how === "show") return `Here it is: ${zh} is ${py}, and it means “${mean}”.${sent}`;
-  if (how === "know" || suggest === "good" || suggest === "easy") return esc(gLine("right", {}, true));
+  if (how === "know" || suggest === "good" || suggest === "easy") return esc(dataSay(dataRight(w)) || gLine("right", {}, true));  // v153: a real fact about this word, now and then
   if (how === "write") return suggest === "hard" ? `${esc(gLine("close", {}, true))} A few strokes slipped. Tap 🖌 to watch it drawn.` : `Let's watch it drawn with 🖌, and then you'll have it! ${zh} is ${py}.`;
   const g = fb && fb.guess, rp = fb && fb.rp, rm = fb && fb.rm, bits = [];
   if (rp && rp.ok !== true) {
     const typed = g && g.py.trim();
     if (fb.asChars) bits.push(`It's ${zh}, ${py}.`);
-    else if (rp.toneOnly) bits.push(`${esc(gLine("soundright", {}, true))} Just the tone: it's ${py}.`);
+    else if (rp.toneOnly) { const dt = [...String(w.word)].length === 1 ? dataSay(dataTone(rp.tg)) : ""; bits.push(dt ? esc(dt) : `${esc(gLine("soundright", {}, true))} Just the tone: it's ${py}.`); }
     else bits.push(typed ? `It's ${py}, not ${pyWordHTML(numToMarks(typed))}.` : `It's ${py}.`);
   }
   if (rm && rm.ok !== true) { const typed = g && g.mean.trim(); bits.push(typed && rm.ok === false ? `${zh} means “${mean}”, not “${esc(typed)}”.` : `${zh} means “${mean}”.`); }
   if (!bits.length) bits.push(`It's ${py}, “${mean}”.`);
-  const open = rp && rp.ok === true && !rp.toneOnly ? gLine("soundright", {}, true) : gLine(suggest === "hard" ? "close" : "wrong", {}, true);
+  const dm = suggest === "again" ? dataSay(dataMiss(w)) : "";
+  const open = dm || (rp && rp.ok === true && !rp.toneOnly ? gLine("soundright", {}, true) : gLine(suggest === "hard" ? "close" : "wrong", {}, true));
   return `${esc(open)} ${bits.join(" ")}${sent}`;
 }
 // After checking, the screen shows the characters, the result and the rating bar together; if the result is too tall
@@ -10391,7 +10392,10 @@ function masteredBox(k, w, again) {
   const j = el("div", "mjour", `<div><b>${esc(mo)}</b><span>first met</span></div><div><b>${num(days)}</b><span>day${days === 1 ? "" : "s"}</span></div><div><b>${num(reps)}</b><span>review${reps === 1 ? "" : "s"}</span></div>`);
   c.append(j, el("div", "mdots", Array.from({ length: Math.min(14, reps) }, () => "<i></i>").join("")));
   if (w.book) c.append(el("p", "mbook", `First met in ${esc(w.book)}`));
-  const say = gSpeech(guide().key, esc(gLine("mastered", { word: "{w}", nth: ord(nth) })).replace("{w}", `<span lang="zh">${esc(word)}</span>`));
+  // v153: now and then, how many this month (the same line if the card redraws)
+  const mo0 = localDay().slice(0, 7), nmo = Object.values(learned).filter(v => String(v).slice(0, 7) === mo0).length;
+  if (!again || !masteredBox.said || masteredBox.said[0] !== w.word) masteredBox.said = [w.word, nmo >= 2 ? dataSay([["d_mastmo", { word: "{w}", nth: ord(nmo) }]]) : ""];
+  const say = gSpeech(guide().key, esc(masteredBox.said[1] || gLine("mastered", { word: "{w}", nth: ord(nth) })).replace("{w}", `<span lang="zh">${esc(word)}</span>`));
   c.append(say);
   return { c, say };
 }
@@ -12758,6 +12762,306 @@ function gLine(kind, vars = {}, fresh) {
   return withName(bank[i]).replace(/\{(\w+)\}/g, (m, k) => k === "pod" ? pod : k === "Pod" ? pod[0].toUpperCase() + pod.slice(1) : k === "hi" ? hiZh() + "！" : k === "guide" ? gName() : vars[k] != null ? vars[k] : "");
 }
 
+// ---- v153 (David, Dec 7: "feels like this person is knowing you"): her lines with your real data. Every blank comes
+// from what's on the phone (no AI, no cost); a line whose fact isn't there is never said. About half the time a fact
+// is there, she uses it; each line at most once a day and not two days running (`radical-data-said`); only good or
+// useful news. Lines marked ★ in the plan read the small daily record (`radical-drec`): right/miss per word, minutes.
+(() => {
+  const L = {
+    classic: {
+      d_cards: ["Welcome back, {name}. Yesterday you got through {cards} cards. Let's keep that going."],
+      d_week: ["You've read {words} words this week. That's {more} more than last week."],
+      d_book: ["It's been {days} days since you opened {book}. Want to pick up where you left off?"],
+      d_streak: ["That's {streak} days in a row."],
+      d_met: ["You met {word} on {weekday}. It's back today to make sure it sticks."],
+      d_listen: ["Your Listen cards fell behind this week, so I put them first today."],
+      d_missed: ["{n} of today's words are ones you missed last time. Let's get them this round."],
+      d_oldest: ["Today's oldest card is {word}. You first met it {ago}."],
+      d_fewnew: ["Only {n} new words today. The rest are old friends."],
+      d_starter: ["You're {n} words away from Mastering all of Starter {deck}."],
+      d_revenge: ["Yesterday {word} tripped you up. Today you nailed it."],
+      d_run: ["That's {word} right {n} times in a row."],
+      d_tricky: ["{word} is a tricky one, so I'll bring it back sooner."],
+      d_tone: ["You gave it tone {given}. It's tone {right}, like {example}."],
+      d_mastmo: ["{word} is Mastered. That's your {nth} this month."],
+      d_fast: ["You finished in {min} minutes, faster than your usual {avg}."],
+      d_recog: ["{n} words moved up to Recognized today."],
+      d_tomorrow: ["Tomorrow I'll have about {n} cards for you."],
+      d_readbest: ["You read {words} words of {title} today. Your best day ever was {best}."],
+      d_page: ["This page has {n} words you've studied. Watch for them."],
+      d_togo: ["{n} more words and your reading is done for today."],
+      d_pct: ["You know {pct}% of the words in this story already."],
+      d_place: ["Last time you stopped at {place}. Here it is."],
+      d_binder: ["{book} has {pages} pages so far, and you've read {read} of them."],
+      d_person: ["{person} has shown up on {n} pages of {book} so far."],
+      d_since: ["{n} words recognized. On {date}, when you started, it was zero."],
+      d_days30: ["You've studied on {days} of the last 30 days."],
+      d_own: ["You've saved {n} words from your own reading. Those stick best."],
+      d_write: ["Write is catching up: {n} words Mastered in Write this week."],
+      restday: ["You missed yesterday, but your streak is safe. You get 3 rest days in any 14."]
+    },
+    steady: {
+      d_cards: ["Hello, {name}. Yesterday you did {cards} cards. Same again today."],
+      d_week: ["{words} words read this week, {more} more than last week. Good progress."],
+      d_book: ["{book} is where you left it, {days} days ago. Pick it up?"],
+      d_streak: ["{streak} days in a row. Nice and steady."],
+      d_met: ["{word} first came up on {weekday}. Today we make it stick."],
+      d_listen: ["Listen has some catching up to do, so it goes first today."],
+      d_missed: ["{n} of today's words tripped you last time. This round, we get them."],
+      d_oldest: ["{word} is today's oldest card. You met it {ago}."],
+      d_fewnew: ["{n} new words today. The rest you've seen before."],
+      d_starter: ["{n} more words to Master and Starter {deck} is complete."],
+      d_revenge: ["{word} gave you trouble yesterday. Not today."],
+      d_run: ["{word}, right {n} times running."],
+      d_tricky: ["{word} is a tricky one. I'll show it again sooner."],
+      d_tone: ["That's tone {right}, not {given}. Like {example}."],
+      d_mastmo: ["{word} is Mastered, your {nth} this month."],
+      d_fast: ["{min} minutes today. Quicker than your usual {avg}."],
+      d_recog: ["{n} words reached Recognized today."],
+      d_tomorrow: ["About {n} cards tomorrow."],
+      d_readbest: ["{words} words of {title} today. Your best day is {best}."],
+      d_page: ["{n} words on this page you've studied. See if you spot them."],
+      d_togo: ["{n} more words and today's reading is done."],
+      d_pct: ["You already know {pct}% of this story's words."],
+      d_place: ["You stopped at {place}. We start there."],
+      d_binder: ["{book}: {pages} pages so far, {read} read."],
+      d_person: ["{person} appears on {n} pages of {book} so far."],
+      d_since: ["{n} words recognized. On {date} it was zero."],
+      d_days30: ["{days} of the last 30 days studied."],
+      d_own: ["{n} words saved from your own reading. Those stick best."],
+      d_write: ["{n} words Mastered in Write this week."],
+      restday: ["You missed yesterday. Your streak is safe: you get 3 rest days in any 14."]
+    },
+    cheeky: {
+      d_cards: ["Oh, it's you, {name}. {cards} cards yesterday. Show-off."],
+      d_week: ["{words} words this week. {more} more than last week. Who are you?"],
+      d_book: ["{book} has waited {days} days. It's dying to know what happens next."],
+      d_streak: ["{streak} days in a row. Are you okay?"],
+      d_met: ["Remember {word} from {weekday}? It remembers you."],
+      d_listen: ["Your Listen cards got lonely this week. They go first today."],
+      d_missed: ["{n} words from last time want a rematch."],
+      d_oldest: ["{word} is today's oldest card. You two go way back, {ago}."],
+      d_fewnew: ["Just {n} new faces today. The rest you know. Mostly."],
+      d_starter: ["{n} words between you and all of Starter {deck}. No pressure."],
+      d_revenge: ["{word} beat you yesterday. Revenge is sweet."],
+      d_run: ["{n} in a row on {word}. It's feeling outnumbered."],
+      d_tricky: ["{word} is a sneaky one. I'll bring it back sooner."],
+      d_tone: ["Close! Tone {right}, not {given}. Think {example}."],
+      d_mastmo: ["{word}, Mastered. That's {nth} this month. Collecting them now?"],
+      d_fast: ["{min} minutes. Your usual is {avg}. Somebody's in a hurry."],
+      d_recog: ["{n} words got promoted to Recognized today."],
+      d_tomorrow: ["About {n} cards tomorrow. I'll warm them up."],
+      d_readbest: ["{words} words of {title} today. Your record is {best}. Just saying."],
+      d_page: ["{n} of your words are hiding on this page."],
+      d_togo: ["{n} more words. Then you're free."],
+      d_pct: ["You know {pct}% of this story already. Basically fluent."],
+      d_place: ["You left off at {place}. I kept your spot."],
+      d_binder: ["{book} is up to {pages} pages. You've read {read}. I counted."],
+      d_person: ["{person} is on {n} pages of {book}. Busy person."],
+      d_since: ["{n} words recognized. On {date} it was zero. Not bad."],
+      d_days30: ["{days} of the last 30 days. That's a habit now."],
+      d_own: ["{n} words picked from your own reading. Good taste."],
+      d_write: ["{n} Write Masters this week. Your hand's catching up."],
+      restday: ["You skipped yesterday. Relax, your streak is safe. You get 3 rest days in any 14."]
+    },
+    hype: {
+      d_cards: ["{cards} cards yesterday, {name}! Let's go again!"],
+      d_week: ["{words} words this week! {more} more than last week!"],
+      d_book: ["{days} days since {book}! Time to jump back in!"],
+      d_streak: ["{streak} days in a row!"],
+      d_met: ["{word} from {weekday} is back! Let's lock it in!"],
+      d_listen: ["Listen cards first today! Let's catch them up!"],
+      d_missed: ["{n} rematches today! Let's win them!"],
+      d_oldest: ["Old friend: {word}! You met it {ago}!"],
+      d_fewnew: ["Only {n} new words today! The rest you know!"],
+      d_starter: ["{n} words from Mastering all of Starter {deck}!"],
+      d_revenge: ["{word} tripped you yesterday. Nailed it today!"],
+      d_run: ["{n} in a row on {word}!"],
+      d_tricky: ["{word} is tricky! It's coming back sooner!"],
+      d_tone: ["Tone {right}, not {given}! Like {example}!"],
+      d_mastmo: ["{word} Mastered! Your {nth} this month!"],
+      d_fast: ["{min} minutes! Faster than your usual {avg}!"],
+      d_recog: ["{n} words up to Recognized today!"],
+      d_tomorrow: ["About {n} cards tomorrow! Get ready!"],
+      d_readbest: ["{words} words of {title} today! Your record is {best}!"],
+      d_page: ["{n} of your words on this page! Spot them!"],
+      d_togo: ["Just {n} more words!"],
+      d_pct: ["You know {pct}% of this story already!"],
+      d_place: ["Back to {place}! Let's go!"],
+      d_binder: ["{book} is up to {pages} pages! {read} read!"],
+      d_person: ["{person} is on {n} pages of {book} already!"],
+      d_since: ["{n} words recognized! On {date} it was zero!"],
+      d_days30: ["{days} of the last 30 days!"],
+      d_own: ["{n} words saved from your reading! Those stick best!"],
+      d_write: ["{n} words Mastered in Write this week!"],
+      restday: ["You missed yesterday, but your streak is safe! You get 3 rest days in any 14!"]
+    }
+  };
+  Object.keys(L).forEach(v => Object.assign(LINES[v], L[v]));
+})();
+// The daily record (★ lines): per day, each word's [right, missed] and the minutes spent on cards. 45 days kept.
+const DREC = "radical-drec";
+const drec = () => { const r = store.get(DREC, null); return r && typeof r === "object" && !Array.isArray(r) ? r : {}; };
+function drecNote(w, g) {
+  if (!w || !w.word || w._tour || w.kana) return;
+  const r = drec(), d = localDay(), x = r[d] = r[d] || { w: {}, t: 0 }, a = x.w[w.word] = x.w[w.word] || [0, 0], now = Date.now();
+  if (g === "again") a[1]++; else if (g === "good" || g === "easy") a[0]++;
+  // minutes: the time since the last rating (or the session's start), gaps over 2 min left out (you stepped away)
+  if (drecNote.at && now - drecNote.at < 12e4) x.t = Math.round((x.t || 0) + (now - drecNote.at) / 1e3);
+  drecNote.at = now;
+  const ks = Object.keys(r).sort(); while (ks.length > 45) delete r[ks.shift()];
+  store.set(DREC, r);
+  const run = store.get("radical-wrun", {}) || {};  // right this many times in a row (a miss or a Hard starts over)
+  if (g === "good" || g === "easy") run[w.word] = (run[w.word] || 0) + 1; else delete run[w.word];
+  store.set("radical-wrun", run);
+}
+drecNote.at = 0;
+// The word's misses on earlier days, newest day first: [[day, right, missed]]
+const drecPast = word => { const r = drec(), d = localDay(); return Object.keys(r).filter(k => k < d && r[k].w && r[k].w[word]).sort().reverse().map(k => [k, ...r[k].w[word]]); };
+const dYest = () => localDay(Date.now() - DAY);
+const dataOk = id => { const s = store.get("radical-data-said", {}) || {}, d = s[id]; return !d || (d !== localDay() && d !== dYest()); };
+const dataHas = id => !!(LINES[guide().voice] || {})[id] || !!LINES.classic[id];
+// One of the slot's true facts, about half the time. cands: [id, vars] for each fact that holds right now
+function dataSay(cands) {
+  const ok = (cands || []).filter(c => c && dataOk(c[0]) && dataHas(c[0]));
+  if (!ok.length || !guideOn()) return "";
+  if (Math.random() >= (typeof window.__dataP === "number" ? window.__dataP : .5)) return "";
+  const [id, vars] = ok[Math.floor(Math.random() * ok.length)];
+  const s = store.get("radical-data-said", {}) || {}; s[id] = localDay();
+  Object.keys(s).forEach(k => { if (s[k] < localDay(Date.now() - 3 * DAY)) delete s[k]; }); store.set("radical-data-said", s);
+  dataSay.last = id;
+  return gLine(id, vars, true);
+}
+// A slot that repaints (her daily list line, the cards lead) keeps the day's pick
+function dataMemo(slot, make) {
+  const m = store.get("radical-data-memo", {}) || {}, d = localDay();
+  if (m.day !== d) { m.day = d; Object.keys(m).forEach(k => { if (k !== "day") delete m[k]; }); }
+  if (!(slot in m)) { let v = ""; try { v = make() || ""; } catch (e) { v = ""; } m[slot] = v; store.set("radical-data-memo", m); }
+  return m[slot];
+}
+const dWeekday = day => new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+const dAgo = gap => gap < 60 ? `${Math.round(gap / 7)} weeks ago` : `${Math.round(gap / 30)} months ago`;
+const dOrd = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const dSeen = () => wordStages().seen;
+// Opening the app (her daily list)
+function dataOpen() {
+  const days = store.get("radical-days", {}), y = days[dYest()] || {}, out = [];
+  if ((y.c || 0) >= 5) out.push(["d_cards", { cards: num(y.c) }]);
+  { const now = new Date(Date.now() - dayEndNow() * 36e5), dow = (now.getDay() + 6) % 7; let a = 0, b = 0;
+    for (let i = 0; i <= dow; i++) { a += (days[localDay(Date.now() - i * DAY)] || {}).w || 0; b += (days[localDay(Date.now() - (i + 7) * DAY)] || {}).w || 0; }
+    if (a - b >= 20 && dow >= 1) out.push(["d_week", { words: num(a), more: num(a - b) }]); }
+  { const bo = store.get("radical-book-open", {}) || {}, ns = Object.keys(bo).filter(n => books.list[n] && !books.list[n].ended).sort((p, q) => bo[q].localeCompare(bo[p]));
+    const n = ns[0], gap = n ? dayGap(bo[n], localDay()) : 0; if (n && gap >= 2 && gap <= 30) out.push(["d_book", { days: num(gap), book: n }]); }
+  { const s = streakStats().now; if (s >= 3) out.push(["d_streak", { streak: num(s) }]); }
+  { const seen = dSeen(), ws = todayList(goal); const w = ws.find(x => { const d = seen.get(x.word), g = d ? dayGap(d, localDay()) : 0; return g >= 2 && g <= 6; });
+    if (w) out.push(["d_met", { word: conv(w.word), weekday: dWeekday(seen.get(w.word)) }]); }
+  if (listenBehind()) out.push(["d_listen", {}]);
+  return out;
+}
+// Listen fell behind: 3+ of today's words owe a Listen card from 2+ days ago. Said only when it's true, and then
+// today's Listen cards really do come first (`listenFirst`).
+function listenBehind() {
+  if (!goal.includes("listen") || goal.length < 2) return false;
+  const late = Date.now() - 2 * DAY; return todayList(goal).filter(w => w.lsrs && w.lsrs.due && w.lsrs.due < late).length >= 3;
+}
+function listenFirst(q) {
+  if (store.get("radical-listen-first", "") !== localDay() || !q || !q.length) return;
+  const a = q.filter(w => cardMode.get(w) === "listen"), b = q.filter(w => cardMode.get(w) !== "listen"); q.splice(0, q.length, ...a, ...b);
+}
+function dataOpenLine() {
+  const v = dataMemo("open", () => { const s = dataSay(dataOpen()); if (!s) return ""; if (dataSay.last === "d_listen") store.set("radical-listen-first", localDay()); return dataSay.last + "|" + s; });
+  const i = v.indexOf("|"); return i < 0 ? ["", ""] : [v.slice(0, i), v.slice(i + 1)];
+}
+// The rest-days line: once ever, the first day a missed day is covered by a rest day
+function restLine() {
+  const k = store.get("radical-rest-said", ""); if (k && k !== localDay()) return "";
+  if (!k) {
+    const days = store.get("radical-days", {}), y = dYest(), keys = Object.keys(days).filter(x => streakDay(days[x], x)).sort();
+    if (!keys.length || keys[0] >= y || streakDay(days[y], y) || streakStats().now < 1) return "";
+    store.set("radical-rest-said", localDay());
+  }
+  return gLine("restday");
+}
+// Before the flash cards
+function dataLead(ws) {
+  const out = [], seen = dSeen(), d = localDay();
+  { const n = ws.filter(w => { const p = drecPast(w.word)[0]; return p && p[2] > 0; }).length; if (n >= 2) out.push(["d_missed", { n: num(n) }]); }
+  { let best = null; ws.forEach(w => { const s = seen.get(w.word); if (s && (!best || s < best[1])) best = [w, s]; });
+    const g = best ? dayGap(best[1], d) : 0; if (g >= 14) out.push(["d_oldest", { word: conv(best[0].word), ago: dAgo(g) }]); }
+  { const fresh = ws.filter(w => !practiced(w)).length; if (fresh >= 1 && fresh <= 3 && ws.length - fresh >= 5) out.push(["d_fewnew", { n: num(fresh) }]); }
+  { const c = courseNow(), L = c && c.sys === "starter" ? `Starter ${c.level}` : isStarter(curList) ? curList : "";
+    if (L && starterMap) { const xs = new Set([...starterMap.values()].filter(x => x.deck === L)), left = [...xs].filter(x => !learned[x.w] && !(x.s && learned[x.s])).length;
+      if (xs.size && left >= 1 && left <= 20) out.push(["d_starter", { n: num(left), deck: L.replace("Starter ", "") }]); } }
+  return out;
+}
+// During the cards: a right answer, a miss, a tone slip
+function dataRight(w) {
+  const out = [], p = drecPast(w.word)[0], run = (store.get("radical-wrun", {}) || {})[w.word] || 0;
+  if (p && p[0] === dYest() && p[2] > 0) out.push(["d_revenge", { word: conv(w.word) }]);
+  if (run + 1 >= 3) out.push(["d_run", { word: conv(w.word), n: num(run + 1) }]);
+  return out;
+}
+function dataMiss(w) {
+  const m = drecPast(w.word).reduce((a, x) => a + (x[2] || 0), 0) + ((drec()[localDay()] || { w: {} }).w[w.word] || [0, 0])[1];
+  return m >= 2 ? [["d_tricky", { word: conv(w.word) }]] : [];
+}
+const TONE_EX = ["", ["媽", "mā"], ["麻", "má"], ["馬", "mǎ"], ["罵", "mà"]];
+function dataTone(tg) {
+  if (!tg || !(tg[0] >= 1 && tg[0] <= 4) || !(tg[1] >= 1 && tg[1] <= 4) || tg[0] === tg[1]) return [];
+  const e = TONE_EX[tg[1]]; return [["d_tone", { given: tg[0], right: tg[1], example: `${conv(e[0])} ${e[1]}` }]];
+}
+// After the flash cards
+function dataAfter() {
+  const out = [], d = localDay(), r = drec(), days = store.get("radical-days", {});
+  { const t = (r[d] || {}).t || 0, c = (days[d] || {}).c || 0, past = Object.keys(r).filter(k => k < d && k >= localDay(Date.now() - 14 * DAY) && (r[k].t || 0) >= 60 && ((days[k] || {}).c || 0) > 0);
+    if (past.length >= 3 && t >= 60) {
+      const am = past.reduce((a, k) => a + r[k].t, 0) / past.length / 60, ac = past.reduce((a, k) => a + days[k].c, 0) / past.length, mn = Math.max(1, Math.round(t / 60)), av = Math.round(am);
+      if (c >= ac * .8 && av - mn >= 1 && mn <= am * .85) out.push(["d_fast", { min: num(mn), avg: num(av) }]);  // only on a faster day
+    } }
+  { const n = [...wordStages().familiar.values()].filter(v => String(v) === d).length; if (n >= 2) out.push(["d_recog", { n: num(n) }]); }
+  { const n = todayList(goal, midnight() + DAY + 6e4).length; if (n >= 1) out.push(["d_tomorrow", { n: num(n) }]); }
+  return out;
+}
+// Reading: the words of a text you've studied, and the share of its words you know
+function dataWords(text) {
+  const t = String(text || "").slice(0, 3000), st = new Set(myWords.filter(practiced).map(w => conv(w.word))), all = new Set(), mine = new Set();
+  t.split(/\n+/).forEach(l => segment(l).forEach(k => { const s = k.chars.join(""); if (!isHan(k.chars[0])) return; const c = conv(s); all.add(c); if (st.has(c)) mine.add(c); }));
+  return { all: all.size, mine: mine.size };
+}
+function dataRead(h, restored) {
+  const out = []; if (!h) return out;
+  const text = textOf(h);
+  try { const k = dataWords(text); if (k.mine >= 3) out.push(["d_page", { n: num(k.mine) }]); if (k.all >= 10 && k.mine / k.all >= .4) out.push(["d_pct", { pct: Math.round(k.mine / k.all * 100) }]); } catch (e) {}
+  { const T = readTarget(); if (T.left >= 5 && T.left <= 100 && T.w > 0) out.push(["d_togo", { n: num(T.left) }]); }
+  if (restored) {
+    const top = ($("readBar") ? $("readBar").getBoundingClientRect().bottom : 80) + 4, ln = [...document.querySelectorAll("#reader .line")].find(l => l.getBoundingClientRect().bottom > top);
+    const s = ln ? [...(ln.textContent || "")].filter(isHan).slice(0, 6).join("") : "";
+    if (s.length >= 2) out.push(["d_place", { place: `“${s}…”` }]);
+  }
+  if (h.book && books.list[h.book]) {
+    const ps = bookPages(h.book), rd = ps.filter(p => p.fin).length;
+    if (ps.length >= 2 && rd >= 1) out.push(["d_binder", { book: h.book, pages: num(ps.length), read: num(rd) }]);
+    const cast = (books.list[h.book].cast || []).map(c => { const nm = String(c.name || "").replace(/[^\p{Script=Han}]/gu, ""), vs = [nm, conv(nm)]; return [nm, nm.length >= 2 ? ps.filter(p => vs.some(v => textOf(p).includes(v))).length : 0]; }).sort((a, b) => b[1] - a[1]);
+    if (cast[0] && cast[0][1] >= 2) out.push(["d_person", { person: conv(cast[0][0]), n: num(cast[0][1]), book: h.book }]);
+  }
+  return out;
+}
+function dataReadDone(h) {
+  if (!h) return [];
+  const days = store.get("radical-days", {}), d = localDay(), r = readToday(h.id), bd = Object.keys(days).filter(k => k !== d).sort((a, b) => ((days[b] || {}).w || 0) - ((days[a] || {}).w || 0))[0], best = bd ? days[bd].w || 0 : 0;
+  const title = h.name || h.en || h.title || ""; if (r < 30 || !title || best <= ((days[d] || {}).w || 0)) return [];
+  return [["d_readbest", { words: num(r), title, best: `${num(best)} words` }]];
+}
+// Track
+function dataTrack() {
+  const out = [], st = wordStages(), d = localDay(), days = store.get("radical-days", {});
+  { const n = st.familiar.size, f = store.get("radical-first-use", 0); if (n >= 10 && f) out.push(["d_since", { n: num(n), date: new Date(f).toLocaleDateString("en-US", { month: "long", day: "numeric" }) }]); }
+  { let k = 0; for (let i = 0; i < 30; i++) if (dayUsed(days[localDay(Date.now() - i * DAY)])) k++; if (k >= 15) out.push(["d_days30", { days: num(k) }]); }
+  { const n = myWords.filter(w => w.context && !w.set && !w.common && !w.got).length; if (n >= 5) out.push(["d_own", { n: num(n) }]); }
+  { const wk = localDay(Date.now() - 6 * DAY), n = myWords.filter(w => w.ms && w.ms.wsrs && String(w.ms.wsrs) >= wk && String(w.ms.wsrs) <= d).length; if (n >= 2) out.push(["d_write", { n: num(n) }]); }
+  return out;
+}
+
 // ---- setup: six screens on a first open (existing users see the first and the last)
 const setupDone = () => !!store.get("radical-setup", null);
 function setupScreen(existing) {
@@ -13513,7 +13817,8 @@ function cardsLead(x, start) {
   const cards = n + ws.filter(w => getsWrite(w, goal)).length, s = k => k === 1 ? "" : "s";
   const o = leadScreen("cardslead");
   // v140 (David: "backwards"): the title on top, her line under it, then the tiles, then today's words
-  o.append(el("h2", "leadh", "Flash cards"), gSpeech(guide().key, esc(cards === 1 ? gLine("cardslead1") : cardsLine(ws, n, cards))));
+  const told = store.get("radical-cards-told", false), dl = told && cards > 1 ? dataMemo("lead", () => dataSay(dataLead(ws))) : "";  // v153: a real fact, after the first day's explanation
+  o.append(el("h2", "leadh", "Flash cards"), gSpeech(guide().key, esc(cards === 1 ? gLine("cardslead1") : cardsLine(ws, n, cards) + (dl ? " " + dl : ""))));
   const tl = [[fresh, "new"], [Math.max(0, n - fresh), "review"]].filter(([v]) => v), tiles = el("div", "leadtiles");
   tl.forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${num(v)}</b><span>${l}</span>`)));
   tiles.append(el("div", "ltile sk", `<b>${esc(goal.map(m => HOW_NAME[m]).join(" · "))}</b><span>skills</span>`));
@@ -13598,12 +13903,14 @@ function pickElse() {
 }
 // In the reader: one tip a visit (about 2s in, 8s, three blinks), then quiet. After a few visits just "Page 5. Enjoy!"
 function readStarted(h) {
-  readOpenAt = Date.now();
-  setTimeout(() => { const hid = h && h.id, sp = hid && (store.get("radical-scroll", {}) || {})[hid]; if (hid && !ribbonOf(hid) && sp) $("readScreen").scrollTop = sp; else if (hid && ribbonOf(hid)) { const r = document.querySelector("#reader .ribbon"); if (r) r.scrollIntoView({ block: "center" }); } }, 500);
+  readOpenAt = Date.now(); readStarted.restored = false;
+  if (h && h.book) { const bo = store.get("radical-book-open", {}) || {}; bo[h.book] = localDay(); store.set("radical-book-open", bo); }  // v153: when you last opened each binder
+  setTimeout(() => { const hid = h && h.id, sp = hid && (store.get("radical-scroll", {}) || {})[hid]; if (hid && !ribbonOf(hid) && sp) { $("readScreen").scrollTop = sp; readStarted.restored = sp > 300; } else if (hid && ribbonOf(hid)) { const r = document.querySelector("#reader .ribbon"); if (r) { r.scrollIntoView({ block: "center" }); readStarted.restored = true; } } }, 500);
   setTimeout(() => {
     if (!inReader() || !guideOn()) return;
     if (!store.get("radical-walk-reader", false) || readerWalk.on || readWalk2.on) return;  // v152: walk 1 starts from render (walkCheck)
     const n = store.get("radical-read-tips2", 0), cur = curHist();
+    { const dr = dataSay(dataRead(cur, readStarted.restored)); if (dr) { gsay(esc(dr), { key: "rtip" }); return; } }  // v153: a real fact about this text
     if (cur && cur.bn) { gsay(esc(`Page ${cur.bn}. Enjoy!`), { key: "rtip" }); return; }
     if (readTarget().short && !store.get("radical-short-said", false)) { store.set("radical-short-said", true); gsay(esc(gLine("short")), { key: "rtip" }); return; }  // v151 (David), once ever
     if (n < READ_TIPS.length) store.set("radical-read-tips2", n + 1);
@@ -13680,7 +13987,8 @@ function readDone(fromEnd) {
   // v151 (David): "Reading done" only when no reading is left on her list; otherwise the story is finished and she names what's next
   const p0 = planNow(), readLeft = p0.items.filter(x => READ_ROWS.includes(x.k) && !x.done), nxt = p0.items.find(x => !x.done), cr = courseNow();
   const rline = isLessonStory(h, cr) && !nxt ? gLine("lessonend") : (t.w || 0) < readGoal() && !readLeft.length && p0.items.some(x => READ_ROWS.includes(x.k) && x.done) ? gLine("shortdone", { w: num(t.w || 0), goal: num(readGoal()) }) : nxt ? gLine("storydone", { next: nxt.t }) : gLine("readdone", { w: num(t.w || 0) });
-  o.append(el("h2", "leadh center", readLeft.length ? "Story finished!" : "Reading done"), gSpeech(guide().key, esc(rline)));
+  const dR = dataSay(dataReadDone(h));  // v153
+  o.append(el("h2", "leadh center", readLeft.length ? "Story finished!" : "Reading done"), gSpeech(guide().key, esc(rline + (dR ? " " + dR : ""))));
   const tiles = el("div", "leadtiles"); [[t.w || 0, "words read"], [t.n || 0, "words saved"], [mins, "minutes"]].forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${num(v)}</b><span>${l}</span>`))); o.append(tiles);
   const p = planNow(), nx = p.items.find(x => !x.done), go = el("div", "leadgo"), toToday = () => { todayJust = p.items.find(x => x.done && READ_ROWS.includes(x.k)) ? (p.items.find(x => x.done && READ_ROWS.includes(x.k)) || {}).k : ""; o._close(); openToday(); };
   if (nx) { go.append(el("div", "nextup", `<span class="eyebrow">Next on the list</span><b>${esc(nx.t)}</b><small>${esc(nx.s || "")}</small>`), btn(nx.k === "cards" ? "Start the cards" : "Go", "btn wide", () => { o._close(); doRow(nx); }), btn(`‹ ${dlName()}`, "btn ghost wide", toToday)); }
@@ -13877,7 +14185,8 @@ function todayFinish(ended, acts, fin, missed = []) {
   const mk = fin.querySelector(".finmark"); if (mk) mk.remove();
   fin.querySelectorAll(".finnext").forEach(x => x.remove());
   const h = fin.querySelector("h3");
-  h.after(gSpeech(guide().key, esc(gLine(pct >= .7 ? "cardsdone" : pct >= .4 ? "cardsdone_mid" : "cardsdone_rough", { n: rDone }))));
+  const dA = dataSay(dataAfter());  // v153: a real fact about today
+  h.after(gSpeech(guide().key, esc(gLine(pct >= .7 ? "cardsdone" : pct >= .4 ? "cardsdone_mid" : "cardsdone_rough", { n: rDone }) + (dA ? " " + dA : ""))));
   acts.replaceChildren();
   const p = planNow(), nx = p.items.find(x => !x.done && x.k !== "cards");
   if (p.all || !nx) {
@@ -13995,7 +14304,9 @@ function todayLine(p, rs) {
     if (l.length === 1) return esc(gLine("nudge_read", { title: l[0].t.replace(/^Read /, ""), min: 5 }));
     return esc(gLine("nudge_many", { n: numWord(l.length, true) }));
   }
+  { const rl = restLine(); if (rl) return esc(`${greetHead()} ${rl}`); }  // v153 (David): once ever, rest days explained
   if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
+  { const [id, dl] = dataOpenLine(); if (dl) return esc(id === "d_cards" ? dl : `${greetHead()} ${dl}`); }  // v153: a real fact (d_cards greets you itself)
   if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: 10 }).replace(/^Lesson/, "Lesson")}`);
   const plan = p.items.map(x => x.t.replace(/^Flash cards$/, `flash cards for ${p.items[0].of} words`)).slice(0, 2).join(", then ").toLowerCase().replace(/^\w/, m => m.toUpperCase());
   return esc(gLine("hello", { plan, min: niceMin((p.items[0].of || 10) * .4 + 5) }));  // v143: a rough guess reads as one (5, 10, 15)
@@ -14190,7 +14501,8 @@ function leftPhrase(p) { const l = p.items.filter(x => !x.done), c = l.some(x =>
 function trackLine() {
   const w = weekStats(), s = streakStats().now, p = planNow(), m = w.learnedWeek;
   const parts = [m ? gLine("trk_m", { m: `${num(m)} word${m === 1 ? "" : "s"}` }) : gLine("trk_m0")];
-  if (s > 1) parts.push(gLine("trk_s", { s: num(s) }));
+  const dT = dataSay(dataTrack());  // v153: a real fact in place of the streak line
+  if (dT) parts.push(dT); else if (s > 1) parts.push(gLine("trk_s", { s: num(s) }));
   parts.push(p.all ? gLine("trk_done") : gLine("trk_left", { left: leftPhrase(p), s1: num(s + 1) }));
   return parts.join(" ");
 }
