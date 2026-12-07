@@ -1,5 +1,29 @@
 # Changelog
 
+## v152
+
+- Her lines stay on their own screen: a line meant for a card never shows up on another page, and coming back picks up where you were. No filler anywhere ("Take your time", "I'm right here"); a face tap with no news gives something true about that screen (the quiz score, the word you're meeting, what this Mandarin basics tab shows, a word page's stage, your History). No line twice in a card run.
+- Every bubble of hers carries one "{guide}'s daily list ›" chip (never two). On a sub-page her chip takes you back to where you came from ("‹ Back to your story").
+- Her face never covers a control: screens get room under her corner face, an open bubble gives the page room to scroll above it, and on screens without the tab bar she sits in the true bottom corner.
+- The face lesson (tap my face, I step aside, tap again, I'm back) runs the first time her corner face shows on any screen, not on the first flash card; other lines wait for it.
+- Settings: tapping her face explains the open section, or walks through each section with Next ›, also from setup's Customize.
+- Her plan: the pill reads "安安's plan: TOCFL 2 · Lesson 1" (never "Self-study"). The sheet is "{guide}'s plan": her current plan ticked on top, "I'll pick my own", and "Change {guide}'s plan". Every level answer in setup starts that level's course at Lesson 1 (tones first for "just starting" and "a few hundred words"); an empty day with a level on fills itself.
+- Lesson quiz: a face tap after each answer tells you where you stand ("That's 4 of 10. You've got 3 right.", "Two left.", after a miss "加油! That one comes back before the end."). After the first 10 the title counts the missed ones ("Retry 2 of 5") and she says "Now the ones you missed. Just five."
+- Words met in a lesson skip the face-up cards and go straight to graded cards.
+- Flash cards: the first Read card gets three lines as you reach each box (pinyin, the tone buttons the first time they show, meaning), the first Listen and Write cards one each, and ü gets its own line the first time. No Next or Got it in any card walk. Her typing line sits under the boxes, above Check, and never covers the tone buttons. Later card fronts are quiet, now and then a short cheer. Results never repeat a line in a run; when she runs out she gives your real numbers.
+- Watch + trace plays each character twice, then ↻ Replay stays there while you trace. The first trace ends with "Lovely tracing!" and a pointer to Mandarin basics (Go there now, or tap the menu picture). Every pointer picture is tappable.
+- The flash cards start page is clean: her line, the tiles and Start; "See the 10 words ▾" opens the list in place.
+- Reader: walk 1 runs on the first text that opens, from any path (lesson story, a pick, History, a paste): peek, the word page and back, a sentence, 解, ENG, the speaker, Pinyin, size, and Add new words once there's a new word; one face on screen, each panel closed in the next step, each step says what to tap next. Walk 2 the first time you open Read yourself: paste, photo, file, stories, Wikipedia. Neither runs on a text you've already finished.
+- The second text you bring yourself gets one line about binders and a pointer to History. "＋ Add new words" hides when every word is already in Practice. "✓ In my words" is now "✓ In Practice".
+- End of a story: her cue waits until every line has its tick, and scrolls the end above her bubble.
+- Signed out, flash cards still get full cards: stored and pre-built cards are free, a listed word's missing card is made free; only unlisted words ask you to sign in. No free try is used.
+- The "save your progress?" ask waits for an answer: the rest of the screen dims, and a tap elsewhere makes her bubble glow.
+- Mandarin basics: Strokes starts with how to use the rules, then every example drawn stroke by stroke in a strip (the new stroke in red), each with ▶ Play; tricky ones 這 國 火 必. Sounds: Initials and Finals, the look-alike initials in lined-up rows (j q x / zh ch sh r / z c s, each played with its own vowel), the buzz i, and "To type ü, type v".
+- Sandbox: the tag sits small in the top left; a tap opens Skip to day 2, End my trial, Clear my plan, Leave Sandbox. Setup's daily target offers 1 and 5 in the Sandbox.
+- The scroll hint is a small sliver that moves down the right edge.
+- No accidental zoom: double-tap zoom is off, and in the app the page can't zoom (if it ever is, coming back resets it).
+- Not in this batch: her lines with your real data (waiting on the draft).
+
 ## v151
 
 - Her daily list keeps one order all day (done rows stay put); the lesson story row ticks once you've read it; the day's goal waits for your last card (it fired one card early); the week boxes fill from the bottom as rows get done, with the gold check only when the whole list is done (Track's calendar too). Her rule is always the daily list.
