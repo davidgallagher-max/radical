@@ -109,10 +109,18 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.menuback,.menupanel{animation:none}}
 
 /* ---- tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--bot);height:calc(var(--tabh) + var(--bot))}
 .tabbar button{all:unset;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;font-size:.84rem;font-weight:500;color:var(--muted);position:relative}
 .tabbar button[aria-current="page"]{color:var(--accent)}
+/* v155 (David): each page's heading its own color; the tab of that page lights in the same color */
+:root{--hd-today:#E3B65A;--hd-read:#5CC8A8;--hd-prac:#F08068;--hd-track:#86A8F2}
+html[data-theme=light]{--hd-today:#9A6B12;--hd-read:#1E7A60;--hd-prac:#B23A22;--hd-track:#2F5BB0}
+@media (prefers-color-scheme:light){html:not([data-theme=dark]){--hd-today:#9A6B12;--hd-read:#1E7A60;--hd-prac:#B23A22;--hd-track:#2F5BB0}}
+#tabbar button[data-tab=todayScreen][aria-current=page]{color:var(--hd-today)}
+#tabbar button[data-tab=readScreen][aria-current=page]{color:var(--hd-read)}
+#tabbar button[data-tab=wordsScreen][aria-current=page]{color:var(--hd-prac)}
+#tabbar button[data-tab=trackScreen][aria-current=page]{color:var(--hd-track)}
 .tabbar .tz{font-family:var(--font-zh);font-size:1.35rem;line-height:1.1;font-weight:600}
 .badge{position:absolute;top:6px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5372F;color:#fff;font-size:.7rem;font-weight:700;display:grid;place-items:center}
 .badge:empty{display:none}
@@ -465,6 +473,9 @@ p.busy{margin:-4px 4px 0}
 h3.sec{margin:8px 0 0;font-size:.92rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 /* Each tab's name, under the brand header: a small heading with its character. Explore's own labels sit under it, quieter. */
 h3.sec.tabsec{display:flex;align-items:baseline;gap:7px;margin:2px 0 0;color:var(--fg);font-size:.84rem}
+#readScreen h3.sec.tabsec,#wordsScreen h3.sec.tabsec,#trackScreen h3.sec.tabsec{font-size:1.45rem;font-family:var(--serif,Georgia,serif);font-weight:600;gap:10px;align-items:center}
+#readScreen h3.tabsec>span[lang],#wordsScreen h3.tabsec>span[lang],#trackScreen h3.tabsec>span[lang]{font-size:1.2em}
+#readScreen h3.tabsec{color:var(--hd-read)}#wordsScreen h3.tabsec{color:var(--hd-prac)}#trackScreen h3.tabsec{color:var(--hd-track)}
 h3.sec.tabsec [lang=zh]{font-family:var(--font-zh);font-size:1.05rem;color:var(--accent);letter-spacing:0}
 h3.sec.sub{margin-top:0;font-size:.84rem;text-transform:none;letter-spacing:.02em}
 .saybtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer;vertical-align:middle;flex:none;padding:0}
@@ -1381,7 +1392,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
    flash card panel go two columns. Pages that open on top (cards, word page) keep their own layout. */
 @media (orientation:landscape) and (max-height:540px){
   :root{--rail:max(58px,env(safe-area-inset-right,0px))}
-  .tabbar{left:auto;top:0;width:var(--rail);height:auto;grid-template-columns:1fr;grid-template-rows:auto repeat(3,52px) auto;align-content:space-evenly;
+  .tabbar{left:auto;top:0;width:var(--rail);height:auto;grid-template-columns:1fr;grid-template-rows:auto repeat(4,52px) auto;align-content:space-evenly;
     border-top:0;border-left:1px solid var(--line);padding:var(--top) 0 var(--bot) 0}
   .tabbar .tl{display:none}
   .tabbar .badge{top:2px;left:calc(50% + 6px)}
@@ -1691,7 +1702,22 @@ body.marking #reader .cell{cursor:crosshair}body.marking #reader{outline:2px das
 #peek .rwglow{outline:2px solid var(--gold2);outline-offset:2px;box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 60%,transparent)}
 .rwglow{}  /* v154: the ring is drawn on #rwlay, one per word (or per row), never a box per character */
 #rwlay,#rwdim{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
-#rwdim{z-index:53}#rwdim path{fill:color-mix(in srgb,#000 45%,transparent)}
+#rwdim{z-index:53}
+.gbub.gmin{background:none;border-color:transparent;box-shadow:none}.gbub.gmin>:not(.gfw):not(.fhint2){display:none}
+.tend{display:grid;gap:12px;margin-top:6px}
+.tmini{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;text-align:left}
+.tmini .tmhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;font-family:var(--serif,Georgia,serif);font-weight:600;text-transform:uppercase;color:var(--hd-today);font-size:.95rem}
+.tmini .tmhead b{color:var(--fg)}
+.tmini .tlist{gap:4px;pointer-events:none}
+.tmini .trow{padding:6px 8px;min-height:0}
+.tmini .trow .ri{width:26px;height:26px;font-size:.95rem}
+.tmini .trow small{font-size:.78rem}
+.tmini .trow.nx{outline:1.5px solid var(--on,#3DDC97);outline-offset:-1.5px}
+.tmini .tmnote{text-align:center;color:var(--muted);font-size:.8rem;margin-top:6px}
+.tend .tnext{display:grid;gap:1px;font-size:1.08rem;padding:12px}
+.tend .tnext small{font-weight:500;font-size:.82rem;opacity:.85}
+.trow .tknow{display:inline-block;margin-top:5px;color:var(--accent);font-size:.88rem;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+.fhint2{clear:both;text-align:right;color:var(--accent);font-size:.92rem;padding-top:4px}#rwdim path{fill:color-mix(in srgb,#000 45%,transparent)}
 #rwlay{z-index:54}.rwring{fill:none;stroke:var(--gold2);stroke-width:2;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold2) 60%,transparent));animation:rwglow 1.6s ease-in-out infinite}
 @keyframes rwglow{50%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--gold2) 80%,transparent))}}
 @media (prefers-reduced-motion:reduce){.rwring{animation:none}}
@@ -1739,7 +1765,7 @@ body.rwlocked .peek{z-index:56}
 .gdock.cheer{animation:gcheer 1.3s cubic-bezier(.3,1.6,.5,1)}@keyframes gcheer{0%{transform:none}20%{transform:translateY(-14px) scale(1.18) rotate(-6deg)}40%{transform:translateY(0) scale(1)}55%{transform:translateY(-8px) scale(1.1) rotate(5deg)}75%{transform:none}}
 @media (prefers-reduced-motion:reduce){.gdock.cheer{animation:none}}
 .trow.two{cursor:default}.r2btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.thhead .eyebrow{white-space:nowrap}
-.dltitle{font-family:var(--serif,Georgia,serif);font-size:1.45rem;font-weight:600;margin:2px 2px 10px;line-height:1.2}
+.dltitle{font-family:var(--serif,Georgia,serif);font-size:1.45rem;font-weight:600;margin:2px 2px 10px;line-height:1.2;color:var(--hd-today);text-transform:uppercase}
 .gbub .gsaid{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);transition:opacity 4s}.gbub .gsaid.fade{opacity:0}
 .gsays .gbub{border-radius:18px 18px 6px 18px;box-shadow:0 8px 26px rgba(0,0,0,.35);border-color:color-mix(in srgb,var(--gold2) 45%,var(--line));cursor:pointer}
 .gsays.solo .gbub{border-radius:18px 18px 18px 6px}.gsays.solo{flex-direction:row-reverse;right:auto;left:12px}
@@ -2278,6 +2304,7 @@ rect.tbar.sel{fill:var(--gold2)}
 
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button type="button" class="railx railbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg></button>
+  <button type="button" data-tab="todayScreen" id="todayTab"><span class="tz">今</span><span class="tl">Daily list</span></button>
   <button type="button" data-tab="readScreen" aria-current="page"><span class="tz">讀<svg class="readring" id="readRing" viewBox="0 0 40 40" aria-hidden="true"><circle class="rr0" cx="20" cy="20" r="19" pathLength="100"/><circle class="rr1" cx="20" cy="20" r="19" pathLength="100" stroke-dasharray="0 100"/></svg></span><span class="tl">Read</span></button>
   <button type="button" data-tab="wordsScreen"><span class="tz">練</span><span class="tl">Practice</span><span class="badge" id="dueBadge"></span></button>
   <button type="button" data-tab="trackScreen"><span class="tz">記</span><span class="tl">Track</span><span class="badge" id="trackBadge"></span></button>
@@ -2486,7 +2513,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v154";
+const APP_VERSION = "v155";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2913,7 +2940,9 @@ setInterval(() => {
   const again = lines.filter(l => l._ready && readBefore(l)); again.forEach(markCounted);  // read already this month: no credit used
   if (again.length && !store.get("radical-reread", false)) {  // say so once per text this visit
     const k = lineKey((document.querySelector("#reader .line") || {})._text || "");
-    if (!readNoted.has(k)) { readNoted.add(k); gsay("You read this before! Ticked lines don't count again this month.", { ms: 5000 }); }
+    if (!readNoted.has(k)) { readNoted.add(k);  // v155 (David): say "all" only when it's all
+      const ls = [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l._text || "")), all = ls.length && ls.every(l => readBefore(l));
+      gsay(all ? "You've read this before, so it won't count again this month." : "You've read part of this before. The ticked lines won't count again, the rest will.", { ms: 6000 }); }
   }
   const band = readBand(), st = $("readScreen").scrollTop, moved = readTop == null ? 0 : Math.abs(st - readTop); readTop = st;
   // a word open in Read (v103: credit runs up to it, not past)
@@ -3939,7 +3968,8 @@ document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { if (st
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { setTab(b.dataset.tab);
   // v150 (David): the first time you open Read yourself, she gives a short tour of it
   // v152 (David): walk 2 (bringing your own text) the first time, then walk 1 on the text that's open
-  if (b.dataset.tab === "readScreen" && typeof readWalk2 === "function") setTimeout(() => { if (tab !== "readScreen" || stack.length) return; readWalk2(() => walkCheck()); }, 700); });
+  if (b.dataset.tab === "readScreen" && typeof walkCheck === "function") setTimeout(() => { if (tab !== "readScreen" || stack.length) return; walkCheck(); }, 700); });
+$("todayTab").onclick = () => { feel("tap"); if (tab === "todayScreen" && !stack.length) { $("todayScreen").scrollTop = 0; return; } openToday(); };  // v155 (David): her daily list, one tap from anywhere
 document.addEventListener("keydown", e => { if (e.key === "Escape" && stack.length) history.back(); });
 
 // ================= read screen
@@ -4034,6 +4064,8 @@ function hideToast() { if (toastEl) toastEl.classList.remove("on"); }
 // Turning the phone in the reader ends it for good (and hides the tip if it's showing).
 const ROTATE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 14a9 9 0 0 0 6 7M21 10a9 9 0 0 0-6-7"/><path d="M15 1l0 2.5 2.5 0M9 23l0-2.5-2.5 0"/></svg>';
 const inReader = () => tab === "readScreen" && !stack.length && !!$("src").value.trim();
+// v155: nothing covers the app (the start screen, setup, her daily list) and the page is on screen: tours wait for this
+const appClear = () => !document.getElementById("splash") && !document.getElementById("setup") && $("todayScreen").hidden && !document.hidden;
 let rotT = 0;
 function rotTip() {
   clearTimeout(rotT);
@@ -11422,6 +11454,7 @@ async function pathQuiz(id, C) {
           : miss ? gFresh("quizmiss", v) : left === 1 ? gLine("quizlast") : left === 2 ? gLine("quiztwo", v) : done * 2 === n ? gLine("quizhalf", v)
           : (gFresh("quizdata", v) + (done === 1 && q.some(x => x.again) ? " " + gLine("quizretry") : ""));
         setFaceNews(news ? () => esc(news) : null);
+        if (news && (!sayNow || sayNow._gone)) gsay(esc(news), { key: "quiznews", ms: 4000, list: false });  // v155 (David): a word finished is news: she says it even when tucked
         $("pathBar").replaceChildren(btn(q.length ? "Next ›" : "Done", "btn wide", show));
       });
       requestAnimationFrame(() => card.lastChild.scrollIntoView({ behavior: "smooth", block: "nearest" }));
@@ -12001,8 +12034,8 @@ function sayNext() {
   let chips = x.chips || null;  // v141: no Hide chip; tapping her face closes the bubble
   // v152 (David): every bubble of hers carries her daily list (never twice, not on the list itself or in setup)
   if (x.list !== false && guideOn() && !($("todayScreen") && !$("todayScreen").hidden) && !$("settingsScreen").classList.contains("fromsetup") && !(chips || []).some(c => c[1] === showMeToday || String(c[0]) === dlChip())) chips = [...(chips || []), [dlChip(), showMeToday]];
-  const bub = gBubble(g.key, x.html, { size: "md", chips, done: () => done(true), onFace: x.modal || x.lock ? () => b._flash && b._flash() : x.onFace || (() => done(true)) });
-  b.append(bub); b._key = x.key; b._chips = !!x.chips; b._html = x.html; b._scr = x.scr; b._anyScr = !!x.anyScr;
+  const bub = gBubble(g.key, x.html, { size: "md", chips, done: () => done(true), onFace: x.modal || x.lock ? () => b._flash && b._flash() : x.onFace ? () => { done(true); x.onFace(); } : () => done(true) });
+  b.append(bub); b._key = x.key; b._chips = !!x.chips; b._onFace = x.onFace && !x.modal && !x.lock ? x.onFace : null; b._html = x.html; b._scr = x.scr; b._anyScr = !!x.anyScr;
   const flash = () => { bub.classList.remove("gflash"); void bub.offsetWidth; bub.classList.add("gflash"); feel("hold"); };
   b._flash = flash; b._lock = !!x.lock;  // v154: a tour line: a face tap flashes it (Cancel is the way out)
   if (x.tap) { b.classList.add("tappable"); bub.addEventListener("click", e => { if (e.target.closest("button, .gface, .gfw")) return; done(true); x.tap(); }); }  // v154: tap her closing line
@@ -12035,8 +12068,11 @@ function bubLift(b) {
   if (L && !b) { requestAnimationFrame(() => { try { if (L.sc.isConnected && Math.abs(L.sc.scrollTop - L.to) < 4) L.sc.scrollTo({ top: Math.max(0, L.sc.scrollTop - L.dy), behavior: "smooth" }); } catch (e) {} }); return; }
   if (!b) return;
   // checked while she's open too, since new controls can appear under her (the quiz's second question)
+  let lifted = null;
   const check = () => {
     if (!b.isConnected || b._gone) { clearInterval(bubLift.t); return; }
+    // v155 (David: Settings and Read scrolled to the bottom): only a lesson or a card makes room for her, and only once a line
+    if (lifted === (b._html || "") || !(document.querySelector(".lead") || !$("pathScreen").hidden || !$("reviewScreen").hidden)) return;
     if (Date.now() - (bubLift.touched || 0) < 1500) return;  // never fight your own scrolling
     const lead = [...document.querySelectorAll(".lead")].filter(n => n.isConnected && !n.hidden && n.getClientRects().length).pop();
     const sc = lead || curScreen(); if (!sc) return;
@@ -12049,7 +12085,7 @@ function bubLift(b) {
     });
     if (!low) return;
     const dy = Math.min(Math.ceil(low - br.top + 12), sc.scrollHeight - sc.clientHeight - sc.scrollTop); if (dy < 4) return;
-    const to = sc.scrollTop + dy; sc.scrollTo({ top: to, behavior: "smooth" });
+    const to = sc.scrollTop + dy; sc.scrollTo({ top: to, behavior: "smooth" }); lifted = b._html || "";
     bubLift.last = { sc, dy: ((bubLift.last && bubLift.last.sc === sc) ? bubLift.last.dy : 0) + dy, to };
   };
   setTimeout(check, 120); bubLift.t = setInterval(check, 450);
@@ -13308,7 +13344,7 @@ async function courseWords() {
 }
 function lessonDone(id) {
   $("pathTitle").textContent = id; const card = $("pathCard"), box = el("div", "finacts");
-  box.append(btn("Back to today", "btn wide", () => { if (stack.length) history.back(); setTimeout(() => openToday(), 80); }));
+  box.append(taskEnd("lesson", f => { if (stack.length) history.back(); setTimeout(f, 80); }));  // v155: the small list and Next
   card.replaceChildren(el("p", "pathok", "Lesson words done"), box); $("pathBar").replaceChildren(); $("pathScreen").scrollTop = 0;
 }
 async function courseStoryOpen(c = courseNow(), quiet) {
@@ -13573,7 +13609,7 @@ function cardsLine(ws, n, cards) {
 // v150 (David): someone absolutely new meets the four tones before Lesson 1: four short screens (mā má mǎ mà, each
 // with its pitch line and a speaker), then a listening drill: 12 tries, 3 per tone, shuffled. The drill comes back on
 // her list each day until all 12 are right in one day. The phone's own voice says them (no recordings yet).
-const tonesOn = () => guideOn() && ["start", "few"].includes(store.get("radical-know", "")) && !tonesState().pass;
+const tonesOn = () => guideOn() && ["start", "few"].includes(store.get("radical-know", "")) && (!tonesState().pass || tonesState().day === localDay());  // v155: passed today stays on today's list, ticked
 const tonesState = () => store.get("radical-tones", null) || { met: false, pass: false, day: "" };
 const TONE_MA = () => region === "cn" ? ["妈", "麻", "马", "骂"] : ["媽", "麻", "馬", "罵"];
 const TONE_PY = ["mā", "má", "mǎ", "mà"], TONE_EN = ["mother", "hemp", "horse", "to scold"];
@@ -13586,8 +13622,27 @@ function toneLine(t, small) {
 }
 // ---- v151 (David): first-time intros. Every new screen, the first time, she says what happens there (once ever).
 const INTRO_ON = { word: "wordScreen", hist: "historyScreen", settings: "settingsScreen", track: "trackScreen", wiki: "wikiScreen", meet: "pathScreen", quiz: "pathScreen" };
+// v155 (David): the first time on a page that has a tour, she offers it: Show me › runs it; a tap on her face skips it
+// (seen, and Show me around replays it). Not forced. Leave the page and she asks again next time.
+function offerTour(key, place, run, skip, line) {
+  if (offerTour.open === key && sayNow && sayNow._key === "tourask") return;
+  offerTour.open = key;
+  gsay(esc(line || `First time on ${place}. Want a quick tour of it?`), { key: "tourask", ms: 864e5, list: false, noLast: true,
+    chips: [["Show me ›", () => { offerTour.open = null; if (sayNow && sayNow._key === "tourask") sayNow._done(true); run(); }]],
+    onFace: () => { offerTour.open = null; skip(); } });
+}
+// v155 (David): a page you open yourself stays quiet: her first-visit line waits for a tap on her face (introOnce.pend).
+// A lesson's own steps (meet, quiz) still speak, so does a tour picked on Show me around, and Settings offers its tour.
+const INTRO_SAYS = new Set(["meet", "quiz"]);
 function introOnce(key, delay = 700) {
   if (!guideOn() || store.get("radical-walk-in_" + key, false)) return;
+  const picked = aroundTour && Date.now() - aroundTour.at < 15000;
+  if (!picked && !INTRO_SAYS.has(key)) {
+    setTimeout(() => { const on = INTRO_ON[key]; if (on && (!$(on) || $(on).hidden)) return; if (key === "decks" && !document.querySelector(".sheet")) return;
+      if (key === "settings") { offerTour("settings", "the Settings page", () => setCoach(), () => store.set("radical-walk-in_settings", true)); return; }
+      introOnce.pend = { key, scr: sayScr() }; }, delay);
+    return;
+  }
   setTimeout(() => { const on = INTRO_ON[key]; if (on && (!$(on) || $(on).hidden)) return; if (key === "decks" && !document.querySelector(".sheet")) return;
     if (store.get("radical-walk-in_" + key, false)) return; store.set("radical-walk-in_" + key, true);
     // v152 (David): an intro is a plain line that fades (no Got it), and it matches what's on screen
@@ -13776,6 +13831,8 @@ function rwRects(els) {
   els.forEach(n => {
     if (!n || !n.getClientRects || !n.getClientRects().length || n.closest("#peek")) return;  // inside her peek bubble: an outline (it sits above the layer)
     const r = n.getBoundingClientRect(); if (!r.width && !r.height) return;
+    { const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));  // v155: covered by something (the start screen) = no ring
+      if (top && top.closest("#splash, #setup, .lead, #todayScreen") && !n.closest("#splash, #setup, .lead, #todayScreen")) return; }
     if (n.classList && n.classList.contains("cell")) {  // a word's cells: one box per visual row of its line
       const ln = n.closest(".line"), k = (ln ? [...document.querySelectorAll("#reader .line")].indexOf(ln) : -1) + ":" + Math.round(r.top / 6);
       const b = rows.get(k); if (b) { b.l = Math.min(b.l, r.left); b.t = Math.min(b.t, r.top); b.r = Math.max(b.r, r.right); b.b = Math.max(b.b, r.bottom); } else rows.set(k, { l: r.left, t: r.top, r: r.right, b: r.bottom });
@@ -13786,7 +13843,7 @@ function rwRects(els) {
 function rwPaint() { if (!rwPaint.raf) rwPaint.raf = requestAnimationFrame(rwDraw); }
 function rwDraw() {
   rwPaint.raf = 0;
-  const glow = [...document.querySelectorAll(".rwglow")], rings = rwRects(glow), lock = rwLock.on && rwLock.here;
+  const fl = faceLockOn(), glow = fl ? [] : [...document.querySelectorAll(".rwglow")], rings = rwRects(glow), lock = fl || (rwLock.on && rwLock.here);
   let lay = $("rwlay"), dim = $("rwdim");
   document.body.classList.toggle("rwlocked", lock);
   if (!rings.length && !lock) { if (lay) lay.remove(); if (dim) dim.remove(); return; }
@@ -13795,7 +13852,8 @@ function rwDraw() {
   if (lock) {
     if (!dim) { dim = document.createElementNS(NSV, "svg"); dim.id = "rwdim"; dim.innerHTML = '<path fill-rule="evenodd"/>'; document.body.append(dim); }
     dim.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const see = rwRects(rwList(rwLock.see ? rwLock.see() : null).filter(Boolean).flatMap(n => n.classList && n.classList.contains("cell") ? [n] : [n])).map(b => ({ x: Math.max(-2, b.x), y: Math.max(-2, b.y), w: Math.min(W + 4, b.w), h: Math.min(H + 4, b.h) }));
+    dim.style.zIndex = fl && document.querySelector(".lead") ? "58" : "";  // v155: over a lesson screen too
+    const see = rwRects(rwList(fl ? faceSee() : rwLock.see ? rwLock.see() : null).filter(Boolean).flatMap(n => n.classList && n.classList.contains("cell") ? [n] : [n])).map(b => ({ x: Math.max(-2, b.x), y: Math.max(-2, b.y), w: Math.min(W + 4, b.w), h: Math.min(H + 4, b.h) }));
     dim.firstChild.setAttribute("d", `M0 0H${W}V${H}H0Z` + [...rings, ...see].map(rr).join(""));
   } else if (dim) { dim.remove(); dim = null; }
   if (rings.length) {
@@ -13812,8 +13870,15 @@ function rwFlash() {
   const g = document.querySelector("#peek .gbub") || (sayNow && sayNow.querySelector(".gbub")); if (g) { g.classList.remove("gflash"); void g.offsetWidth; g.classList.add("gflash"); feel("hold"); }
 }
 function rwBlock(e) {
+  if (faceLockOn()) {  // v155: the face lesson: only her face (and the start screen) take a tap
+    const t = e.target; if (!t || !t.closest || t.closest(".gfw, #guideDock, #splash, #setup, .fhint2")) return;
+    e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if (e.type === "click") { const g = (faceLesson.bub) || (sayNow && sayNow.querySelector(".gbub")); if (g) { g.classList.remove("gflash"); void g.offsetWidth; g.classList.add("gflash"); } else faceHint(); feel("hold"); }
+    return;
+  }
   if (!rwLock.on || !rwLock.here || rwBlock.off || faceLesson.step === 1 || faceLesson.step === 2) return;
   const t = e.target; if (!t || !t.closest) return;
+  if (!appClear() || t.closest("#splash, #setup")) return;  // v155: never in the way of the start screen
   if (t.closest(".gsays .gchips, .rwsaid, .rwglow, #rwcancel")) return;
   if (t.closest(".gsays") && !t.closest(".gface, .gfw")) return;  // her bubble itself (not her face) is fine
   if (rwLock.allow && rwLock.allow(t)) return;
@@ -13854,7 +13919,7 @@ function readerWalk(again, from) {
   const stop = () => { readerWalk.on = false; clearInterval(readerWalk.t); document.removeEventListener("click", onClick, true); rwLock.on = false; rwLock.here = false; rwGlowOff(); lineOff(); };
   const meta = () => ({ title: "Reading tour", n: Math.min(i + 1, RW_STEPS.length), N: RW_STEPS.length, cancel: readerWalk.cancel });
   readerWalk.cancel = () => {  // v154 (David): close everything the tour opened, mark it seen, then the return rule
-    const k = (RW_STEPS[i] || {}).k, wasPy = i > RW_STEPS.findIndex(s => s.k === "rw_py") && k !== undefined; stop(); store.set("radical-walk-reader", true);
+    const k = (RW_STEPS[i] || {}).k, wasPy = i > RW_STEPS.findIndex(s => s.k === "rw_py") && k !== undefined; stop(); store.set("radical-walk-reader", true); store.set("radical-walk-rwadd", true);  // v155: Cancel covers its ＋ Add step too
     rwBlock.off = true;
     try {
       if (typeof reading !== "undefined" && reading) stopReading();
@@ -13876,7 +13941,7 @@ function readerWalk(again, from) {
     if (said === i && st.done && st.done()) return next();
     if (said === i && st.click && clicked && clicked.closest && clicked.closest(st.click)) return next();
     if (said === i && st.reset && st.reset()) { i = Math.max(0, i - 1); store.set("radical-rw-step", i); said = -1; rwGlowOff(); lineOff(); return; }
-    const here = (st.on === "word" ? !$("wordScreen").hidden : inReader()) && !document.querySelector(".lead, .sheet") && !markMode && !(faceLesson.step === 1 || faceLesson.step === 2);  // v154: her face lesson goes first
+    const here = appClear() && (st.on === "word" ? !$("wordScreen").hidden : inReader()) && !document.querySelector(".lead, .sheet") && !markMode && !(faceLesson.step === 1 || faceLesson.step === 2);  // v154: her face lesson goes first
     rwLock.on = true; rwLock.here = here; rwLock.allow = t => (st.allow && st.allow(t)) || (st.click && rwIn(t, st.click)) || (st.on === "word" && rwIn(t, "#wordBack")); rwLock.see = st.see || null;
     if (!here) { if (said === i) { said = -1; rwGlowOff(); } lineOff(); rwPaint(); return; }  // leaving pauses it (and closes her line); coming back picks up here
     if (st.skip && st.skip()) return next();
@@ -13939,16 +14004,24 @@ function readWalk2(then) {
 }
 // One place starts walk 1: a text showing in the reader (never one you've already finished; v152, David)
 function walkCheck() {
-  if (!todayReady || !guideOn() || !inReader() || readWalk2.on) return;
-  const h = curHist(); if (h && h.fin) { rwAddStep(); return; }
-  if (!store.get("radical-walk-reader", false)) { readerWalk(); return; }
-  rwAddStep();
+  if (!todayReady || !guideOn() || readWalk2.on || readerWalk.on || rwAddStep.on) return;
+  if (tab !== "readScreen" || stack.length) return;
+  if (!appClear()) { clearTimeout(walkCheck.t); walkCheck.t = setTimeout(walkCheck, 1500); return; }  // v155: wait for the start screen to go
+  const has = inReader(), h = has ? curHist() : null;
+  const rDone = store.get("radical-walk-reader", false), r2Done = store.get("radical-walk-read2", false);
+  // v155 (David): the Read tour is offered, never forced. A tour already under way (you said Show me) picks up where it was.
+  if (has && !rDone && store.get("radical-rw-step", 0) > 0) { readerWalk(); return; }
+  if (has && h && h.fin) { rwAddStep(); return; }
+  if (!rDone) { offerTour("read", "the Read tab", () => { if (inReader()) readerWalk(); else readWalk2(); }, () => { store.set("radical-walk-reader", true); store.set("radical-walk-read2", true); store.set("radical-walk-rwadd", true); }); return; }
+  if (!has && !r2Done) { offerTour("read2", "", () => readWalk2(), () => store.set("radical-walk-read2", true), "Want a quick tour of adding your own text?"); return; }
+  if (has) rwAddStep();
 }
 function tonesScreen() {
   const T = tonesState(), o = leadScreen("tones"), ma = TONE_MA(), say = c => { try { speak(c); } catch (e) {} };
   const body = el("div", "tonesbody"); o.append(el("h2", "leadh", "The four tones"), body);
   const bubble = gSpeech(guide().key, esc(gLine(T.met ? "tonedrill" : "tonesintro")), "", "md"); o.insertBefore(bubble, body);
   const line = t => { const sy = bubble.querySelector(".gsay"); if (sy) gType(sy, esc(t)); };
+  setTimeout(() => faceLessonBub(bubble), 600);  // v155: her face lesson, if this is the first face you meet
   const meet = i => {
     body.replaceChildren();
     if (i === 4) {  // v151 (David): the neutral tone, a fifth short screen (not in the drill)
@@ -13972,7 +14045,7 @@ function tonesScreen() {
       if (i >= q.length) {
         const S = tonesState(); S.day = localDay(); if (right === q.length) S.pass = true; store.set("radical-tones", S);
         line(gLine(right === q.length ? "tonepass" : "tonemore"));
-        body.append(el("div", "tonescore", `<b>${right} of ${q.length}</b><span>right</span>`), btn(`‹ ${dlName()}`, "btn wide", () => { o._close(); todayJust = "tones"; openToday(); }));
+        planChanged(); body.append(el("div", "tonescore", `<b>${right} of ${q.length}</b><span>right</span>`), taskEnd("tones", f => { o._close(); f(); }));  // v155: the small list and Next
         body.append(btn("All the tones, any time: Mandarin basics ›", "linkbtn", () => { o._close(); openBasics("tones"); }));  // v151 (David): tap and come back
         planChanged(); return;
       }
@@ -14168,9 +14241,8 @@ function readDone(fromEnd) {
   const dR = dataSay(dataReadDone(h));  // v153
   o.append(el("h2", "leadh center", readLeft.length ? "Story finished!" : "Reading done"), gSpeech(guide().key, esc(rline + (dR ? " " + dR : ""))));
   const tiles = el("div", "leadtiles"); [[t.w || 0, "words read"], [t.n || 0, "words saved"], [mins, "minutes"]].forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${num(v)}</b><span>${l}</span>`))); o.append(tiles);
-  const p = planNow(), nx = p.items.find(x => !x.done), go = el("div", "leadgo"), toToday = () => { todayJust = p.items.find(x => x.done && READ_ROWS.includes(x.k)) ? (p.items.find(x => x.done && READ_ROWS.includes(x.k)) || {}).k : ""; o._close(); openToday(); };
-  if (nx) { go.append(el("div", "nextup", `<span class="eyebrow">Next on the list</span><b>${esc(nx.t)}</b><small>${esc(nx.s || "")}</small>`), btn(nx.k === "cards" ? "Start the cards" : "Go", "btn wide", () => { o._close(); doRow(nx); }), btn(`‹ ${dlName()}`, "btn ghost wide", toToday)); }
-  else go.append(btn(`‹ ${dlName()}`, "btn wide", toToday));
+  const p = planNow(), go = el("div", "leadgo"), rk = (p.items.filter(x => x.done && READ_ROWS.includes(x.k)).pop() || {}).k || "";
+  go.append(taskEnd(rk, f => { o._close(); f(); }));  // v155: the small list and Next
   o.append(go); inkify(o);
 }
 // The whole book, finished: lots of praise
@@ -14188,17 +14260,19 @@ function bookDone(h) {
 // v151 (David): the daily goal is ONE celebration: the gold label, confetti drifting down from the top (~1.5s, never
 // sprayed from her face), her line, and she blinks fast with excitement for about 4 seconds. Nothing blocks, nothing to tap.
 let gExcited = 0;
-function goalCelebrate() {
+// v155 (David: "Confetti and harp should be there all the time. It's addictive."): every part of the day bursts; only
+// the words say which part: "Cards done! Reading next." / "Reading done! Cards next.", and the whole day "Daily goal completed"
+function goalCelebrate(label) {
   play("today"); feel("goal"); gExcited = Date.now() + 4000;
-  const line = gLine("goalday");
+  const line = label ? "" : gLine("goalday"); label = label || "Daily goal completed";
   if (!gCalm()) {
     const layer = el("div", "gcel"); layer.setAttribute("aria-hidden", "true");
     const cols = ["var(--gold2)", "var(--gold1)", "var(--on,#3DDC97)", "var(--cinnabar)", "var(--accent)", "#fff"];
     for (let i = 0; i < 54; i++) { const c = el("i", "gconf"); c.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--dx:${Math.round(Math.random() * 80 - 40)}px;--fall:${Math.round(innerHeight * (.45 + Math.random() * .35))}px;--r:${Math.round(Math.random() * 540 - 270)}deg;--t:${(1.3 + Math.random() * .7).toFixed(2)}s;--d:${(Math.random() * .4).toFixed(2)}s;background:${cols[i % cols.length]}`; layer.append(c); }
-    layer.append(el("b", "gcellabel", "Daily goal met"));
+    layer.append(el("b", "gcellabel", esc(label)));
     document.body.append(layer); setTimeout(() => layer.remove(), 3400);
-  } else toast("Daily goal met", 2500, true);
-  setTimeout(() => gsay(esc(line), { key: "goal" }), 500);
+  } else toast(esc(label), 2500, true);
+  if (line) setTimeout(() => gsay(esc(line), { key: "goal" }), 500);
 }
 // v151 (David): a scroll hint. When a screen, sheet or lead page opens with more below, a thin bar on the right shows
 // for about 1.5 seconds (like iOS flashing its own indicator, which a web page can't call), and a soft fade sits at the
@@ -14352,6 +14426,23 @@ function startRound() {
   const nx = items.find(x => !(rs.done || []).includes(x.id)); if (nx) doRoundItem(nx); else openToday();
 }
 // The finish screen of a session started from Today (the tag in todayRun)
+// v155 (David): every task on her list ends the same way: a small copy of her list with the task just done ticking off,
+// and one big Next to the next task. A tap on the small list opens the whole list. The last task: See you tomorrow.
+// leave(fn) closes the screen you're on, then runs fn.
+function taskEnd(k, leave) {
+  const p = planNow(), wrap = el("div", "tend"), was = todayJust; todayJust = k;
+  const list = planList(p, true); todayJust = was;
+  const nx = p.items.find(x => !x.done), i = nx ? p.items.indexOf(nx) : -1;
+  if (i >= 0 && list.children[i]) list.children[i].classList.add("nx");
+  list.querySelectorAll("button").forEach(b => { b.tabIndex = -1; b.onclick = null; });
+  const mini = el("div", "tmini"); mini.setAttribute("role", "button"); mini.tabIndex = 0; mini.setAttribute("aria-label", `Open ${dlName().replace(/<[^>]+>/g, "")}`);
+  mini.append(el("div", "tmhead", `<span>${dlName()}</span><b>${p.items.filter(x => x.done).length}/${p.items.length}</b>`), list, el("div", "tmnote", "Tap the list to open it"));
+  mini.onclick = () => leave(() => { todayJust = k; openToday(); });
+  const go = nx ? btn(`Next: ${esc(nx.t)} ›`, "btn wide tnext", () => leave(() => doRow(nx))) : btn("See you tomorrow ✓", "btn wide tnext", () => leave(() => { todayJust = k; openToday(); }));
+  go.insertAdjacentHTML("beforeend", `<small>${esc(nx ? nx.s || "" : "Day done")}</small>`);
+  wrap.append(mini, go); inkify(wrap);
+  return wrap;
+}
 function todayFinish(ended, acts, fin, missed = []) {
   const tag = todayRun; todayRun = null; if (!tag) return false;
   if (!ended && tag.startsWith("r:")) roundMark(tag.slice(2));
@@ -14366,20 +14457,11 @@ function todayFinish(ended, acts, fin, missed = []) {
   const dA = dataSay(dataAfter());  // v153: a real fact about today
   h.after(gSpeech(guide().key, esc(gLine(pct >= .7 ? "cardsdone" : pct >= .4 ? "cardsdone_mid" : "cardsdone_rough", { n: rDone }) + (dA ? " " + dA : ""))));
   acts.replaceChildren();
-  const p = planNow(), nx = p.items.find(x => !x.done && x.k !== "cards");
-  if (p.all || !nx) {
-    h.textContent = p.all ? "Day done" : "Cards done";
-    if (p.all) {  // v141: Day done lists the round's items (reading first), not just seals
-      const back = f => { history.back(); setTimeout(f, 80); };
-      fin.querySelector(".glrow").after(roundsBox(roundState(), back));
-      acts.append(btn(`‹ ${dlName()}`, "btn ghost wide", toToday));
-    } else acts.append(btn(`‹ ${dlName()}`, "btn wide", toToday));
-  } else {
-    const nb = el("div", "nextup", `<span class="eyebrow">Next on the list</span><b>${esc(nx.t)}</b><small>${esc(nx.s || "")}</small>`);
-    acts.append(nb, btn(nx.k === "addpage" ? `Add page ${nx.n}` : "Read it now", "btn wide", () => { history.back(); setTimeout(() => doRow(nx), 80); }));
-  }
+  const p = planNow(), back = f => { history.back(); setTimeout(f, 80); };
+  h.textContent = p.all ? "Day done" : "Cards done";
+  acts.append(taskEnd("cards", back));  // v155: the small list and Next
+  if (p.all) fin.querySelector(".glrow").after(roundsBox(roundState(), back));  // v141: more rounds, if you want them
   if (missed.length) acts.append(btn(`Go over missed (${missed.length})`, "btn ghost wide", () => { history.back(); setTimeout(() => openLook(missed), 60); }));
-  if (!p.all && nx) acts.append(btn(`‹ ${dlName()}`, "btn ghost wide", toToday));
   signAsk(fin);  // v150
   return true;
 }
@@ -14409,7 +14491,7 @@ function openToday(auto, keepBack) {
   if (!keepBack) todayBack = null; sayClear(); if (tab === "readScreen") saveScroll();
   store.set("radical-today-seen", localDay()); courseRoll().then(() => {
     stack.length = 0; endSession(); if (reading) stopReading();
-    tab = "todayScreen"; showOnly("todayScreen"); todayOpenNow = true; document.querySelectorAll("[data-tab]").forEach(b => b.removeAttribute("aria-current"));
+    tab = "todayScreen"; showOnly("todayScreen"); todayOpenNow = true; document.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === "todayScreen" ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     $("todayScreen").classList.remove("folding"); renderToday(); todayJust = ""; $("todayScreen").scrollTop = 0; paintDock();
     dockDot(false);
   });
@@ -14499,6 +14581,11 @@ function planList(p, quiet) {
     const icon = { tones: "聲", cards: "練", lesson: "課", lstory: "故", story: "故", lvstory: "故", pick: "探", wait: "探", did: "讀", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
     b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b>${esc(x.t)}</b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="trbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${x.done ? "✓" : x.add ? "＋" : "›"}</i>`;
     b.onclick = () => doRow(x); list.append(b);
+    if (x.k === "tones" && !x.done && !quiet) {  // v155 (David): skip it if you know your tones already
+      const k = el("span", "tknow", "I already know this"); k.setAttribute("role", "button"); k.tabIndex = 0;
+      k.onclick = e => { e.stopPropagation(); const S = tonesState(); S.met = true; S.pass = true; S.day = localDay(); store.set("radical-tones", S); todayJust = "tones"; planChanged(); renderToday(); };
+      b.querySelector(".tt").append(k);
+    }
     if (x.k === "cards" && p.ws && p.ws.size && !quiet) list.append(wordsDrop(p));
   });
   return list;
@@ -14562,6 +14649,17 @@ function tallyTiles() {
   return g;
 }
 // The plan just got done: once a day, a burst; on day one, after it, the pay ask (never mid-card)
+const PART_NAME = x => !x ? "" : x.k === "cards" ? "Cards" : READ_ROWS.includes(x.k) || x.k === "lstory" ? "Reading" : x.k === "lesson" ? "Your lesson" : x.k === "tones" ? "The tones" : x.t;
+function partDoneOnce(p) {
+  const d0 = localDay(), had = store.get("radical-part-burst", {}), mark = had.day === d0 ? had : { day: d0 };
+  const parts = [["cards", x => x.k === "cards", "Cards"], ["read", x => READ_ROWS.includes(x.k) || x.k === "lstory", "Reading"]];
+  for (const [k, f, name] of parts) {
+    const xs = p.items.filter(f); if (!xs.length || !xs.every(x => x.done) || mark[k]) continue;
+    mark[k] = 1; store.set("radical-part-burst", mark);
+    const nx = p.items.find(x => !x.done && !f(x)) || p.items.find(x => !x.done);
+    setTimeout(() => goalCelebrate(`${name} done!${nx ? ` ${PART_NAME(nx)} next.` : ""}`), 400); return;
+  }
+}
 function planDoneOnce() {
   const d = localDay(); if (store.get("radical-plan-done", "") === d) return;
   store.set("radical-plan-done", d);
@@ -14579,6 +14677,7 @@ function planChanged(reset) {
   paintDock();
   const p = planNow();
   { const ds = store.get("radical-days", {}), d0 = localDay(), pf = p.items.length ? Math.round(p.items.filter(x => x.done).length / p.items.length * 100) / 100 : 0; if (((ds[d0] || {}).pf || 0) !== pf && (pf || ds[d0])) { ds[d0] = { ...(ds[d0] || {}), pf }; store.set("radical-days", ds); } }  // v151: how much of her list is done (the calendars fill to it)
+  if (!p.all) partDoneOnce(p);  // v155: a part of the day (cards, reading) bursts too, and names what's next
   if (p.all && store.get("radical-plan-done", "") !== localDay()) { if ($("reviewScreen").hidden) dockDot(true); planDoneOnce(); }  // v140: mid-session too (card 10 of 30: met, and you keep going)
   if (roundReading && roundReading.id !== "review") { const rr = roundReading, now = rr.hid ? readToday(rr.hid) : (store.get("radical-days", {})[localDay()] || {}).w || 0; if (now - rr.w0 >= Math.min(60, readGoal() / 2)) { roundReading = null; roundMark(rr.id); } }
 }
@@ -14612,27 +14711,51 @@ function dockPlace() {
   else { d.style.bottom = ""; if (bar) bar.classList.remove("hasdock"); }
 }
 // v152 (David): the face lesson comes the very first time her corner face shows, on any screen (once ever)
+// v155 (David: "one binary switch"): radical-face-lesson false -> the first time her face shows in anything you do (her
+// corner face, or her big face on a lesson screen like the tones), the lesson runs with the screen locked: everything dims
+// but her face, and only her face takes a tap. Then the switch flips to true. No giving up while it waits.
+const faceLockOn = () => (faceLesson.step === 1 || faceLesson.step === 2) && !!faceLesson.lock;
+const faceSee = () => [document.querySelector(".gsays .gfw"), $("guideDock"), faceLesson.bub && faceLesson.bub.querySelector(".gfw"), faceLesson.bub && faceLesson.bub.querySelector(".fhint2")].filter(n => n && !n.hidden && n.getClientRects().length);
+faceLesson.paint = () => { rwPaint(); clearInterval(faceLesson.pt); faceLesson.pt = setInterval(() => { rwPaint(); if (!faceLockOn()) clearInterval(faceLesson.pt); }, 300); };
+faceLesson.end = () => { faceLesson.step = 3; faceLesson.lock = false; faceLesson.bub = null; store.set("radical-face-lesson", true); clearTimeout(faceLesson.to); rwPaint(); };
+function faceLessonBub(row) {
+  if (faceLesson.step || store.get("radical-face-lesson", false) || !guideOn()) return false;
+  const bub = row && row.querySelector(".gbub"), f = bub && bub.querySelector(".gfw"), sy = bub && bub.querySelector(".gsay"); if (!f || !sy) return false;
+  faceLesson.step = 1; faceLesson.lock = true; faceLesson.bub = bub; const keep = sy.innerHTML;
+  const hint = el("div", "fhint2", "Tap me to bring me back"); hint.hidden = true; bub.append(hint);
+  f.classList.add("gtap"); f.setAttribute("role", "button");
+  gType(sy, esc(gLine("facelesson"))); faceLesson.paint();
+  const h = e => {
+    if (faceLesson.bub !== bub) return; e.stopPropagation(); e.preventDefault(); feel("tap");
+    if (faceLesson.step === 1) { faceLesson.step = 2; bub.classList.add("gmin"); hint.hidden = false; faceLesson.paint(); return; }
+    if (faceLesson.step === 2) { bub.classList.remove("gmin"); hint.remove(); f.removeEventListener("click", h, true); faceLesson.end(); gType(sy, esc(gLine("faceback"))); setTimeout(() => { if (sy.isConnected) gType(sy, keep); }, 3500); faceLesson.release(); }
+  };
+  f.addEventListener("click", h, true);
+  return true;
+}
 function faceLesson() {
   if (faceLesson.step || store.get("radical-face-lesson", false) || !guideOn() || sayNow) return;
   const d = $("guideDock"); if (!d || d.hidden) return;
-  faceLesson.step = 1;
+  if (document.getElementById("splash") || document.getElementById("setup")) { clearTimeout(faceLesson.t); faceLesson.t = setTimeout(faceLesson, 1500); return; }
+  faceLesson.step = 1; faceLesson.lock = true; faceLesson.paint();
   gsay(esc(gLine("facelesson")), { key: "facelesson", ms: 864e5, list: false, anyScr: true, onFace: () => { if (sayNow) sayNow._done(true); faceLesson.step = 2; faceHint(); faceLesson.wait(); } });
   // never in the way: untapped, she lets it go after a while (and tries again on a later screen); held lines then show
-  clearTimeout(faceLesson.to); faceLesson.to = setTimeout(() => { if (faceLesson.step !== 1) return; if (sayNow && sayNow._key === "facelesson") sayNow._done(true); faceLesson.step = 0; faceLesson.release(); }, 15000);
 }
 faceLesson.release = () => { const h = faceLesson.held; faceLesson.held = null; if (h && faceLesson.heldScr === sayScr()) gsay(h[0], h[1]); };
-faceLesson.wait = () => { clearTimeout(faceLesson.to); faceLesson.to = setTimeout(() => { if (faceLesson.step !== 2) return; faceLesson.step = 3; store.set("radical-face-lesson", true); faceHint(true); faceLesson.release(); }, 12000); };
+faceLesson.wait = () => { clearTimeout(faceLesson.to); faceLesson.paint(); };  // v155: locked, so it waits for your tap
 function dockTap() {
   feel("tap"); dockDot(false);
-  if (faceLesson.step === 2) { faceLesson.step = 3; store.set("radical-face-lesson", true); faceHint(true); gsay(esc(gLine("faceback")), { key: "facelesson", list: false });
+  if (faceLesson.step === 2) { faceLesson.end(); faceHint(true); gsay(esc(gLine("faceback")), { key: "facelesson", list: false });
     clearTimeout(faceLesson.to); faceLesson.release(); return; }
   if (faceLesson.step === 1 && sayNow && sayNow._key === "facelesson") { sayNow._done(true); faceLesson.step = 2; faceHint(); faceLesson.wait(); return; }
   if (sayNow && (sayNow._modal || sayNow._lock)) { if (sayNow._flash) sayNow._flash(); return; }  // v152: a question waits for its answer; v154: so does a tour
-  if (sayNow) { sayNow._done(true); return; }  // v151: a tap on her face tucks whatever she's saying (a walk too)
+  if (sayNow) { const of = sayNow._onFace; sayNow._done(true); if (of) of(); return; }  // v151: a tap on her face tucks whatever she's saying (a walk too)
   const fb = $("revBar") && $("revBar").querySelector(".gfeed.tucked");
   if (!$("reviewScreen").hidden && fb) { untuck(fb); if (fb._onUntuck) fb._onUntuck(); return; }
   const wk = gWalk.open; if (wk && wk.scr === sayScr() && !store.get("radical-walk-" + wk.key, false)) { gWalk(wk.key, wk.lines, wk.o); return; }
   if (dockTap.custom && dockTap.custom()) return;
+  { const ip = introOnce.pend; if (ip && ip.scr === sayScr() && !store.get("radical-walk-in_" + ip.key, false)) { introOnce.pend = null; store.set("radical-walk-in_" + ip.key, true);
+    const kind = ip.key === "word" && !(wordState && findWord(wordState.word)) ? "in_word_add" : "in_" + ip.key; faceSay(esc(gLine(kind))); return; } }  // v155: her first-visit line, on your tap
   if (faceNews && faceNews.scr === sayScr()) { const l = faceNews.fn(); if (l) { faceSay(l); return; } }  // v152: news on this screen (the quiz, a lesson)
   if (lastSaid && lastSaid.scr === sayScr()) { faceSay(lastSaid.html, lastSaid.chips); return; }  // v151: her last line on this screen
   faceSay();
