@@ -360,7 +360,10 @@ module.exports = async (req, res) => {
   }
   const user = await account.userOf(req); clock("auth");
   // Signed out (v41): only the things a newcomer taps for, and only a few (see account.anonTake).
-  const anon = !user && !!req.headers["x-radical-anon"] && ANON_ACTIONS.has(body.action);
+  // v152 (David): full cards signed out too. A stored or pre-built card is free; a missing card for a word on the
+  // 5,000 list is made free (rate 0, from the signed-out pool's daily ceiling); any other word still needs sign-in.
+  const anonCard = !user && body.action === "card";
+  const anon = !user && (anonCard || !!req.headers["x-radical-anon"] && ANON_ACTIONS.has(body.action));
   if (!user && !anon) return res.status(401).json({ error: "Sign in first (Settings, Account).", signin: true });
   const who = user ? user.id : "anon", today = account.dayOf(req);
   try {
@@ -509,7 +512,7 @@ module.exports = async (req, res) => {
   if (!process.env.ANTHROPIC_API_KEY) {
     return res.status(500).json({ error: "No API key on the server. Add ANTHROPIC_API_KEY in Vercel, Settings, Environment Variables, then redeploy." });
   }
-  if (anon && !(await account.anonTake(req, today))) return res.status(429).json({ error: "Sign in to keep going.", signin: true });
+  if (anon && !anonCard && !(await account.anonTake(req, today))) return res.status(429).json({ error: "Sign in to keep going.", signin: true });
   // v61: after the trial, AI needs Radical. v63: paid and trial accounts have an allowance (api/_pay.js); before
   // launch a daily safety stop per person (owners none, signed-out use shares one pool). Both are checked only when
   // the AI is really asked: a stored answer costs nothing, so it's given even past the limit. Every AI call is logged
@@ -616,6 +619,7 @@ module.exports = async (req, res) => {
       else {
         // v64: a word on the 5,000 list costs the first learner nothing, and its card counts as pre-built
         const listed = answers.onList(rk, word); if (listed) rate = 0;
+        if (!user && !listed) return res.status(401).json({ error: "Sign in and I'll make this word's full card.", signin: true });
         card = await makeCard(word, body.t);
         if (!card) return res.status(502).json({ error: "The answer wasn't readable. Try again." });
         cardExamples(card); await answers.put("card", `${rk}|${word}`, card, listed ? { pre: true } : {});
