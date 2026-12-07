@@ -1688,10 +1688,16 @@ body.marking #reader .cell{cursor:crosshair}body.marking #reader{outline:2px das
 .gdock .gcue{display:none}.gdock.cue{filter:drop-shadow(0 0 10px var(--gold2))}.gdock.cue .gcue{display:inline-flex;position:absolute;left:-30px;top:6px;gap:3px;padding:5px 7px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 .gdock .gcue i{width:5px;height:5px;border-radius:50%;background:var(--gold2);animation:gdot 1.2s infinite ease-in-out}.gdock .gcue i:nth-child(2){animation-delay:.15s}.gdock .gcue i:nth-child(3){animation-delay:.3s}
 /* v151 */
-.rwglow{outline:2px solid var(--gold2)!important;outline-offset:3px;border-radius:8px;animation:rwglow 1.6s ease-in-out infinite}
-@keyframes rwglow{50%{box-shadow:0 0 18px color-mix(in srgb,var(--gold2) 70%,transparent)}}
-@media (prefers-reduced-motion:reduce){.rwglow{animation:none}}
-.cell.rwglow{outline-offset:0;border-radius:4px}
+#peek .rwglow{outline:2px solid var(--gold2);outline-offset:2px;box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 60%,transparent)}
+.rwglow{}  /* v154: the ring is drawn on #rwlay, one per word (or per row), never a box per character */
+#rwlay,#rwdim{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+#rwdim{z-index:53}#rwdim path{fill:color-mix(in srgb,#000 45%,transparent)}
+#rwlay{z-index:54}.rwring{fill:none;stroke:var(--gold2);stroke-width:2;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold2) 60%,transparent));animation:rwglow 1.6s ease-in-out infinite}
+@keyframes rwglow{50%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--gold2) 80%,transparent))}}
+@media (prefers-reduced-motion:reduce){.rwring{animation:none}}
+body.rwlocked .peek{z-index:56}
+.wtitle{font-family:var(--font-ui);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin:0 0 4px}
+.rwsaid .rwcx{margin-top:8px}.gsays.tappable .gbub{cursor:pointer}
 .gchip.gogreen{background:var(--jade);color:#0B1A14;border-color:transparent;font-weight:700}
 .ptpic{margin-top:10px;padding:10px;gap:8px;font-size:.9rem}.ptpic .suring{width:34px;height:34px}
 .sumenu span.gold{outline:2px solid var(--gold2);box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 45%,transparent)}
@@ -2133,7 +2139,6 @@ rect.tbar.sel{fill:var(--gold2)}
   <div class="inner">
     <div class="topbar"><button type="button" class="back" data-back>Back</button><button type="button" class="topbrand" aria-label="Radical: back to the top"><svg class="brandMark" viewBox="0 0 1024 1024" aria-hidden="true"></svg><b>Radical</b></button><span class="spacer gearslot"><button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button></span></div>
     <h3 class="sec tabsec"><span lang="zh" class="uizh">導</span>Show me around</h3>
-    <p class="note">Pick any tour. Each one plays right now, and Back brings you here.</p>
     <div id="aroundList" class="aroundlist"></div>
   </div>
 </section>
@@ -2481,7 +2486,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v153";
+const APP_VERSION = "v154";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -9457,6 +9462,7 @@ async function resumeSession() {
 // Flash cards for a hand-picked set of words (from the selection bar), shuffled, schedule ignored for choosing.
 let lastSet = null;  // the settings of the session that's running, for "Another N" (null: a hand-picked set)
 async function openReviewWith(ws, run = null) {
+  tourCard.on = ws.length > 0 && ws.every(w => w._tour);  // v154: a tour card's finish goes back to Show me around
   if (!payOk("cards")) return;
   pathRun = run;
   noListen = false; lastSet = null; curHow = revHow; rq = ws.slice(); for (let i = rq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rq[i], rq[j]] = [rq[j], rq[i]]; }
@@ -9466,6 +9472,7 @@ async function openReviewWith(ws, run = null) {
   showFront();
 }
 async function openReview(mode = "today", count = "all", again) {
+  tourCard.on = false;
   if (!payOk("cards")) return;
   curHow = revHow; if (!again) noListen = false; pathRun = null;
   lastSet = { mode, count }; stampUsed(); rq = buildQueue(mode, count, curHow); if (mode === "today") { lockToday(rq); listenFirst(rq); } drecNote.at = Date.now(); rDone = 0; revHist = []; rScore = newScore(); scoreShown = null;
@@ -9650,7 +9657,7 @@ function revBar(label, flipLabel, flipIcon, onFlip, actions, cls, sub) {
 }
 function showFront() {
   { const keep = sayQ.filter(x => !["ctip", "coach", "trace"].includes(x.key)); sayQ.length = 0; sayQ.push(...keep); }
-  if (sayNow && ["ctip", "coach", "trace"].includes(sayNow._key)) sayNow._done(true);
+  if (sayNow && ["ctip", "coach", "trace", "face"].includes(sayNow._key)) sayNow._done(true);  // v154: a face-tap line was about the last card
   if (rq && !rq.length) try { checkGoalToday(); planChanged(); } catch (e) {}  // v151: the last card is rated: now the day's cards count
   if (rq) rq.slice(0, 2).forEach(w => ensureCard(w).catch(() => {}));  // have the full card ready by the time the answer shows (this one and the next)
   const box = $("revCard"), prog = $("revProg"); box.innerHTML = ""; box.classList.remove("practicing");
@@ -9669,6 +9676,7 @@ function showFront() {
   if (!rq.length) {
     prog.textContent = ""; $("revNum").textContent = ""; $("revBar").replaceChildren(); $("revBar").classList.remove("glow"); $("revPrev").style.visibility = "hidden";
     if (!rDone) { box.append(el("p", "wmean", "Nothing to review right now."), btn("Back to Practice", "btn wide", () => history.back())); return; }
+    if (tourCard.on) { tourCard.on = false; setTimeout(() => { if (stack[stack.length - 1] === "reviewScreen") history.back(); setTimeout(() => { if (stack[stack.length - 1] !== "aroundScreen") openAround(); }, 120); }, 400); return; }  // v154 (David): a tour from Show me around ends back on its list
     // The finish: 完 (finished) draws itself in the lit ink, then the session in one glance, what it earned, what's next.
     const fin = el("div", "finish"), mark = el("div", "finmark");
     const ended = showFront.ended; fin.append(mark, el("h3", "", ended ? "Session ended" : "Session complete")); showFront.ended = false;
@@ -9936,6 +9944,7 @@ function writeFront(w) {
   const box = $("revCard"), word = conv(w.word), chars = [...word].filter(c => !isSlot(c));
   box.append(el("div", "wprompt1", `<span class="bigpy">${pyWordHTML(patternPy(wPinyin(w)))}</span>${sayHTML(w.word, true)}<span class="wm1">${esc(wMeaning(w))}</span>`));
   const slots = el("div", "wslots slim"), slotEls = chars.map(() => slots.appendChild(el("span", "wslot")));
+  if (chars.length < 2) slots.hidden = true;  // v154 (David: an empty box over the pad): the slot row only helps a word of 2+
   const padHost = el("div", "writewrap"), coach = el("p", "coach one");
   box.append(slots, padHost, coach);
   const stats = { strokes: 0, first: 0, hints: 0 };
@@ -9967,7 +9976,7 @@ function writeFront(w) {
   showFront.reveal = reveal;
   // v152 (David): no walk with Next. The first trace and the first from-memory card each get one line under the pad;
   // the training-wheels line comes the first time you switch Strokes on. Later cards: quiet.
-  if (guideOn() && trace && !store.get("radical-coach-trace", false)) { store.set("radical-coach-trace", true); cardLine(esc(gLine("trace"))); }
+  if (guideOn() && trace && !store.get("radical-coach-trace", false)) { store.set("radical-coach-trace", true); cardLine(esc(gLine("trace")), { chips: [[dlChip(), showMeToday]] }); }
   else if (guideOn() && !trace && !store.get("radical-walk-write", false)) { store.set("radical-walk-write", true); cardLine(esc(gLine("cc_write"))); }
   const fill = i => { const ch = chars[i]; slotEls[i].replaceChildren(cache[ch] ? glyphFor(ch, true) : el("span", "plain", esc(ch))); slotEls[i].classList.add("done"); };
   let lead = "", inkSvg = null;
@@ -10024,11 +10033,18 @@ function writeFront(w) {
       }
     }); };
     if (trace) {  // v152 (David): watch it drawn twice, then trace; ↻ Replay stays, while tracing too
-      say("Watch how it's drawn.");
+      // v154 (David): her bubble (when she spoke on this card) follows each stage; else the line under the pad does
+      const stage = (m, k) => { if (guideOn() && box.querySelector(".cardcoach")) { cardLine(esc(gLine(k))); coach.innerHTML = lead.replace(/ · $/, ""); } else say(m); };
+      say("Watch how it's drawn."); if (guideOn() && box.querySelector(".cardcoach")) coach.innerHTML = lead.replace(/ · $/, "");
       const play1 = done => { const demo = svgFor(ch, false, true); demo.setAttribute("class", "inkover tracedemo"); demo.style.cssText = ink.style.cssText; pad.append(demo);
         animate(demo, ch, 1, () => setTimeout(() => { demo.remove(); done(); }, 450)); };
       const rp = btn("↻ Replay", "padwatch padreplay", () => { if (rp.disabled) return; rp.disabled = true; play1(() => { rp.disabled = false; }); }); rp.disabled = true; wrap.append(rp);
-      play1(() => { if (!box.isConnected || revSide) return; say("Once more."); play1(() => { rp.disabled = false; if (!box.isConnected || revSide) return; say("Now trace over it."); startQuiz(); }); });
+      // v154 (David: had to tap Replay; the two plays ran unseen): the first play waits until the pad is on screen and
+      // nothing covers the card (a sheet, a lead page, the app in the background), then a breath
+      const ready = () => { if (!box.isConnected || revSide) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };
+      const go = () => play1(() => { if (!box.isConnected || revSide) return; stage("Once more.", "tr_once"); play1(() => { rp.disabled = false; if (!box.isConnected || revSide) return; stage("Now trace over it.", "tr_now"); startQuiz(); }); });
+      let waited = 0; const wait = () => { if (!box.isConnected || revSide) return; if (ready() || waited > 6000) { setTimeout(() => { if (ready() || waited > 6000) go(); else wait(); }, 500); return; } waited += 200; setTimeout(wait, 200); };
+      wait();
     } else { say("Write it from memory, first stroke first."); startQuiz(); }
   };
   // Show this character: the finished character goes on the pad at once, in its colors, and locks (no ✓, since you didn't
@@ -10223,7 +10239,7 @@ function showBack(w, how, st) {
   if (!quiet) { $("revBar").classList.add("glow"); placeAnswer(); }  // a light sweeps the whole rating bar: your turn
   // v139: all card feedback comes from the guide, in a bubble by her face over the rating bar (fixed lines, filled from the card)
   { const keep = sayQ.filter(x => !["ctip", "coach", "trace"].includes(x.key)); sayQ.length = 0; sayQ.push(...keep); }
-  if (sayNow && ["ctip", "coach", "trace"].includes(sayNow._key)) sayNow._done(true);
+  if (sayNow && ["ctip", "coach", "trace", "face"].includes(sayNow._key)) sayNow._done(true);  // v154: a face-tap line was about the last card
   if (waitAsk) {
     const rl = $("revBar").querySelector(".revbartop .rl"), n = store.get("radical-ask-told", 0), out = !!fbR.rm.out; store.set("radical-ask-told", n + 1);
     const line = esc(gLine(n < 2 ? "askself" : "askself2", { guess: fbR.guess.mean.trim() })) + (out ? " " + esc(gLine("coach_sign")) : "");
@@ -10259,12 +10275,12 @@ function praiseZh(out) {
 const taught = new Set();
 // v152 (David, layout B): her line on a card sits under the boxes you type in, just above the bar. It stays while you
 // type (no chip, nothing to close) and never covers the boxes or the tone buttons. One face: it replaces any other bubble.
-function cardLine(html) {
+function cardLine(html, o = {}) {
   const box = $("revCard"); if (!box || !guideOn() || $("reviewScreen").hidden) return;
   document.querySelectorAll(".gbub.yourturn").forEach(x => x.remove());
   if (sayNow && !sayNow._modal) sayNow._done(true);
   let c = box.querySelector(".cardcoach");
-  if (!c) { c = gBubble(guide().key, "", { size: "sm", cls: "cardcoach" }); const anchor = box.querySelector("form.guess") || box.querySelector(".coach.one"); if (anchor) anchor.after(c); else box.append(c); }
+  if (!c) { c = gBubble(guide().key, "", { size: "sm", cls: "cardcoach", chips: o.chips, done: () => {} }); const anchor = box.querySelector("form.guess") || box.querySelector(".coach.one"); if (anchor) anchor.after(c); else box.append(c); }
   gType(c.querySelector(".gsay"), html, () => { try { kbFit(); } catch (e) {} }); noteSaid(html); paintDock();
 }
 function teachLine(i, n) {
@@ -11392,6 +11408,7 @@ async function pathQuiz(id, C) {
     };
     card.replaceChildren(bigWord(word));
     ask("What does it mean?", fourOf(e.m, near.filter(x => x.m !== e.m).map(x => x.m)), e.m, esc, () => {
+      { const pv = { word, m: e.m }, pl = gFresh(miss ? "quizpartmiss" : "quizpart", pv); setFaceNews(() => esc(pl)); }  // v154 (David): news after part 1 too
       const same = near.filter(x => x.p[ri] !== py && sylls(x.p[ri]).length === sylls(py).length).map(x => x.p[ri]);
       const sw = toneSwap(py), others = [...(sw ? [sw] : []), ...shuffle(same)];
       const opts = [py, ...others.filter((x, k) => x !== py && others.indexOf(x) === k).slice(0, 3)];
@@ -11964,14 +11981,14 @@ function sayHandoff(host) {
   if (!sayNow) return; const plain = !sayNow._chips && sayNow._html; sayQ.length = 0; sayNow._done(true);
   if (plain && host && host.isConnected) sayInto(host, plain);
 }
-function gsay(html, o = {}) {
+function gsay(html, o = {}) {  // v154: a queued line always keeps a screen (a held one came back with scr: undefined)
   if (!guideOn()) { if (!o.chips) toast(html, o.ms || 3000); return; }
   // v152: the face lesson isn't interrupted; a line meanwhile waits and comes after "I'm back"
   if ((faceLesson.step === 1 || faceLesson.step === 2) && o.key !== "facelesson" && !o.modal) { faceLesson.held = [html, { ...o, scr: undefined, anyScr: o.anyScr }]; faceLesson.heldScr = sayScr(); return; }
   if (!o.chips && !sayNow && !o.float) { const host = bubbleHost(); if (host) { sayInto(host, html, o.ms); return; } }
-  if (o.chips) { const pk = $("peek"); if (pk && pk.classList.contains("gpeek") && !pk.hidden && typeof unpick === "function") unpick(); }
+  if (o.chips && !o.keepPeek) { const pk = $("peek"); if (pk && pk.classList.contains("gpeek") && !pk.hidden && typeof unpick === "function") unpick(); }
   if (o.key) { for (let i = sayQ.length - 1; i >= 0; i--) if (sayQ[i].key === o.key) sayQ.splice(i, 1); if (sayNow && sayNow._key === o.key) { sayNow._done(true); } }
-  sayQ.push({ html, scr: sayScr(), ...o }); if (!sayNow) sayNext(); else if (sayNow._t1 && !sayNow._chips) { clearTimeout(sayNow._t1); sayNow._t1 = setTimeout(() => sayNow && sayNow._fade(), 1800); }
+  sayQ.push({ html, ...o, scr: o.scr || sayScr() }); if (!sayNow) sayNext(); else if (sayNow._t1 && !sayNow._chips) { clearTimeout(sayNow._t1); sayNow._t1 = setTimeout(() => sayNow && sayNow._fade(), 1800); }
 }
 function sayNext() {
   let x = sayQ.shift(); while (x && x.scr && !x.anyScr && x.scr !== sayScr()) x = sayQ.shift();  // v152: never on another screen
@@ -11984,11 +12001,13 @@ function sayNext() {
   let chips = x.chips || null;  // v141: no Hide chip; tapping her face closes the bubble
   // v152 (David): every bubble of hers carries her daily list (never twice, not on the list itself or in setup)
   if (x.list !== false && guideOn() && !($("todayScreen") && !$("todayScreen").hidden) && !$("settingsScreen").classList.contains("fromsetup") && !(chips || []).some(c => c[1] === showMeToday || String(c[0]) === dlChip())) chips = [...(chips || []), [dlChip(), showMeToday]];
-  const bub = gBubble(g.key, x.html, { size: "md", chips, done: () => done(true), onFace: x.modal ? () => b._flash && b._flash() : x.onFace || (() => done(true)) });
+  const bub = gBubble(g.key, x.html, { size: "md", chips, done: () => done(true), onFace: x.modal || x.lock ? () => b._flash && b._flash() : x.onFace || (() => done(true)) });
   b.append(bub); b._key = x.key; b._chips = !!x.chips; b._html = x.html; b._scr = x.scr; b._anyScr = !!x.anyScr;
+  const flash = () => { bub.classList.remove("gflash"); void bub.offsetWidth; bub.classList.add("gflash"); feel("hold"); };
+  b._flash = flash; b._lock = !!x.lock;  // v154: a tour line: a face tap flashes it (Cancel is the way out)
+  if (x.tap) { b.classList.add("tappable"); bub.addEventListener("click", e => { if (e.target.closest("button, .gface, .gfw")) return; done(true); x.tap(); }); }  // v154: tap her closing line
   if (x.modal) {  // v152: a question that needs an answer: the page behind dims and waits
     b._modal = true; b.classList.add("modal"); const dim = el("div", "gdim"); dim.setAttribute("aria-hidden", "true");
-    const flash = () => { bub.classList.remove("gflash"); void bub.offsetWidth; bub.classList.add("gflash"); feel("hold"); };
     dim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); flash(); }); dim.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); });
     document.body.append(dim); b._dim = dim; b._flash = flash;
   }
@@ -12007,7 +12026,35 @@ function roomFor(b) {
   if (roomRO) { roomRO.disconnect(); roomRO = null; }
   const set = () => { const h = b && b.isConnected ? Math.ceil(innerHeight - b.getBoundingClientRect().top) + 12 : 0; document.body.classList.toggle("hasbub", h > 0); document.documentElement.style.setProperty("--bubroom", Math.max(0, h) + "px"); };
   set(); if (b && "ResizeObserver" in window) { roomRO = new ResizeObserver(set); roomRO.observe(b); }
+  bubLift(b);
 }
+// v154 (David: her bubble covered the quiz's answer tiles and nobody guesses the page scrolls): when her bubble opens over
+// buttons or boxes, the page scrolls itself so the last one sits just above her; it settles back when she closes.
+function bubLift(b) {
+  const L = bubLift.last; bubLift.last = null; clearInterval(bubLift.t);
+  if (L && !b) { requestAnimationFrame(() => { try { if (L.sc.isConnected && Math.abs(L.sc.scrollTop - L.to) < 4) L.sc.scrollTo({ top: Math.max(0, L.sc.scrollTop - L.dy), behavior: "smooth" }); } catch (e) {} }); return; }
+  if (!b) return;
+  // checked while she's open too, since new controls can appear under her (the quiz's second question)
+  const check = () => {
+    if (!b.isConnected || b._gone) { clearInterval(bubLift.t); return; }
+    if (Date.now() - (bubLift.touched || 0) < 1500) return;  // never fight your own scrolling
+    const lead = [...document.querySelectorAll(".lead")].filter(n => n.isConnected && !n.hidden && n.getClientRects().length).pop();
+    const sc = lead || curScreen(); if (!sc) return;
+    const br = b.querySelector(".gbub") ? b.querySelector(".gbub").getBoundingClientRect() : b.getBoundingClientRect(); if (!br.height) return;
+    let low = 0;
+    sc.querySelectorAll("button, input, textarea, select, [role=button], .pad, .tonebox").forEach(n => {
+      if (b.contains(n) || n.closest("#tabbar, #guideDock, .topbar, .gsays") || !n.getClientRects().length) return;
+      const r = n.getBoundingClientRect(); if (!r.height || r.bottom <= br.top || r.top >= br.bottom || r.top < 40) return;
+      low = Math.max(low, r.bottom);
+    });
+    if (!low) return;
+    const dy = Math.min(Math.ceil(low - br.top + 12), sc.scrollHeight - sc.clientHeight - sc.scrollTop); if (dy < 4) return;
+    const to = sc.scrollTop + dy; sc.scrollTo({ top: to, behavior: "smooth" });
+    bubLift.last = { sc, dy: ((bubLift.last && bubLift.last.sc === sc) ? bubLift.last.dy : 0) + dy, to };
+  };
+  setTimeout(check, 120); bubLift.t = setInterval(check, 450);
+}
+["touchmove", "wheel"].forEach(k => addEventListener(k, () => { bubLift.touched = Date.now(); }, { passive: true, capture: true }));
 const firstName = () => store.get("radical-first-name", "") || (store.get("radical-friends", {}) || {}).first || "";
 const withName = (s, n = firstName()) => n ? s.replace(/\{name\}/g, n) : s.replace(/,? \{name\}/g, "").replace(/\{name\},? ?/g, "");
 // The time-of-day greeting in Chinese (Taiwan or mainland; 晚安 only late at night, since it means good night)
@@ -12899,6 +12946,16 @@ function gLine(kind, vars = {}, fresh) {
   };
   Object.keys(L).forEach(v => Object.assign(LINES[v], L[v]));
 })();
+// ---- v154 (David): her line follows each part of a quiz question and each stage of a trace card; tours end in a line
+(() => {
+  const L = {
+    classic: { quizpart: ["Right, {word} means {m}. Now, how do you say it?", "Yes, {word} is {m}. Now the sound."], quizpartmiss: ["{word} means {m}. Now, how do you say it?", "{word} is {m}. Now the sound."], tr_once: ["Once more. Watch the order of the strokes."], tr_now: ["Now trace over it, one stroke at a time."], tourcard: ["That's how these cards work. Tap here for more tours."] },
+    steady: { quizpart: ["Right, {word} means {m}. Now the sound.", "Correct, {word} is {m}. Now, how is it said?"], quizpartmiss: ["{word} means {m}. Now the sound.", "{word} is {m}. Now, how is it said?"], tr_once: ["Once more. Watch the order."], tr_now: ["Now trace over it, stroke by stroke."], tourcard: ["That's how these cards work. Tap here for more tours."] },
+    cheeky: { quizpart: ["Yep, {word} is {m}. Now say it.", "Nailed it, {word} means {m}. Now the sound."], quizpartmiss: ["{word} is {m}. Now the sound.", "{word} means {m}. Now say it."], tr_once: ["Once more, in case you blinked."], tr_now: ["Your turn. Trace over it."], tourcard: ["That's the card. Tap here for more tours."] },
+    hype: { quizpart: ["Yes! {word} means {m}! Now the sound!", "Right! {word} is {m}! Now, how do you say it?"], quizpartmiss: ["{word} means {m}! Now the sound!", "{word} is {m}! Now, how do you say it?"], tr_once: ["Once more!"], tr_now: ["Now you! Trace over it!"], tourcard: ["That's how these cards work! Tap here for more tours!"] }
+  };
+  Object.keys(L).forEach(v => Object.assign(LINES[v], L[v]));
+})();
 // The daily record (★ lines): per day, each word's [right, missed] and the minutes spent on cards. 45 days kept.
 const DREC = "radical-drec";
 const drec = () => { const r = store.get(DREC, null); return r && typeof r === "object" && !Array.isArray(r) ? r : {}; };
@@ -13210,6 +13267,11 @@ async function courseNear(c, es) {
   return xs.map(x => { const d = dictInfo(x.word); return { w: x.word, p: [d.pinyin || "", d.pinyin || ""], m: d.meaning || "" }; }).filter(x => x.m && x.p[0]);
 }
 const courseDid = (c, step) => !!((c.did || {})[c.lesson] || {})[step];
+// v154 (David): lessons split to your daily word count: under 10 a day, each day meets and quizzes the next N words of
+// the lesson (c.at = words met so far); its story comes after the last part. 10 or more: a whole lesson a day.
+const lessonSize = () => Math.max(1, Math.min(10, dailyMax()));
+const partDone = c => !!c && c.partDay === localDay();
+function coursePart(c, es) { const n = lessonSize(), a = n >= 10 ? 0 : Math.min(c.at || 0, Math.max(0, es.length - 1)); return { a, es: n >= 10 ? es : es.slice(a, a + n) }; }
 function courseMark(step) {
   const c = courseNow(); if (!c) return;
   c.did = c.did || {}; c.did[c.lesson] = { ...(c.did[c.lesson] || {}), [step]: localDay() }; store.set("radical-course", c); planChanged();
@@ -13234,9 +13296,15 @@ async function courseRoll() {
 // Meet then Quiz, on the lesson page; then back to Today
 async function courseWords() {
   const c = courseNow(); if (!c || !payOk("cards")) return;
-  const es = await courseEntries(c); if (!es.length) { gsay("The lesson didn't load. Pull down and I'll try again.", { ms: 4500 }); return; }
-  lessonWords(es); const near = await courseNear(c, es), id = courseName(c);
-  pathMeet(id, { es, title: id, done: () => { courseMark("meet"); pathQuiz(id, { es, near, title: id, done: () => { courseMark("quiz"); lessonDone(id); } }); } });
+  const all = await courseEntries(c); if (!all.length) { gsay("The lesson didn't load. Pull down and I'll try again.", { ms: 4500 }); return; }
+  const { a, es } = coursePart(c, all), last = a + es.length >= all.length, split = es.length < all.length;
+  lessonWords(es); const near = await courseNear(c, all), id = courseName(c) + (split ? ` · words ${a + 1}–${a + es.length}` : "");
+  const fin = () => {
+    if (last) { const k = courseNow(); if (k) { k.at = 0; k.partDay = null; store.set("radical-course", k); } courseMark("meet"); courseMark("quiz"); }
+    else { const k = courseNow(); if (k) { k.at = a + es.length; k.partDay = localDay(); store.set("radical-course", k); planChanged(); } }
+    lessonDone(id);
+  };
+  pathMeet(id, { es, title: id, done: () => { pathQuiz(id, { es, near, title: id, done: fin }); } });
 }
 function lessonDone(id) {
   $("pathTitle").textContent = id; const card = $("pathCard"), box = el("div", "finacts");
@@ -13283,7 +13351,7 @@ function readRows() {
   const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);
   if (c && c.on) {
     rows.push({ k: "lesson", c: { ...c } });
-    if (courseStory(c)) rows.push({ k: "lstory", c: { ...c } });
+    if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
   } else if (nx && nx.day < d) {
     rows.push(nx.row || { k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
   } else if (r && r.book && books.list[r.book] && !books.list[r.book].ended) {
@@ -13394,7 +13462,8 @@ function planNow() {
 }
 function rowState(r) {
   const d = localDay(), x = { ...r, k: r.k };
-  if (r.k === "lesson") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · 10 new words · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") }); }
+  if (r.k === "lesson") { const c = courseNow() || r.c, n = lessonSize(), a = r.c.at || 0, sp = n < 10, b = Math.min(10, a + n);
+    Object.assign(x, { t: sp ? `Lesson ${r.c.lesson} · words ${a + 1}–${b}` : `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · ${sp ? b - a : 10} new word${sp && b - a === 1 ? "" : "s"} · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") || (sp && partDone(c)) }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
   else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) }); }
   else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
@@ -13523,6 +13592,8 @@ function introOnce(key, delay = 700) {
     if (store.get("radical-walk-in_" + key, false)) return; store.set("radical-walk-in_" + key, true);
     // v152 (David): an intro is a plain line that fades (no Got it), and it matches what's on screen
     const kind = key === "word" && !(wordState && findWord(wordState.word)) ? "in_word_add" : "in_" + key;
+    const at = aroundTour && Date.now() - aroundTour.at < 15000 ? aroundTour : null; aroundTour = null;
+    if (at) { gsay(wTitle({ title: at.name }) + esc(gLine(kind)), { key: "intro", ms: 864e5, list: false, tap: () => openAround() }); return; }  // v154: tap her line to go back to the list
     gsay(esc(gLine(kind)), { key: "intro" }); }, delay);
 }
 // ---- v151 (David): the pointer pattern. Wherever she points to a place in the app: her line, a green Go there now
@@ -13636,7 +13707,7 @@ function openAround() {
   go("aroundScreen");
   const box = $("aroundList"); box.replaceChildren();
   const T = [
-    ["Reading, hands on", "Peek, open, sentences, 解 and more", () => { if (!$("src").value.trim()) { toast("Open something to read first, then start this tour."); return; } stack.length = 0; showOnly(tab); setTab("readScreen"); readerWalk(true); }],
+    ["Reading, hands on", "Peek, open, sentences, 解 and more", () => { if (!$("src").value.trim()) { toast("Open something to read first, then start this tour."); return; } stack.length = 0; showOnly(tab); setTab("readScreen"); readerWalk(true, "around"); }],
     ["Read cards", "See a word, type its sound and meaning", () => tourCard("read")],
     ["Write cards", "Write a word from memory", () => tourCard("write")],
     ["Watch and trace", "A word's first Write card", () => tourCard("trace")],
@@ -13647,8 +13718,10 @@ function openAround() {
     ["Settings", "Make it yours", () => { store.set("radical-walk-in_settings", false); openSettings(false); }],
     ["Mandarin basics", "Tones, strokes and sounds", () => openBasics()]
   ];
-  T.forEach(([t, sub, fn]) => { const b = el("button", "arow", `<b>${esc(t)}</b><span>${esc(sub)}</span><i>›</i>`); b.type = "button"; b.onclick = fn; box.append(b); });
+  T.forEach(([t, sub, fn]) => { const b = el("button", "arow", `<b>${esc(t)}</b><span>${esc(sub)}</span><i>›</i>`); b.type = "button"; b.onclick = () => { aroundTour = { name: t, at: Date.now() }; fn(); }; box.append(b); });
 }
+// v154: the tour picked on Show me around ({name, at}); its intro line carries the name and, tapped, returns to the list
+let aroundTour = null;
 // A practice card for a tour: never graded, never saved
 async function tourCard(mode) {
   const word = conv("你好"), info = dictInfo(word), w = { word, pinyin: info.pinyin || "nǐ hǎo", meaning: info.meaning || "hello", _tour: true, t: Date.now() };
@@ -13669,55 +13742,151 @@ const rwWord = () => [...document.querySelectorAll("#reader .word")].find(g => {
 const rwBtn = (sel, re) => [...document.querySelectorAll(sel)].find(b => b.offsetParent !== null && (!re || re.test(b.textContent)));
 const rwPop = () => document.querySelector("#reader .sentpop:not(.numpop)");
 const peekOn = () => { const p = $("peek"); return !!p && !p.hidden && p.getClientRects().length > 0; };
+// v154: a word's characters only (its textContent carries the pinyin row when Pinyin is on: "like nǐ")
+const rwChars = g => g ? ([...g.querySelectorAll(".cell")].map(c => c._ch || "").join("") || g.textContent.replace(/[^\p{Script=Han}]/gu, "")) : "";
+const rwPicked = () => [...document.querySelectorAll('#reader .cell[aria-pressed="true"]')];
+const rwIn = (t, sel) => !!(t.closest && t.closest(sel));
+// Each step: what glows (one gold ring per word, v154), what stays undimmed (see), and what you may tap (allow; the
+// glowing thing is always allowed). v154 (David): during a tour nothing else can be tapped, and Cancel is in her bubble.
 const RW_STEPS = [
-  { k: "rw_peek", glow: () => rwWord(), vars: () => ({ w: ((rwWord() || {}).textContent || "").trim() }), done: () => peekOn() },
-  { k: "rw_open", glow: () => rwBtn("#peek button", /Open/), done: () => !$("wordScreen").hidden, reset: () => !peekOn() && $("wordScreen").hidden },
-  { k: "rw_word", on: "word", glow: () => $("wordBack"), done: () => $("wordScreen").hidden },
-  { k: "rw_sent", glow: () => rwSent(), vars: () => ({ m: ((rwSent() || {}).textContent || "。").trim() }), done: () => !!rwPop(), skip: () => !document.querySelector("#reader .sentend") },
-  { k: "rw_say", glow: () => rwBtn(".sentpop .saybtn"), click: ".sentpop .saybtn", skip: () => !rwPop() },
-  { k: "rw_ex", glow: () => rwBtn(".sentpop .exbtn"), click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
-  { k: "rw_exhide", glow: () => rwBtn(".sentpop .exbtn"), click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
-  { k: "rw_eng", glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
-  { k: "rw_close", glow: () => rwBtn(".sentpop .sentx"), done: () => !rwPop() },
-  { k: "rw_py", glow: () => $("pyBtn"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
-  { k: "rw_pyoff", glow: () => $("pyBtn"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
+  { k: "rw_peek", glow: () => rwWord(), vars: () => ({ w: rwChars(rwWord()) }), done: () => peekOn(), see: () => $("reader"), allow: t => rwIn(t, "#reader .cell, #reader .glyph:not(.sentend)") },
+  // v154 (David: she said tap any word): the word you tapped glows, whichever it is
+  { k: "rw_open", glow: () => [...rwPicked(), rwBtn("#peek .gchips button", /Open/)].filter(Boolean), see: () => $("peek"), allow: t => rwIn(t, "#peek .gchips button") && /Open/.test(t.closest("button").textContent), done: () => !$("wordScreen").hidden, reset: () => !peekOn() && $("wordScreen").hidden },
+  { k: "rw_word", on: "word", glow: () => $("wordBack"), see: () => $("wordScreen"), done: () => $("wordScreen").hidden },
+  { k: "rw_sent", glow: () => rwSent(), vars: () => ({ m: ((rwSent() || {}).textContent || "。").trim() }), allow: t => rwIn(t, "#reader .sentend"), done: () => !!rwPop(), skip: () => !document.querySelector("#reader .sentend") },
+  { k: "rw_say", glow: () => rwBtn(".sentpop .saybtn"), see: rwPop, click: ".sentpop .saybtn", skip: () => !rwPop() },
+  { k: "rw_ex", glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
+  { k: "rw_exhide", glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
+  { k: "rw_eng", glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), see: rwPop, click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
+  { k: "rw_close", glow: () => rwBtn(".sentpop .sentx"), see: rwPop, allow: t => rwIn(t, ".sentpop .enbtn"), done: () => !rwPop() },
+  { k: "rw_py", glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
+  { k: "rw_pyoff", glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
   { k: "rw_listen", glow: () => $("listenBtn"), click: "#listenBtn", skip: () => !$("listenBtn") || $("listenBtn").offsetParent === null },
   { k: "rw_size", glow: () => $("sizeBtn"), click: "#sizeBtn", skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
-const rwGlowOff = () => document.querySelectorAll(".rwglow").forEach(x => x.classList.remove("rwglow"));
-// a reader word is display:contents (no box of its own), so its cells glow instead
-const rwGlowOn = g => (getComputedStyle(g).display === "contents" ? [...g.children] : [g]).forEach(x => x.classList.add("rwglow"));
-const rwGlowing = g => g.classList.contains("rwglow") || !!(g.firstElementChild && getComputedStyle(g).display === "contents" && g.firstElementChild.classList.contains("rwglow"));
+const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
+const rwGlowOff = () => { document.querySelectorAll(".rwglow").forEach(x => x.classList.remove("rwglow")); rwPaint(); };
+const rwGlowOn = g => { rwList(g).forEach(x => x.classList.add("rwglow")); rwPaint(); };
+const rwGlowing = g => { const l = rwList(g); return l.length > 0 && l.every(x => x.classList.contains("rwglow")); };
+// ---- v154: the tour layer. One gold ring per word (per row when a word wraps) instead of a box per character, and while
+// a tour runs the page dims except what the step is about; taps anywhere else flash her bubble.
+const rwLock = { on: false, here: false, allow: null, see: null };
+function rwRects(els) {
+  const out = [], rows = new Map(), pad = 4;
+  els.forEach(n => {
+    if (!n || !n.getClientRects || !n.getClientRects().length || n.closest("#peek")) return;  // inside her peek bubble: an outline (it sits above the layer)
+    const r = n.getBoundingClientRect(); if (!r.width && !r.height) return;
+    if (n.classList && n.classList.contains("cell")) {  // a word's cells: one box per visual row of its line
+      const ln = n.closest(".line"), k = (ln ? [...document.querySelectorAll("#reader .line")].indexOf(ln) : -1) + ":" + Math.round(r.top / 6);
+      const b = rows.get(k); if (b) { b.l = Math.min(b.l, r.left); b.t = Math.min(b.t, r.top); b.r = Math.max(b.r, r.right); b.b = Math.max(b.b, r.bottom); } else rows.set(k, { l: r.left, t: r.top, r: r.right, b: r.bottom });
+    } else out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  });
+  return [...out, ...rows.values()].map(b => ({ x: b.l - pad, y: b.t - pad, w: b.r - b.l + pad * 2, h: b.b - b.t + pad * 2 }));
+}
+function rwPaint() { if (!rwPaint.raf) rwPaint.raf = requestAnimationFrame(rwDraw); }
+function rwDraw() {
+  rwPaint.raf = 0;
+  const glow = [...document.querySelectorAll(".rwglow")], rings = rwRects(glow), lock = rwLock.on && rwLock.here;
+  let lay = $("rwlay"), dim = $("rwdim");
+  document.body.classList.toggle("rwlocked", lock);
+  if (!rings.length && !lock) { if (lay) lay.remove(); if (dim) dim.remove(); return; }
+  const W = innerWidth, H = innerHeight, NSV = "http://www.w3.org/2000/svg";
+  const rr = b => `M${b.x + 8} ${b.y}H${b.x + b.w - 8}Q${b.x + b.w} ${b.y} ${b.x + b.w} ${b.y + 8}V${b.y + b.h - 8}Q${b.x + b.w} ${b.y + b.h} ${b.x + b.w - 8} ${b.y + b.h}H${b.x + 8}Q${b.x} ${b.y + b.h} ${b.x} ${b.y + b.h - 8}V${b.y + 8}Q${b.x} ${b.y} ${b.x + 8} ${b.y}Z`;
+  if (lock) {
+    if (!dim) { dim = document.createElementNS(NSV, "svg"); dim.id = "rwdim"; dim.innerHTML = '<path fill-rule="evenodd"/>'; document.body.append(dim); }
+    dim.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const see = rwRects(rwList(rwLock.see ? rwLock.see() : null).filter(Boolean).flatMap(n => n.classList && n.classList.contains("cell") ? [n] : [n])).map(b => ({ x: Math.max(-2, b.x), y: Math.max(-2, b.y), w: Math.min(W + 4, b.w), h: Math.min(H + 4, b.h) }));
+    dim.firstChild.setAttribute("d", `M0 0H${W}V${H}H0Z` + [...rings, ...see].map(rr).join(""));
+  } else if (dim) { dim.remove(); dim = null; }
+  if (rings.length) {
+    if (!lay) { lay = document.createElementNS(NSV, "svg"); lay.id = "rwlay"; document.body.append(lay); }
+    lay.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const have = lay.children.length; if (have !== rings.length) lay.innerHTML = rings.map(() => '<path class="rwring"/>').join("");
+    rings.forEach((b, i) => lay.children[i].setAttribute("d", rr(b)));
+  } else if (lay) { lay.remove(); lay = null; }
+  rwPaint();  // follows scrolling and resizing while it shows
+}
+function rwFlash() {
+  const b = sayNow && sayNow._key === "rwalk" ? sayNow : null;
+  if (b && b._flash) { b._flash(); return; }
+  const g = document.querySelector("#peek .gbub") || (sayNow && sayNow.querySelector(".gbub")); if (g) { g.classList.remove("gflash"); void g.offsetWidth; g.classList.add("gflash"); feel("hold"); }
+}
+function rwBlock(e) {
+  if (!rwLock.on || !rwLock.here || rwBlock.off || faceLesson.step === 1 || faceLesson.step === 2) return;
+  const t = e.target; if (!t || !t.closest) return;
+  if (t.closest(".gsays .gchips, .rwsaid, .rwglow, #rwcancel")) return;
+  if (t.closest(".gsays") && !t.closest(".gface, .gfw")) return;  // her bubble itself (not her face) is fine
+  if (rwLock.allow && rwLock.allow(t)) return;
+  e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  if (e.type === "click") rwFlash();
+}
+["click", "pointerdown", "mousedown"].forEach(k => document.addEventListener(k, rwBlock, true));
+// her tour line: the tour's name and step on top, the line, and Cancel (never her daily list: Cancel is the way out)
+const wTitle = m => m && m.title ? `<div class="wtitle">${esc(m.title)}${m.N > 1 ? ` · ${m.n} of ${m.N}` : ""}</div>` : "";
 // Her walk line: inside her peek bubble when it's open (above its buttons, it stays), else her own floating bubble
-function walkSay(html) {
+function walkSay(html, m) {
   const pk = $("peek"), host = peekOn() && pk.classList.contains("gpeek") ? pk.querySelector(".gbub") : null;
   if (sayNow && sayNow._key === "rwalk") sayNow._done(true);
-  if (host) { host.querySelectorAll(".gsaid:not(.rwsaid)").forEach(n => n.remove()); let s = host.querySelector(".gsaid.rwsaid"); if (!s) { s = el("div", "gsaid rwsaid"); const row = host.querySelector(".gchips") || host.querySelector(".pacts"); if (row) row.before(s); else host.append(s); } gType(s, html); return; }
-  gsay(html, { key: "rwalk", float: true, noLast: true, ms: 864e5 });
+  if (host) {
+    host.querySelectorAll(".gsaid:not(.rwsaid)").forEach(n => n.remove()); let s = host.querySelector(".gsaid.rwsaid");
+    if (!s) { s = el("div", "gsaid rwsaid"); const row = host.querySelector(".gchips") || host.querySelector(".pacts"); if (row) row.before(s); else host.append(s); }
+    s.replaceChildren(); const line = el("div", "rwline"); s.append(line);
+    gType(line, wTitle(m) + html, () => { if (m && m.cancel && s.isConnected && !s.querySelector("#rwcancel")) { const c = btn("Cancel", "gchip rwcx", e => { e.stopPropagation(); m.cancel(); }); c.id = "rwcancel"; s.append(c); } });
+    return;
+  }
+  gsay(wTitle(m) + html, { key: "rwalk", float: true, noLast: true, ms: 864e5, list: false, keepPeek: true, lock: true, chips: m && m.cancel ? [["Cancel", m.cancel]] : null });
 }
-function readerWalk(again) {
+// v154 (David): a tour you started from Show me around ends (or is cancelled) back on that list; one she started
+// leaves you where you are. Her closing line stays: tap it to go back to the list, tap her face to stay.
+function tourEnd(line, from) {
+  if (from === "around") gsay(esc(line), { key: "tourend", ms: 864e5, list: false, tap: () => openAround() });
+  else gsay(esc(line), { key: "rwalk2" });
+}
+function readerWalk(again, from) {
   if (!guideOn()) return false;
   if (again) { store.set("radical-walk-reader", false); store.set("radical-rw-step", 0); }
   if (store.get("radical-walk-reader", false) || readerWalk.on || readWalk2.on) return false;
-  readerWalk.on = true; let i = Math.min(store.get("radical-rw-step", 0), RW_STEPS.length), said = -1, clicked = null;
+  readerWalk.on = true; readerWalk.from = from || null; if (from) aroundTour = null;
+  let i = Math.min(store.get("radical-rw-step", 0), RW_STEPS.length), said = -1, clicked = null;
   const onClick = e => { clicked = e.target; };
   document.addEventListener("click", onClick, true);
-  const stop = () => { readerWalk.on = false; clearInterval(readerWalk.t); document.removeEventListener("click", onClick, true); rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true); };
+  const lineOff = () => { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); };
+  const stop = () => { readerWalk.on = false; clearInterval(readerWalk.t); document.removeEventListener("click", onClick, true); rwLock.on = false; rwLock.here = false; rwGlowOff(); lineOff(); };
+  const meta = () => ({ title: "Reading tour", n: Math.min(i + 1, RW_STEPS.length), N: RW_STEPS.length, cancel: readerWalk.cancel });
+  readerWalk.cancel = () => {  // v154 (David): close everything the tour opened, mark it seen, then the return rule
+    const k = (RW_STEPS[i] || {}).k, wasPy = i > RW_STEPS.findIndex(s => s.k === "rw_py") && k !== undefined; stop(); store.set("radical-walk-reader", true);
+    rwBlock.off = true;
+    try {
+      if (typeof reading !== "undefined" && reading) stopReading();
+      const pop = rwPop();
+      if (pop) { const ex = pop.querySelector(".exbtn.on"); if (ex) ex.click(); const en = pop.querySelector(".enbtn.on:not(.exbtn)"); if (en) en.click(); const x = pop.querySelector(".sentx"); if (x) x.click(); else pop.remove(); }
+      if (wasPy && $("pyBtn") && $("pyBtn").getAttribute("aria-checked") === "true") $("pyBtn").click();
+      if (peekOn() && typeof unpick === "function") unpick();
+      if (!$("wordScreen").hidden) back();
+    } catch (e) {}
+    rwBlock.off = false;
+    const f = readerWalk.from; readerWalk.from = null; if (f === "around") openAround();
+  };
   readerWalk.stop = stop; readerWalk.resay = () => { if (!inReader() && $("wordScreen").hidden) return false; said = -1; return true; };
-  const next = () => { i++; store.set("radical-rw-step", i); said = -1; clicked = null; rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); };
+  const next = () => { i++; store.set("radical-rw-step", i); said = -1; clicked = null; rwGlowOff(); lineOff(); };
   const tick = () => {
     if (!guideOn()) return stop();
     const st = RW_STEPS[i];
-    if (!st) { stop(); store.set("radical-walk-reader", true); gsay(esc(gLine("rw_done")), { key: "rwalk2" }); return; }
+    if (!st) { stop(); store.set("radical-walk-reader", true); const f = readerWalk.from; readerWalk.from = null; tourEnd(gLine("rw_done"), f); return; }
     if (said === i && st.done && st.done()) return next();
     if (said === i && st.click && clicked && clicked.closest && clicked.closest(st.click)) return next();
-    if (said === i && st.reset && st.reset()) { i = Math.max(0, i - 1); store.set("radical-rw-step", i); said = -1; rwGlowOff(); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); return; }
-    const here = st.on === "word" ? !$("wordScreen").hidden : inReader() && !document.querySelector(".lead, .sheet") && !markMode;
-    if (!here) { if (said === i) { said = -1; rwGlowOff(); } return; }  // leaving pauses it; coming back picks up here
+    if (said === i && st.reset && st.reset()) { i = Math.max(0, i - 1); store.set("radical-rw-step", i); said = -1; rwGlowOff(); lineOff(); return; }
+    const here = (st.on === "word" ? !$("wordScreen").hidden : inReader()) && !document.querySelector(".lead, .sheet") && !markMode && !(faceLesson.step === 1 || faceLesson.step === 2);  // v154: her face lesson goes first
+    rwLock.on = true; rwLock.here = here; rwLock.allow = t => (st.allow && st.allow(t)) || (st.click && rwIn(t, st.click)) || (st.on === "word" && rwIn(t, "#wordBack")); rwLock.see = st.see || null;
+    if (!here) { if (said === i) { said = -1; rwGlowOff(); } lineOff(); rwPaint(); return; }  // leaving pauses it (and closes her line); coming back picks up here
     if (st.skip && st.skip()) return next();
     if (said !== i && !["rw_peek", "rw_open", "rw_word"].includes(st.k) && peekOn() && typeof unpick === "function") unpick();  // the peek closes once its steps are done
-    if (said !== i) { said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {}))); }
-    const g = st.glow && st.glow(); if (g && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }
+    // v154 (David: two of her faces stacked): while her peek bubble shows, her tour line lives inside it, never beside it
+    if (said === i && peekOn() && $("peek").classList.contains("gpeek") && !document.querySelector("#peek .rwsaid")) { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); said = -1; }
+    if (said === i && !peekOn() && !document.querySelector(".gsays") && !document.querySelector(".rwsaid")) said = -1;  // her line went (a face tap, a handoff): say it again
+    if (said !== i) { said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {})), meta()); }
+    const g = st.glow && st.glow(); if (g && rwList(g).length && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }
+    rwPaint();
   };
   readerWalk.t = setInterval(tick, 300); setTimeout(tick, 400);
   return true;
@@ -13725,17 +13894,22 @@ function readerWalk(again) {
 // The held ＋ Add step: the first text (after walk 1) with a word not in Practice yet
 function rwAddStep() {
   if (!guideOn() || !store.get("radical-walk-reader", false) || store.get("radical-walk-rwadd", false) || rwAddStep.on || !inReader()) return;
-  const isNew = g => { const w = [...g.querySelectorAll(".cell")].map(c => c._ch || "").join(""); return /\p{Script=Han}/u.test(w) && !findWord(w) && !(w.length === 1 && SKIP_WORDS.has(w)); };
+  const isNew = g => { const w = rwChars(g); return /\p{Script=Han}/u.test(w) && !findWord(w) && !(w.length === 1 && SKIP_WORDS.has(w)); };
   const vis = g => { const r = g.getBoundingClientRect(); return r.top > 120 && r.bottom < innerHeight - 160; };
   const g = [...document.querySelectorAll("#reader .word.multi")].find(x => isNew(x) && vis(x)) || [...document.querySelectorAll("#reader .word")].find(x => isNew(x) && vis(x));
   if (!g) return;
-  rwAddStep.on = true; const w = [...g.querySelectorAll(".cell")].map(c => c._ch || "").join("");
+  rwAddStep.on = true; const w = rwChars(g), gc = rwList(g);
   let stage = 0;
+  const end = () => { clearInterval(t); rwAddStep.on = false; rwLock.on = false; rwLock.here = false; rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); };
+  const cancel = () => { end(); store.set("radical-walk-rwadd", true); rwBlock.off = true; try { if (peekOn() && typeof unpick === "function") unpick(); } catch (e) {} rwBlock.off = false; };
+  const meta = n => ({ title: "Adding a word", n, N: 2, cancel });
   const t = setInterval(() => {
-    if (!inReader()) { rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true); if (stage < 2) { clearInterval(t); rwAddStep.on = false; } return; }
-    if (stage === 0) { stage = 1; rwGlowOn(g); gsay(esc(gLine("rw_addtap", { w })), { key: "rwalk", float: true, noLast: true, ms: 864e5 }); return; }
-    if (stage === 1 && peekOn()) { stage = 2; rwGlowOff(); walkSay(esc(gLine("rw_add", { w }))); const a = rwBtn("#peek button", /Add/); if (a) a.classList.add("rwglow"); return; }
-    if (stage === 2 && (findWord(w) || !peekOn())) { clearInterval(t); rwAddStep.on = false; rwGlowOff(); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); if (findWord(w) || !peekOn()) store.set("radical-walk-rwadd", true); }
+    const here = inReader() && !document.querySelector(".lead, .sheet");
+    rwLock.on = true; rwLock.here = here && stage < 3;
+    if (!inReader()) { rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true); if (stage < 2) { end(); } return; }
+    if (stage === 0) { stage = 1; rwGlowOn(g); rwLock.allow = x => gc.some(c => c.contains(x)); rwLock.see = () => gc; walkSay(esc(gLine("rw_addtap", { w })), meta(1)); return; }
+    if (stage === 1 && peekOn()) { stage = 2; rwGlowOff(); walkSay(esc(gLine("rw_add", { w })), meta(2)); const a = rwBtn("#peek button", /Add/); if (a) rwGlowOn(a); rwLock.allow = x => rwIn(x, "#peek button") && /Add/.test(x.closest("button").textContent); rwLock.see = () => $("peek"); return; }
+    if (stage === 2 && (findWord(w) || !peekOn())) { end(); store.set("radical-walk-rwadd", true); }
   }, 300);
 }
 // Walk 2, bringing your own text: the first time you open Read yourself (then walk 1, if a text is open)
@@ -13743,17 +13917,21 @@ function readWalk2(then) {
   if (!guideOn() || store.get("radical-walk-read2", false) || readWalk2.on || readerWalk.on) { if (then) then(); return false; }
   readWalk2.on = true; let stage = 0;
   const sum = $("addPanel").querySelector("summary");
+  const end = () => { clearInterval(t); readWalk2.on = false; rwLock.on = false; rwLock.here = false; rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true); };
+  const cancel = () => { end(); store.set("radical-walk-read2", true); };
   const t = setInterval(() => {
-    if (tab !== "readScreen" || stack.length) { clearInterval(t); readWalk2.on = false; rwGlowOff(); return; }  // leaving: it comes back next time
+    if (tab !== "readScreen" || stack.length) { end(); return; }  // leaving: it comes back next time
     if (stage === 0) {
       if ($("addPanel").open) { stage = 1; return; }
-      stage = 2; sum.classList.add("rwglow"); gsay(esc(gLine("rw2_new")), { key: "rwalk", float: true, noLast: true, ms: 864e5 }); return;
+      stage = 2; rwGlowOn(sum); rwLock.on = true; rwLock.here = true; rwLock.allow = x => rwIn(x, "#addPanel summary"); rwLock.see = null;
+      walkSay(esc(gLine("rw2_new")), { title: "Your own text", n: 1, N: 2, cancel }); return;
     }
+    if (stage === 2) rwLock.here = !document.querySelector(".lead, .sheet");
     if (stage === 2 && $("addPanel").open) stage = 1;
     if (stage === 1) {
-      stage = 3; rwGlowOff(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true);
-      ["photoIn", "storiesBtn", "wikiBtn"].forEach(id => { const n = $(id); const b = n && (n.closest("label") || n); if (b) b.classList.add("rwglow"); });
-      gsay(esc(gLine("rw2_more")), { key: "rwalk2", ms: 7000 });
+      stage = 3; rwGlowOff(); rwLock.on = false; rwLock.here = false; rwPaint(); if (sayNow && sayNow._key === "rwalk") sayNow._done(true);
+      ["photoIn", "storiesBtn", "wikiBtn"].forEach(id => { const n = $(id); const b = n && (n.closest("label") || n); if (b) rwGlowOn(b); });
+      gsay(wTitle({ title: "Your own text", n: 2, N: 2 }) + esc(gLine("rw2_more")), { key: "rwalk2", ms: 7000 });
       setTimeout(() => { clearInterval(t); rwGlowOff(); store.set("radical-walk-read2", true); readWalk2.on = false; if (then) then(); }, 8000);
     }
   }, 300);
@@ -14307,7 +14485,7 @@ function todayLine(p, rs) {
   { const rl = restLine(); if (rl) return esc(`${greetHead()} ${rl}`); }  // v153 (David): once ever, rest days explained
   if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
   { const [id, dl] = dataOpenLine(); if (dl) return esc(id === "d_cards" ? dl : `${greetHead()} ${dl}`); }  // v153: a real fact (d_cards greets you itself)
-  if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: 10 }).replace(/^Lesson/, "Lesson")}`);
+  if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: Math.min(lessonSize(), 10 - (lessonSize() < 10 ? c.at || 0 : 0)) }).replace(/^Lesson/, "Lesson")}`);
   const plan = p.items.map(x => x.t.replace(/^Flash cards$/, `flash cards for ${p.items[0].of} words`)).slice(0, 2).join(", then ").toLowerCase().replace(/^\w/, m => m.toUpperCase());
   return esc(gLine("hello", { plan, min: niceMin((p.items[0].of || 10) * .4 + 5) }));  // v143: a rough guess reads as one (5, 10, 15)
 }
@@ -14449,7 +14627,7 @@ function dockTap() {
   if (faceLesson.step === 2) { faceLesson.step = 3; store.set("radical-face-lesson", true); faceHint(true); gsay(esc(gLine("faceback")), { key: "facelesson", list: false });
     clearTimeout(faceLesson.to); faceLesson.release(); return; }
   if (faceLesson.step === 1 && sayNow && sayNow._key === "facelesson") { sayNow._done(true); faceLesson.step = 2; faceHint(); faceLesson.wait(); return; }
-  if (sayNow && sayNow._modal) { if (sayNow._flash) sayNow._flash(); return; }  // v152: a question waits for its answer
+  if (sayNow && (sayNow._modal || sayNow._lock)) { if (sayNow._flash) sayNow._flash(); return; }  // v152: a question waits for its answer; v154: so does a tour
   if (sayNow) { sayNow._done(true); return; }  // v151: a tap on her face tucks whatever she's saying (a walk too)
   const fb = $("revBar") && $("revBar").querySelector(".gfeed.tucked");
   if (!$("reviewScreen").hidden && fb) { untuck(fb); if (fb._onUntuck) fb._onUntuck(); return; }
@@ -14463,7 +14641,11 @@ const curScreen = () => [...document.querySelectorAll("section.screen")].find(s 
 const SCREEN_NAME = { readScreen: "reading", wordsScreen: "Practice", trackScreen: "Track", settingsScreen: "Settings", aboutScreen: "About", historyScreen: "History", wikiScreen: "Explore", wordScreen: "the word", adminScreen: "Admin tools" };
 // v152: a screen with news of its own (the quiz score, the lesson's word) tells it on a face tap: {scr, fn -> html}
 let faceNews = null;
-function setFaceNews(fn) { faceNews = fn ? { scr: sayScr(), fn } : null; }
+function setFaceNews(fn) {
+  faceNews = fn ? { scr: sayScr(), fn } : null;
+  // v154 (David: "Word 2 of 10: 你." stayed up on word 3): an open face bubble on this screen retypes with the new news
+  if (fn && sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && !["facelesson", "rwalk", "tourend"].includes(sayNow._key) && sayNow._scr === faceNews.scr) { const l = fn(), sy = sayNow.querySelector(".gsay"); if (l && sy) { gType(sy, l); sayNow._html = l; noteSaid(l); } }
+}
 // v152 (David): on a sub-page, her chip goes back to where you came from ("‹ Back to your story" from a word page)
 function backChip() {
   if (!stack.length || !$("reviewScreen").hidden || $("settingsScreen").classList.contains("fromsetup")) return null;
