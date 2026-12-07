@@ -1,5 +1,19 @@
 # Changelog
 
+## v155
+
+- Tours wait for the start screen. The reading tour used to pick up its saved step under "Tap to begin", ring an empty box and block the tap. Now nothing runs or locks until the start screen, setup and her daily list are gone, and no ring is drawn around anything hidden.
+- Opening a page yourself (a tab, the menu, Settings) leaves her as just her face. Her first-visit line for a page is what she says when you tap her face. The first time on a page that has a tour (Read, Settings) she offers it: "First time on the Read tab. Want a quick tour of it?" with Show me ›; tapping her face skips it (Show me around replays it). A lesson's own steps still speak.
+- Her bubble no longer scrolls Settings or Read to the bottom. Only a lesson or a card makes room for her, once per line.
+- The "read before" line says "part of this" when only some lines were read before, and "this" only when it all was.
+- The face lesson runs the first time her face shows in anything you do, the tones screen included, with everything dimmed but her face. Only her face takes a tap until it's done. One switch, once ever.
+- Tones: "I already know this" on the daily list row marks them done. Passing them keeps the row on today's list, ticked.
+- Every task on her list ends the same way: a small copy of her list ticks the task off, and one big "Next: ... ›" goes straight to the next. Tap the small list to open it. The last task says "See you tomorrow ✓". Replaces "Back to today" and the old Next on the list boxes (tones, lesson, cards, reading).
+- Each part of the day gets the harp and confetti, and the words say which part: "Cards done! Reading next.", "Reading done! Cards next.", and "Daily goal completed" for the whole day.
+- In a lesson quiz, finishing a word gets her short reaction even when she's tucked away.
+- Each page heading has its own color: her daily list gold (in capitals now), Read jade, Practice coral, Track blue, lighter in dark mode. The tab of the page you're on lights in the same color.
+- Her daily list is a tab: 今 Daily list, first in the bottom bar (first on the landscape rail too).
+
 ## v154
 
 - Tours lock the screen: while one runs, the page dims except what the step is about, and a tap anywhere else makes her bubble flash. Her bubble shows the tour's name and step ("READING TOUR · 3 OF 13") and a Cancel. Cancel closes whatever the tour opened (the peek, a sentence's ENG or 解, Pinyin), counts the tour as seen, and you stay where you are; replay it any time from Show me around.
