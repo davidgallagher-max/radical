@@ -1,5 +1,12 @@
 # Changelog
 
+## v153
+
+- Her lines with your real data: 29 lines in all four voices whose blanks come from what's on your phone ("Yesterday 我 tripped you up. Today you nailed it.", "That's 21 days in a row.", "This page has 4 words you've studied. Watch for them."). On the daily list, before and after flash cards, on a card's result, Mastered, reading, binders and Track. No AI and no cost. A line is said only when its fact is true, about half the time, at most once a day and not two days running, and only good or useful news.
+- A small daily record on the phone: each word's right and missed answers, and minutes on cards (gaps over 2 minutes left out). It feeds "Let's get them this round", "It's a tricky one, so I'll bring it back sooner" and "faster than your usual" (only on a faster day).
+- When she says your Listen cards fell behind, today's Listen cards really do come first.
+- Rest days explained once: the first time a missed day is covered, "You missed yesterday, but your streak is safe. You get 3 rest days in any 14."
+
 ## v152
 
 - Her lines stay on their own screen: a line meant for a card never shows up on another page, and coming back picks up where you were. No filler anywhere ("Take your time", "I'm right here"); a face tap with no news gives something true about that screen (the quiz score, the word you're meeting, what this Mandarin basics tab shows, a word page's stage, your History). No line twice in a card run.
