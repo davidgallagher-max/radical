@@ -1,5 +1,22 @@
 # Changelog
 
+## v157
+
+- Tours: the gold box is drawn on the thing itself, so it scrolls with the page. A word gets one box around its characters, never its punctuation (no more double box on 你好！). Her box is never dimmed, the word peek included, and she places herself clear of the gold box and the card's bottom bar.
+- Every tour step has Next › (bottom right of her box); on a step that asks for a tap, Next does it for you. A step with a clear finish (tap Open, open a list and close it) moves on by itself; a try-it step (size, speeds) waits for Next. End tour is small, at the top of her box beside her face.
+- The tour stays locked on its last line until Done. Leaving the app pauses a tour; coming back brings the same step. Next and End tour stop any sound.
+- Reading tour: Listen is an FYI line only ("Listen above the text reads the whole text"). New steps: tap the ， after 朋友 for just that phrase, then a line that every punctuation mark opens its piece. Pinyin lines say "the ABCs". Size waits for Next.
+- Card tours are one card each and never grade. Reading flash cards: the tour types the pinyin for you, slowly, with a pretend fingertip tapping the 3rd tone (ni to nǐ), then the meaning, then Check, then the rating once ("let's press Good"; it saves nothing). Writing flash cards: the fingertip traces 你好 on a loop, then one line about writing from memory. Listening flash cards: Play, the speeds, In a sentence. Any step that types or draws for you loops until Next.
+- Show me around: Reading flash cards, Writing flash cards, Listening flash cards (renamed), plus new Practice and Your own text tours (pretend panels as mocked, so nothing of yours changes). Word decks tour rebuilt as the approved fingertip demo on sample decks. Track tour: tapping Recognized opens the list with her on top and Close boxed; closing it moves on. Calendar line describes squares and diagonal halves.
+- First-visit tour offers have "No thanks" beside "Show me ›". "Choose your own cards" offers the Practice tour the first time.
+- Calendar and the daily list's week row are back to diagonal halves: top-left reading, bottom-right flash cards (lessons and tones count with the cards), full when the whole list is done.
+- Confetti only on the finish screen, never mid-session or on a pointer: a new user's goal was "cards or reading" until the next launch, so finishing the cards burst early. Fixed at setup's end; parts of the day wait until no cards remain.
+- Write cards: after the first character of a longer word, her line names the next one ("That's 你... 好 is next") with Next character pointed out; her face on a card says what to do now. No "Card 1 of 2" filler. Her card bubble stays above the bottom bar.
+- Practice when today's cards are done: "More of {guide}'s cards ›" and "Choose your own cards ›" (no "All done" block).
+- Guide pick in two beats: tap a guide and they lift in gold and say hello (out loud too), with Choose X ›; then the chosen one shows big with the name box above Next. Face lesson: her talking box sits right over the corner face with no face of its own ("Tap my face.").
+- Lesson quiz: after both parts her line gives the word's result ("Both right! 我, wǒ.") and replaces the old one. The lesson intro counts the real words ("1 new word ... flash cards for it").
+- Sandbox: her list always has a reading row. Daily list date stays on one line. Her corner face shows over sheets. "Your rating sets when this card comes back." The task-end Next button showed raw markup for an English title; fixed.
+
 ## v156
 
 - Her face lesson is now the first thing in setup, right after you pick her: she says where she'll be, a real corner face glows, you tap it ("Here I am."), tap again to put her away, and setup carries on. Every other face-lesson trigger is gone. Existing users who never had it get it on setup's last screen.
