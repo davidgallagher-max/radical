@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v196
+
+- The guzheng sweep on Choose (her face filling the screen) really plays now; v191 listed it but the change never landed.
+
 ## v195
 
 - Reading tour Pinyin steps: the switch slides over with the finger's press (look only); Next turns pinyin on or off for real.

@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v195";
+const APP_VERSION = "v196";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13395,7 +13395,7 @@ function setupScreen(existing) {
         body.append(el("h2", "suh", "Pick your guide"));
         const row = el("div", "guiderow lifted");
         GUIDE_ORDER.forEach(g => row.append(guidePick(g, ans.who === g, () => { ans.who = g; paint(); })));
-        const ch = btn(`Choose ${conv(GUIDES[ans.who].zh)} ›`, "btn wide sugo gold suchoose", () => { ans.chosen = true; paint(); setTimeout(() => { const n = $("suName"); if (n && !n.value) n.focus(); }, 350); });
+        const ch = btn(`Choose ${conv(GUIDES[ans.who].zh)} ›`, "btn wide sugo gold suchoose", () => { ans.chosen = true; play("master"); paint();  /* v196 (David): a harp sweep as her face fills the screen */ setTimeout(() => { const n = $("suName"); if (n && !n.value) n.focus(); }, 350); });
         body.append(row, ch);
       } else {
         const g = GUIDES[ans.who], big = el("div", "suchosen"); sp.hidden = true;  // one face at a time: the big one
