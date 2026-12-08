@@ -2576,7 +2576,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v182";
+const APP_VERSION = "v183";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5494,7 +5494,7 @@ function payFree(what) {
   return left == null ? !rcGate() : left > 0;
 }
 // The gate: true goes ahead; false shows the card (or nothing, for things the app does on its own)
-function payOk(what, quiet) { if (payFree(what)) return true; if (!quiet) limitSay(trialLeft() == null ? "lim_day2" : "lim_trial", {}, trialLeft() == null ? "Start 14 free days ›" : "See prices ›", () => payCard()); return false; }
+function payOk(what, quiet) { if (payFree(what)) return true; if (!quiet) limitSay(trialLeft() == null ? "lim_day2" : "lim_trial", {}, trialLeft() == null ? "Start free trial ›" : "See prices ›", () => payCard()); return false; }
 // v151 (David): at every limit she says one short line, with a chip that takes you there (sign in, or the plans) and back
 function limitSay(kind, vars, label, go) {
   if (document.getElementById("splash")) { setTimeout(() => limitSay(kind, vars, label, go), 1500); return; }  // v156: never over the start screen
@@ -5503,10 +5503,10 @@ function limitSay(kind, vars, label, go) {
   const host = typeof bubbleHost === "function" && bubbleHost();
   if (host && host.querySelector(".gsay")) {
     host.querySelectorAll(".limsaid,.limrow").forEach(n => n.remove()); host.querySelectorAll(".gsaid").forEach(n => n.remove());
-    const hi = host.querySelector(".gsay"), n = el("div", "gsaid limsaid"), row = chipRow([[label, go], ["Not now", null]], () => { n.remove(); row.remove(); hi.hidden = false; });
+    const hi = host.querySelector(".gsay"), n = el("div", "gsaid limsaid"), row = chipRow([[label, go], [kind === "lim_day2" ? "Just read" : "Not now", null]], () => { n.remove(); row.remove(); hi.hidden = false; });
     row.classList.add("limrow"); hi.after(n); hi.hidden = true; n.after(row); gType(n, esc(gLine(kind, vars))); feel("tap"); return;
   }
-  gsay(esc(gLine(kind, vars)), { key: "limit", noLast: true, chips: [[label, go], ["Not now", null]] });
+  gsay(esc(gLine(kind, vars)), { key: "limit", noLast: true, chips: [[label, go], [kind === "lim_day2" ? "Just read" : "Not now", null]] });  // v183 (David): "Not now" beside a free trial made no sense; say what stays free
 }
 // What the store says: Lifetime, or a live subscription (and whether it's still Apple's free trial)
 function readCI(ci) {
@@ -5763,7 +5763,7 @@ function payHeadsUp() {
   }
   if (unlocked()) return;
   const left = trialLeft();
-  if (left == null) { if (rcGate() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); limitSay("lim_day2", {}, "Start 14 free days ›", () => payCard()); } return; }
+  if (left == null) { if (rcGate() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); limitSay("lim_day2", {}, "Start free trial ›", () => payCard()); } return; }
   if (left > 0 && left <= 2 && !store.get("radical-pay-warned", "")) { store.set("radical-pay-warned", d); gsay(`${left} day${left > 1 ? "s" : ""} left in your free trial.`, { ms: 6000 }); }
   if (left === 0 && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); limitSay("lim_trial", {}, "See prices ›", () => payCard()); }
 }
@@ -12556,7 +12556,7 @@ const LINES = {
       lim_free: ["That was your last free AI try. Sign in and I'll keep helping you."],
       lim_sign: ["To {why}, you'll need to sign in. It's quick, and I'll bring you right back here."],
       lim_day0: ["That's day one done! To keep going tomorrow, start your 14 free days."],
-      lim_day2: ["Start your 14-day free trial here."],
+      lim_day2: ["Flash cards and my help need your 14-day free trial. Without it, you can still read 100 words a day."],
       lim_trial: ["Your 14 free days are over. Subscribe to keep studying with me."],
       lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],

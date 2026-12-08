@@ -4,6 +4,10 @@
 
 
 
+
+## v183
+
+- Day-2 limit: she says what the trial is for and what stays free ("Flash cards and my help need your 14-day free trial. Without it, you can still read 100 words a day."), chips "Start free trial ›" and "Just read" instead of Not now.
 ## v182
 
 - Day-2 limit line is just "Start your 14-day free trial here." (no talk of the free first day).
