@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v170";
+const APP_VERSION = "v171";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -9893,7 +9893,7 @@ function showFront() {
     // (and the screen jumps) and the sound needs a second tap. Same as the bar's 🔊 (v64).
     ["pointerdown", "mousedown"].forEach(t => lp.addEventListener(t, e => { if (e.target.closest("button") && document.activeElement && document.activeElement.matches("#gPy,#gMean")) e.preventDefault(); }));
     box.append(lp);
-    setTimeout(() => { if (lp.isConnected) say(); }, 250);
+    setTimeout(() => { if (lp.isConnected && !document.body.classList.contains("cardtour")) say(); }, 250);  // v171 (David): in the tour it plays only when her finger taps Play
   } else box.append(bigWord(conv(w.word)));
   // Two guesses, pinyin first. Tone numbers turn into marks as you type.
   const form = el("form", "guess");
@@ -13483,9 +13483,9 @@ Object.assign(LINES.classic, {
   tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then tap Check."],
   tc_rate: ["Now rate it. Your rating sets when this card comes back. Watch me press Good."],
   tc_insent: ["In a sentence plays it inside a sentence, for context."],
-  tc_later: ["On later cards, you write it from memory, with Strokes off, so no grey shape. Like this."],
+  tc_later: ["On later cards, you write it from memory, with Strokes off, so no grey outline to trace. Like this."],
   tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Type what you heard: the pinyin, or the characters if you know them."], tc_lcheck: ["Then Check, and rate it like any card. That's it."], tc_speed: ["Too fast? Pick a slower speed."],
-  tc_trace: ["Your first Write card for a word looks like this: trace over the grey shape, stroke by stroke, one character at a time. Watch my finger."],
+  tc_trace: ["Your first Write card for a word looks like this: trace over the grey outline, stroke by stroke, one character at a time. Watch my finger."],
   tc_traced: ["That's tracing. Tap Next card, and write it again from memory."],
   tc_w1: ["Write the first character here, stroke by stroke."],
   tc_hint: ["Stuck? Tap Hint to see the next stroke."],
@@ -14459,9 +14459,9 @@ function cardTourSteps(mode) {
       allow: x => rwIn(x, "#revBar .grades button") && /Good/.test(x.closest("button").textContent), act: () => rwClick(tBtn("#revBar .grades button", /Good/)), done: () => !onRev() || rDone >= 1 }];
   // v165 (David: the tour did it for me everywhere but here; and listening should show how to fill it in): the fingertip
   // does every step on a loop until Next; nothing is checked or graded. Play sounds once, the rest is shown, not done.
-  const loopTap = (q, first) => async r => { let n0 = 0; try { for (;;) { const b = tq(q); if (!b) { await tWait(300, r); continue; } await fingerTap(b, r, n0++ === 0 && first ? () => first(b) : null); await tWait(900, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} };
+  const loopTap = (q, first, every) => async r => { let n0 = 0; try { for (;;) { const b = tq(q); if (!b) { await tWait(300, r); continue; } await fingerTap(b, r, (n0++ === 0 || every) && first ? () => first(b) : null); await tWait(900, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} };
   if (mode === "listen") return [
-    { glow: () => tq("#revCard .listenbig"), line: gLine("tc_play"), wait: 1200, play: loopTap("#revCard .listenbig", b => b.click()) },
+    { glow: () => tq("#revCard .listenbig"), line: gLine("tc_play"), wait: 1200, play: loopTap("#revCard .listenbig", b => { if (!b.classList.contains("saying")) b.click(); }, true) },
     { glow: () => tq("#revCard .listenprompt .seg2"), line: gLine("tc_speed"), wait: 1200, play: async r => { try { for (;;) { const bs = [...document.querySelectorAll("#revCard .listenprompt .seg2 button")]; if (!bs.length) { await tWait(300, r); continue; } for (const b of bs) { await fingerTap(b, r, null); await tWait(700, r); } tourFingerOff(); await tWait(1600, r); } } catch (e) {} } },
     { glow: () => $("gPy"), line: gLine("tc_lpy"), start: noKb, wait: 1000, play: loopType("gPy", "ni hao"), end: () => { const n = $("gPy"); if (n) n.value = ""; } },
     { glow: () => $("gMean"), line: gLine("tc_mean"), start: noKb, wait: 1000, play: loopType("gMean", "hello"), end: () => { const n = $("gMean"); if (n) n.value = ""; } },

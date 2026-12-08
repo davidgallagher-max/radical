@@ -1,5 +1,10 @@
 # Changelog
 
+## v171
+
+- Listening flash cards tour: the word no longer plays by itself when the card opens; it plays each time her finger taps Play, and only then.
+- Writing tour lines say "grey outline", not "grey shape".
+
 ## v170
 
 - Writing flash cards tour: the card's own grey outline (stuck on the first character, and offset) no longer shows under her demo, so the finger traces exactly over the grey shape and nothing shows in the from-memory step.
