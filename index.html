@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v177";
+const APP_VERSION = "v178";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14414,7 +14414,8 @@ function quiet() { try { if (typeof reading !== "undefined" && reading) stopRead
 // v157 (David): the see-through fingertip of the old How it works tour, acting things out in a tour. It glides to a
 // control, presses in (scales down, darkens, a small ripple), and the screen reacts.
 function tourFinger() { let f = $("tourFinger"); if (!f) { f = el("div", "tourfinger"); f.id = "tourFinger"; f.style.left = "50%"; f.style.top = "70%"; document.body.append(f); } return f; }
-function tourFingerOff() { const f = $("tourFinger"); if (f) f.classList.remove("on", "press"); }
+// v178 (David: the finger stayed in the top left after the tours): off means gone from the page, not just faded
+function tourFingerOff() { const f = $("tourFinger"); if (!f) return; f.classList.remove("on", "press"); clearTimeout(tourFingerOff.t); tourFingerOff.t = setTimeout(() => { const g = $("tourFinger"); if (g && !g.classList.contains("on")) g.remove(); }, 350); }
 const tWait = (ms, r) => new Promise((ok, no) => setTimeout(() => r && !r.on ? no(new Error("stop")) : ok(), ms));
 async function fingerTo(n, r, dx = .5, dy = .5) {
   // v174 (David: the finger flew in from the top left corner): never aim at something not on screen

@@ -1,5 +1,9 @@
 # Changelog
 
+## v178
+
+- The tour finger is removed from the page whenever it is off, so it can never linger after a tour.
+
 ## v177
 
 - Your own text tour: the text box line says why you'd use it (any Chinese you want to read opens in Radical's colors, every word one tap away).
