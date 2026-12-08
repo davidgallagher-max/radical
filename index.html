@@ -1774,7 +1774,7 @@ body.cardtour .padreplay{display:none}
 .tourstage .tourcard{max-width:560px;margin:0 auto;border-radius:22px}
 .tourstage .tourhd{margin:0 0 12px}
 .tourstage button{pointer-events:none}
-.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}
+.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
 .tourpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:46;background:color-mix(in srgb,var(--jade,#3DDC97) 18%,var(--surface));border:1px solid var(--accent);color:var(--accent);border-radius:18px;padding:6px 14px;font-size:.92rem;white-space:nowrap;animation:gsin .3s ease both}
 .tourname,.tourmini{position:fixed;left:16px;right:16px;top:30%;z-index:47;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto;animation:gsin .25s ease both}
 .tourmini{top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v167";
+const APP_VERSION = "v168";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14540,6 +14540,8 @@ function decksTour(from) {
   const D = [["Basecamp", 161, "Today", 1], ["Starter 3", 100, "Today"], ["Food", 24, "Dec 5"], ["Mountaineering", 17, "Dec 3"], ["Lesson 5", 13, "Dec 3"]];
   let card, table, bar, nd;
   const row = n => table.querySelector(`[data-n="${n}"]`);
+  // v167 (David: the pill ran off screen over the ✕): it sits just under the header and wraps
+  const pill = t => { const p = el("div", "tourpill dyn", t), h = card && card.querySelector(".sheethead"); p.style.setProperty("--pilltop", Math.round(h ? h.getBoundingClientRect().bottom + 4 : 70) + "px"); return p; };
   const tick = (n, on) => { const r = row(n); if (!r) return; r.querySelector(".dcheck").setAttribute("aria-checked", on); r.classList.toggle("picked", on); };
   const setBar = list => { bar.replaceChildren(); bar.hidden = !list.length; list.forEach(([t, c]) => bar.append(fakeBtn("btn small" + (c ? " " + c : " ghost"), t))); };
   const build = (extra, renamed) => {
@@ -14556,26 +14558,26 @@ function decksTour(from) {
   const nameBox = (title, word, r) => { const sh = el("div", "tourname"), inp = el("input", "srcname"); inp.readOnly = true; inp.tabIndex = -1; const sv = fakeBtn("btn small", "Save");
     sh.append(el("b", "", title), inp, sv); st.append(sh); return { sh, inp, sv }; };
   const steps = [
-    loopStep(gLine("td_row"), () => { build(); const r = row("Food"); gbox(r.querySelector(".dcount"), r.querySelector(".dused")); }, null, { once: true }),
-    loopStep(gLine("td_open"), () => { build(); gbox(row("Food").querySelector(".dname")); }, async r => { const f = row("Food"); await fingerTap(f.querySelector(".dmain"), r, () => f.classList.add("on")); await tWait(300, r); const p = el("div", "tourpill", "Practicing: Food"); st.append(p); }),
+    loopStep(gLine("td_row"), () => { build(); gbox(table); }, null, { once: true }),
+    loopStep(gLine("td_open"), () => { build(); gbox(row("Food").querySelector(".dname")); }, async r => { const f = row("Food"); await fingerTap(f.querySelector(".dmain"), r, () => f.classList.add("on")); await tWait(300, r); st.append(pill("Practicing: Food")); }),
     loopStep(gLine("td_base"), () => { build(); gbox(row("Basecamp")); }, async r => { await tWait(1200, r); const c = row("Basecamp").querySelector(".dcount"); c.textContent = "(162)"; c.style.color = "var(--gold2)"; }),
-    loopStep(gLine("td_tick"), () => { build(); gbox(row("Food").querySelector(".dcheck"), row("Mountaineering").querySelector(".dcheck")); }, async r => {
+    loopStep(gLine("td_tick"), () => { build(); gbox(row("Food"), row("Mountaineering")); }, async r => {
       await fingerTap(row("Food").querySelector(".dcheck"), r, () => { tick("Food", true); setBar([["Study", "go"], ["Share"], ["Delete"]]); });
       await fingerTap(row("Mountaineering").querySelector(".dcheck"), r, () => { tick("Mountaineering", true); setBar([["Study 2 together", "go"], ["Delete 2"]]); });
-      await fingerTap(bar.firstChild, r, () => st.append(el("div", "tourpill", "Practicing: Food + Mountaineering"))); }, { pause: 2200 }),
+      await fingerTap(bar.firstChild, r, () => st.append(pill("Practicing: Food + Mountaineering"))); }, { pause: 2200 }),
     loopStep(gLine("td_new"), () => { build(); gbox(nd); }, async r => {
       await fingerTap(nd, r); const { sh, inp, sv } = nameBox("Name your deck"); await tWait(300, r); await fingerType(inp, "Travel", r, 200);
       await fingerTap(sv, r, () => { sh.remove(); build(["Travel", 0, "Today", 0]); gbox(nd); table.querySelector('[data-n="Travel"]').classList.add("tournew"); }); }, { pause: 2200 }),
-    loopStep(gLine("td_more"), () => { build(); gbox(row("Lesson 5").querySelector(".dcheck")); }, async r => {
+    loopStep(gLine("td_more"), () => { build(); gbox(row("Lesson 5")); }, async r => {
       const ck = () => row("Lesson 5").querySelector(".dcheck");
       const on = () => { tick("Lesson 5", true); setBar([["Study", "go"], ["Share"], ["✎ Rename", "rn"], ["Delete", "dl"]]); };
       await fingerTap(ck(), r, on); await tWait(400, r);
       await fingerTap(bar.querySelector(".rn"), r); const { sh, inp, sv } = nameBox("Rename deck"); await tWait(300, r); await fingerType(inp, "Class words", r, 120);
-      await fingerTap(sv, r, () => { sh.remove(); build(null, "Class words"); gbox(row("Lesson 5").querySelector(".dcheck")); });
+      await fingerTap(sv, r, () => { sh.remove(); build(null, "Class words"); gbox(row("Lesson 5")); });
       await tWait(700, r); await fingerTap(ck(), r, on); await tWait(400, r);
       await fingerTap(bar.querySelector(".dl"), r, () => { const d = bar.querySelector(".dl"); d.textContent = "Delete? 13 words go too"; d.classList.add("tourwarn"); bar.append(fakeBtn("btn ghost small cx", "Cancel")); });
       await tWait(900, r); await fingerTap(bar.querySelector(".cx"), r, () => { tick("Lesson 5", false); setBar([]); }); }, { pause: 1600 }),
-    loopStep(gLine("td_ready"), () => { build(); gbox(st.querySelector(".tready")); }, null, { once: true })
+    loopStep(gLine("td_ready"), () => { build(); const t = st.querySelector(".tready"); gbox(t); requestAnimationFrame(() => { st.scrollTop = Math.max(0, t.getBoundingClientRect().top + st.scrollTop - 90); }); }, null, { once: true })
   ];
   const close = () => st.remove();
   return stepTour({ title: "Word decks tour", what: "Word decks tour", from, steps, here: () => st.isConnected, sheetOk: true, then: close, cleanup: close });
