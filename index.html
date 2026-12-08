@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v188";
+const APP_VERSION = "v189";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15250,6 +15250,8 @@ function readFaceDone() {
 function readDone(fromEnd) {
   sayClear(); saveScroll();
   const h = curHist(); if (fromEnd && h) { h.fin = true; saveHistory(); }
+  // v188 (David: round 2 kept reopening 我的貓): finishing the text ticks round 二's reading even if the end card never showed
+  if (roundReading && roundReading.id === "review") { roundReading = null; roundMark("review"); }
   if (!lessonStoryCheck(h)) planChanged();
   const t = store.get("radical-days", {})[localDay()] || {}, mins = readOpenAt ? Math.max(1, Math.round((Date.now() - readOpenAt) / 6e4)) : Math.max(1, Math.round((t.w || 0) * 1.7 / (readPace() * 60)));
   const o = leadScreen("rdone"), mark = el("div", "finmark rdmark");

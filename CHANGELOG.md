@@ -6,6 +6,10 @@
 
 
 
+## v189
+
+- Finishing the text ("I'm done") ticks round 二's reading, so Next no longer reopens the same story.
+
 ## v188
 
 - Her face tap after a task no longer shows the last card's line (a v185 comment had swallowed the clear); task end sets her line to what comes next.
