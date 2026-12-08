@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v172";
+const APP_VERSION = "v173";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14370,7 +14370,7 @@ function stepTour(o) {
   const T = {};
   const lineOff = () => { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); };
   const stepEnd = s => { if (s && s._run) s._run.on = false; if (s && s.end) try { s.end(); } catch (e) {} tourFingerOff(); };
-  const stop = () => { rwUnpad(); clearInterval(t); stepEnd(cur()); if (stepTour.on === T) stepTour.on = null; tourUntuck(); if (!rwLock.ending) { rwLock.on = false; rwLock.here = false; } rwGlowOff(); lineOff(); document.body.classList.remove("cardtour", "cardw", "cardrate"); if (o.cleanup) o.cleanup(); };
+  const stop = () => { rwUnpad(); clearInterval(t); stepEnd(cur()); o.steps.forEach(x => { if (x && x._run) x._run.on = false; }); if (stepTour.on === T) stepTour.on = null; tourUntuck(); if (!rwLock.ending) { rwLock.on = false; rwLock.here = false; } rwGlowOff(); lineOff(); document.body.classList.remove("cardtour", "cardw", "cardrate"); if (o.cleanup) o.cleanup(); };
   T.stop = stop;
   T.cancel = () => { stop(); const done = o.cancelled && o.cancelled(); if (!done && o.from === "around") openAround(); };
   const cur = () => o.steps[i];
@@ -14400,7 +14400,7 @@ function stepTour(o) {
       const g0 = rwList(s.glow && s.glow())[0];
       if (g0 && s.scroll !== false && g0.scrollIntoView) { const r = g0.getBoundingClientRect(); if (r.top < 90 && r.height < innerHeight / 2 || r.top >= 90 && r.bottom > innerHeight - 260 && r.height < innerHeight / 2 || r.top > innerHeight - 120) g0.scrollIntoView({ block: "center", behavior: gCalm() ? "auto" : "smooth" }); }  // v165 (David): a tall target (the write pad) is never centered up under the header
       walkSay((typeof s.line === "function" ? s.line() : esc(s.line)), meta());
-      if (s.play) { const at = Date.now(); s._run = { on: true }; const r = s._run; setTimeout(() => { if (r.on && cur() === s) s.play(r, at); }, s.wait != null ? s.wait : 400); }
+      if (s.play) { const at = Date.now(); if (s._run) s._run.on = false; tourFingerOff(); s._run = { on: true };  /* v173 (David: after Previous the old finger loop never stopped): one run per step, ever */ const r = s._run; setTimeout(() => { if (r.on && cur() === s) s.play(r, at); }, s.wait != null ? s.wait : 400); }
     }
     const g = s.glow && s.glow(); if (g && rwList(g).length && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }
     rwPaint();
@@ -14460,9 +14460,14 @@ function cardTourSteps(mode) {
   // v165 (David: the tour did it for me everywhere but here; and listening should show how to fill it in): the fingertip
   // does every step on a loop until Next; nothing is checked or graded. Play sounds once, the rest is shown, not done.
   const loopTap = (q, first, every) => async r => { let n0 = 0; try { for (;;) { const b = tq(q); if (!b) { await tWait(300, r); continue; } await fingerTap(b, r, (n0++ === 0 || every) && first ? () => first(b) : null); await tWait(900, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} };
+  let tourPace0 = "";
   if (mode === "listen") return [
     { glow: () => tq("#revCard .listenbig"), line: gLine("tc_play"), wait: 1200, play: loopTap("#revCard .listenbig", b => { if (!b.classList.contains("saying")) b.click(); }, true) },
-    { glow: () => tq("#revCard .listenprompt .seg2"), line: gLine("tc_speed"), wait: 1200, play: async r => { try { for (;;) { const bs = [...document.querySelectorAll("#revCard .listenprompt .seg2 button")]; if (!bs.length) { await tWait(300, r); continue; } for (const b of bs) { await fingerTap(b, r, null); await tWait(700, r); } tourFingerOff(); await tWait(1600, r); } } catch (e) {} } },
+    { glow: () => tq("#revCard .listenprompt .seg2"), line: gLine("tc_speed"), wait: 1200,
+      // v173 (David: it tapped without anything happening): each speed once, for real (highlight + the word at that speed); your own speed comes back after
+      start: () => { tourPace0 = sayPace; },
+      play: async r => { try { for (const k of ["slower", "step", "normal"]) { const b = tq(`#revCard .listenprompt .seg2 button[data-pace="${k}"]`); if (!b) break; await fingerTap(b, r, () => b.click()); await tWait(k === "step" ? 4200 : 3000, r); } tourFingerOff(); } catch (e) {} },
+      end: () => { if (tourPace0 && sayPace !== tourPace0) setPace(tourPace0); document.querySelectorAll("#revCard .listenprompt .seg2 button").forEach(b => b.setAttribute("aria-pressed", b.dataset.pace === sayPace)); } },
     // v172 (David: it typed the pinyin but no tones): each syllable, then a pretend tap on its tone button
     { glow: () => [$("gPy"), tq("#revCard .tonebox:not([hidden])")].filter(Boolean), line: gLine("tc_lpy"), start: noKb, wait: 1000,
       play: async r => { try { for (;;) { const n = $("gPy"), tb = tq("#revCard .tonebox"); if (!n || !tb) { await tWait(300, r); continue; } n.value = ""; await tWait(700, r); await fingerTo(n, r, .25, .5);

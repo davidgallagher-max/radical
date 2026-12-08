@@ -1,5 +1,10 @@
 # Changelog
 
+## v173
+
+- Listening flash cards tour, speed step: her finger taps Slower, then Step by step, then Normal, once each; each lights up and plays the word at that speed. Your own speed setting is put back after.
+- Tours: after ‹ Previous, the earlier step's finger loop kept running on every later step. Each step now has one finger loop at most, stopped when you leave it.
+
 ## v172
 
 - Listening flash cards tour: her finger types each syllable and taps its tone button (ni, 3rd tone, hao, 3rd tone), so the box ends up "nǐ hǎo".
