@@ -1,6 +1,13 @@
 # Changelog
 
 
+
+## v180
+
+- Quiz: her line after each part stays open (she no longer fades away mid-quiz) and part 1 opens her when she was tucked; the quiz line no longer carries over to the lesson's end screen.
+- Cards: when her line under the boxes runs under the bar with the keyboard up, the card scrolls so you can read it.
+- First Write card: 3 seconds to read her line before the drawing plays.
+- Reading: the end-of-text button is just "I'm done" (no arrow).
 ## v179
 
 - Setup: while you type your name, Next sits under the name box instead of floating over it, and the box is kept above the keyboard.

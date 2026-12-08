@@ -2576,7 +2576,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v179";
+const APP_VERSION = "v180";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4099,7 +4099,7 @@ async function render() {
   }
   const endRow = el("div", "endrow"); endRow.append(btn("+ Add new words", "btn ghost small addnew", addNewWords), iconBtn(PEN, "Edit text", "btn ghost small editbtn endedit", editText));  // v102: no bin (it only cleared the reader)
   if (!tourRead) reader.append(endRow);
-  if (!tourRead && todayReady && guideOn()) { const dn = btn("I'm done ›", "btn small imdone", () => readDone(true)); endRow.prepend(dn); }  // v156 (David): never a dead end at the bottom
+  if (!tourRead && todayReady && guideOn()) { const dn = btn("I'm done", "btn small imdone", () => readDone(true)); endRow.prepend(dn); }  // v156 (David): never a dead end at the bottom
   // v138: a binder's newest page ends with Add page N / That was the last page; a story in a series with the next one
   // v140: she always ends whatever is shown with a next step: before Show more, at the end of a document page, at the end
   if (tourRead) {}
@@ -10060,6 +10060,10 @@ function kbFit() {
       cs = Math.max(52, Math.floor(cs - (low - room) / rowsOf()) - 2);
     }
   }
+  // v180 (David: her line was cut off above the keyboard): if her card line still runs under the bar, scroll it up into view,
+  // keeping the box you're typing in on screen
+  if (cc) { const room = bar.getBoundingClientRect().top - 8, over = cc.getBoundingClientRect().bottom - room, a = document.activeElement, tb = scr.querySelector(".topbar").getBoundingClientRect().bottom;
+    if (over > 0) scr.scrollTop += Math.min(over, a && a.getBoundingClientRect ? Math.max(0, a.getBoundingClientRect().top - tb - 6) : over); }
 }
 if (window.visualViewport) { visualViewport.addEventListener("resize", kbFit); visualViewport.addEventListener("scroll", () => { if ($("reviewScreen").classList.contains("typing")) kbFit(); }); }
 document.addEventListener("focusin", () => setTimeout(kbFit, 30));
@@ -10201,7 +10205,7 @@ function writeFront(w) {
       const ready = () => { if (!box.isConnected || revSide) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };
       const go = () => play1(() => { if (!box.isConnected || revSide) return; stage("Once more.", "tr_once"); play1(() => { rp.disabled = false; if (!box.isConnected || revSide) return; stage("Now trace over it.", "tr_now"); startQuiz(); }); });
       if (tourCard.on) { coach.innerHTML = lead.replace(/ · $/, ""); return; }  // v157: in a tour the fingertip traces it (traceDemo)
-      let waited = 0; const wait = () => { if (!box.isConnected || revSide) return; if (ready() || waited > 6000) { setTimeout(() => { if (ready() || waited > 6000) go(); else wait(); }, 500); return; } waited += 200; setTimeout(wait, 200); };
+      let waited = 0; const wait = () => { if (!box.isConnected || revSide) return; if (ready() || waited > 6000) { setTimeout(() => { if (ready() || waited > 6000) go(); else wait(); }, 3000); return; } waited += 200; setTimeout(wait, 200); };  // v180 (David): 3 seconds to read her line before the drawing starts
       wait();
     } else { say("Write it from memory, first stroke first."); startQuiz(); }
   };
@@ -11570,7 +11574,7 @@ async function pathQuiz(id, C) {
     };
     card.replaceChildren(bigWord(word));
     ask("What does it mean?", fourOf(e.m, near.filter(x => x.m !== e.m).map(x => x.m)), e.m, esc, () => {
-      { const pv = { word, m: e.m }, pl = gFresh(miss ? "quizpartmiss" : "quizpart", pv); partSaid = pl; setFaceNews(() => esc(pl)); }  // v154 (David): news after part 1 too
+      { const pv = { word, m: e.m }, pl = gFresh(miss ? "quizpartmiss" : "quizpart", pv); partSaid = pl; setFaceNews(() => esc(pl)); if (sayNow && !sayNow._gone && sayNow._unfade) { sayNow._unfade(); sayNow._stay = true; } if (!sayNow || sayNow._gone) gsay(esc(pl), { key: "quiznews", stay: true, list: false }); }  // v180: part 1 news opens her too, and stays  // v154 (David): news after part 1 too
       const same = near.filter(x => x.p[ri] !== py && sylls(x.p[ri]).length === sylls(py).length).map(x => x.p[ri]);
       const sw = toneSwap(py), others = [...(sw ? [sw] : []), ...shuffle(same)];
       const opts = [py, ...others.filter((x, k) => x !== py && others.indexOf(x) === k).slice(0, 3)];
@@ -11586,9 +11590,9 @@ async function pathQuiz(id, C) {
         // v157 (David: "Now the sound." stayed up after both parts): the word's result leads her line, and it replaces the part-1 line wherever it shows
         const res = it.again ? "" : gLine(miss ? "quizres_miss" : "quizres_ok", { word, py });
         const line = [res, news].filter(Boolean).join(" ");
-        setFaceNews(line ? () => esc(line) : null);
+        setFaceNews(line ? () => esc(line) : null); if (line && sayNow && !sayNow._gone && sayNow._unfade) { sayNow._unfade(); sayNow._stay = true; }
         if (line) document.querySelectorAll(".gsay").forEach(sy => { if (sy.offsetParent && partSaid && sy.textContent.includes(partSaid)) gType(sy, esc(line)); });
-        if (line && (!sayNow || sayNow._gone)) gsay(esc(line), { key: "quiznews", ms: 4000, list: false });  // v155 (David): a word finished is news: she says it even when tucked
+        if (line && (!sayNow || sayNow._gone)) gsay(esc(line), { key: "quiznews", stay: true, list: false });  // v180 (David: "she could fit, she shouldn't collapse"): quiz news stays until the next news or a face tap  // v155 (David): a word finished is news: she says it even when tucked
         $("pathBar").replaceChildren(btn(q.length ? "Next ›" : "Done", "btn wide", show));
       });
       requestAnimationFrame(() => card.lastChild.scrollIntoView({ behavior: "smooth", block: "nearest" }));
@@ -12182,9 +12186,11 @@ function sayNext() {
     document.body.append(dim); b._dim = dim; b._flash = flash;
   }
   b._done = done; b._fade = () => { b.classList.add("fade"); t2 = setTimeout(() => done(true), 3000); };  // v151: 5s + 3s
+  b._unfade = () => { clearTimeout(b._t1); clearTimeout(t2); b.classList.remove("fade"); };  // v180: new news keeps her open
+  b._stay = !!x.stay;
   document.body.append(b); sayNow = b; paintDock(); roomFor(b); if (x.ink !== false) inkify(bub);
   gType(bub.querySelector(".gsay"), x.html);  // v150: she types it
-  if (!x.chips || x.ms) b._t1 = setTimeout(b._fade, x.ms || (sayQ.length ? 3000 : 5000));
+  if ((!x.chips || x.ms) && !x.stay) b._t1 = setTimeout(b._fade, x.ms || (sayQ.length ? 3000 : 5000));
   if (x.key !== "face" && x.key !== "walk" && !x.noLast) noteSaid(x.html, x.chips);
   if (x.then) x.then(b);
 }
@@ -15304,6 +15310,7 @@ function startRound() {
 // and one big Next to the next task. A tap on the small list opens the whole list. The last task: See you tomorrow.
 // leave(fn) closes the screen you're on, then runs fn.
 function taskEnd(k, leave) {
+  if (sayNow && !sayNow._gone && sayNow._key === "quiznews") sayNow._done(true); if (faceNews && faceNews.scr === sayScr()) setFaceNews(null); if (lastSaid && lastSaid.scr === sayScr()) lastSaid = null;  // v180 (David): the quiz line never carries over to the task end
   const p = planNow(), wrap = el("div", "tend"), was = todayJust; todayJust = k;
   const list = planList(p, true); todayJust = was;
   const nx = p.items.find(x => !x.done), i = nx ? p.items.indexOf(nx) : -1;
@@ -15655,7 +15662,7 @@ let faceNews = null;
 function setFaceNews(fn) {
   faceNews = fn ? { scr: sayScr(), fn } : null;
   // v154 (David: "Word 2 of 10: 你." stayed up on word 3): an open face bubble on this screen retypes with the new news
-  if (fn && sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && !["facelesson", "rwalk", "tourend"].includes(sayNow._key) && sayNow._scr === faceNews.scr) { const l = fn(), sy = sayNow.querySelector(".gsay"); if (l && sy) { gType(sy, l); sayNow._html = l; noteSaid(l); } }
+  if (fn && sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && !["facelesson", "rwalk", "tourend"].includes(sayNow._key) && sayNow._scr === faceNews.scr) { const l = fn(), sy = sayNow.querySelector(".gsay"); if (l && sy) { if (sayNow._unfade) { sayNow._unfade(); if (!sayNow._stay) sayNow._t1 = setTimeout(sayNow._fade, 5000); } gType(sy, l); sayNow._html = l; noteSaid(l); } }
 }
 // v152 (David): on a sub-page, her chip goes back to where you came from ("‹ Back to your story" from a word page)
 function backChip() {
