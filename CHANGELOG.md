@@ -1,6 +1,15 @@
 # Changelog
 
 
+## v191
+
+- Reading tour size step: the finger presses 字字, then slides the size bar up and down and the text grows and shrinks (put back after).
+- Reading flash cards tour: Good stays suggested; the finger presses Easy and it turns green ("I suggest Good, but it's your call").
+- Track tour: after Add, Sam K. appears in the friends list as a new row, waiting to accept.
+- Setup face lesson: her message shows ("Tap my face to hide my message"); tap hides it, "Tap my face again"; tap brings it back ("You tapped again, and my message came back") with Back to setup ›.
+- Task-end screens: a done row whose title is in drawn characters (我的貓) is struck through too; the small list no longer slides over her message (her name and face show); "Tap the list to open it" removed.
+- A guzheng sweep plays when you choose your guide and her face fills the screen.
+
 ## v190
 
 - Round 二 has both: reread today's text, then read the next story or page. On the reread she says so ("A second read. The ticks start fresh...").

@@ -1271,7 +1271,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .grades button{display:grid;gap:2px;justify-items:center;padding:10px 4px}
 .grades small{font-size:.8rem;opacity:.8}
 .grades .again{box-shadow:inset 0 0 0 1px var(--sound);color:var(--sound)}
-.grades .suggest{background:var(--accent);color:var(--surface);box-shadow:none}
+.grades .suggest{background:var(--accent);color:var(--surface);box-shadow:none}.grades button.tchose{background:var(--on)!important;color:var(--surface)!important;border-color:var(--on)!important}
 .grades .again.suggest{background:var(--sound);color:var(--surface)}
 /* On the answer side the rating bar grows about 10% taller from its bottom edge while a glow builds, then slowly
    settles back, leaving a faint glowing edge; the suggested rating keeps a slow pulse while the answer is up. With
@@ -1452,7 +1452,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .trow .tt small{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--muted);font-size:.9rem;font-weight:700;flex:none}
 .trow.done .tick{background:var(--goldm);border:0;color:#1A1006}
-.trow.done .tt b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold2)}
+.trow.done .tt b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold2)}.trow.done .tt b:has(.ink){position:relative}.trow.done .tt b:has(.ink)::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;border-radius:1px;background:var(--gold2);pointer-events:none}.trow.done .tt b .ink{opacity:.6}
 .trbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.trbar u{display:block;height:100%;background:var(--accent);border-radius:3px}
 .bigbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:68px;border:0;border-radius:34px;background:var(--jade);color:#0B1A14;font:inherit;font-weight:700;font-size:1.2rem;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 0 #23795B,0 10px 20px rgba(0,0,0,.25);padding:8px 16px}
 .bigbtn small{font-weight:500;font-size:.8rem;opacity:.75;margin-top:2px}
@@ -1569,7 +1569,7 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 @keyframes suin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 .suname{margin-top:8px;scroll-margin-bottom:120px}
 .ratelist{display:grid;gap:3px;margin-top:6px;font-size:.95em}.ratelist b{color:var(--accent)}
-.setup.fl>*:not(.glrow):not(.sudemo):not(.sudemobub){opacity:.18;pointer-events:none;transition:opacity .3s}
+.setup.fl>*:not(.glrow):not(.sudemo):not(.sudemobub):not(.sudemohint){opacity:.18;pointer-events:none;transition:opacity .3s}
 .setup>*{transition:opacity .3s}
 .gdock.sudemo{position:fixed;right:16px;bottom:calc(var(--bot) + 100px);z-index:62;width:60px;height:60px;border-radius:50%}
 .gdock.sudemo .gface,.gdock.sudemo svg{width:100%;height:100%}
@@ -1577,7 +1577,7 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 .gdock.sudemo.gone{opacity:0;transform:scale(.6)}
 @keyframes sdpulse{0%,100%{box-shadow:0 0 0 0 rgba(232,190,90,.0)}50%{box-shadow:0 0 0 10px rgba(232,190,90,.35)}}
 .sudemobub{position:fixed;right:16px;bottom:calc(var(--bot) + 172px);z-index:62;max-width:250px;padding:12px 14px;border-radius:16px;background:var(--card,#1a2230);border:1.5px solid var(--gold2,#d9b35a);display:grid;gap:4px;opacity:0;transform:translateY(8px) scale(.96);transform-origin:bottom right;transition:opacity .25s,transform .25s}
-.sudemobub.on{opacity:1;transform:none}.sudemobub small{color:var(--gold2,#d9b35a);font-weight:600;font-size:.95rem}.sudemobub::after{content:"";position:absolute;right:22px;bottom:-8px;width:14px;height:14px;background:inherit;border-right:1.5px solid var(--gold2,#d9b35a);border-bottom:1.5px solid var(--gold2,#d9b35a);transform:rotate(45deg)}
+.sudemohint{position:fixed;right:16px;bottom:calc(var(--bot) + 172px);z-index:62;padding:8px 14px;border-radius:999px;background:var(--card,#1a2230);border:1.5px solid var(--gold2,#d9b35a);color:var(--gold2,#d9b35a);font-weight:600}.sudemohint[hidden]{display:none}.sudemobub .chiprow{display:flex;justify-content:flex-end;margin-top:6px}.sudemobub.on{opacity:1;transform:none}.sudemobub small{color:var(--gold2,#d9b35a);font-weight:600;font-size:.95rem}.sudemobub::after{content:"";position:absolute;right:22px;bottom:-8px;width:14px;height:14px;background:inherit;border-right:1.5px solid var(--gold2,#d9b35a);border-bottom:1.5px solid var(--gold2,#d9b35a);transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.gdock.sudemo.pulse,.gdock.sudemo.pulse2{animation:none;box-shadow:0 0 0 4px rgba(232,190,90,.45)}}
 .acctname{gap:10px;align-items:center;margin:10px 0 14px;flex-wrap:nowrap}.acctname label{white-space:nowrap}.acctname input{flex:1;min-width:0}
 .sugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1935,7 +1935,7 @@ body.hasdock:has(>.sheet) .gdock{z-index:41;bottom:calc(var(--bot) + 12px)}body.
 .leadfold>summary i{font-style:normal;display:inline-block;transition:transform .2s}.leadfold[open]>summary i{transform:rotate(180deg)}
 .leadwords.plain{display:grid;gap:2px}.lwrow{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline;padding:4px 8px}
 .lwrow b{font-weight:500;font-size:1.15rem}.lwrow i{font-style:normal;color:var(--muted);font-size:.92rem}.lwrow small{color:var(--muted);font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lead .leadgo{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding-bottom:4px}
+.lead .leadgo{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding-bottom:4px}.leadgo:has(.tmini){position:static;background:none}
 .res.typed{border-width:2px}.res.typed span{grid-row:auto}
 .revbartop .gfeed.gin{margin:0 0 4px;border-radius:18px;padding:9px 11px 10px 13px}
 .revbartop:has(>.gfeed.tucked){display:none}
@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v190";
+const APP_VERSION = "v191";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13489,12 +13489,17 @@ function setupFaceLesson(S, sp, after) {
   const bub = el("div", "sudemobub gbub", `<span class="gsay"></span><small>${esc(gLine("fl_tap"))}</small>`); S.append(bub);
   requestAnimationFrame(() => bub.classList.add("on")); gType(bub.querySelector(".gsay"), esc(gLine("fl_intro")));
   let step = 1;
+  // v191 (David): her message shows; tap her face and it hides; tap again and it comes back, with Back to setup
+  const finish = () => { if (step === 9) return; step = 9; f.classList.remove("pulse"); bub.classList.remove("on"); setTimeout(() => bub.remove(), 300);
+    store.set("radical-face-lesson", true); S.classList.remove("fl"); sp.style.visibility = ""; if (say) gType(say, esc(gLine("fl_done")));
+    setTimeout(() => { f.classList.add("gone"); setTimeout(() => f.remove(), 400); }, 300);
+    setTimeout(() => { if (S.isConnected && after) after(); }, 1600); };
+  const hint = el("div", "sudemohint", esc(gLine("fl_again"))); hint.hidden = true; S.append(hint);
   f.onclick = () => { feel("tap");
-    // v187 (David: "tap again to put me away" isn't a thing anywhere): big, then small in the corner; one tap and she's big again
-    if (step === 1) { step = 3; f.classList.remove("pulse"); bub.classList.remove("on"); setTimeout(() => bub.remove(), 300);
-      store.set("radical-face-lesson", true); S.classList.remove("fl"); sp.style.visibility = ""; if (say) gType(say, esc(gLine("fl_done")));
-      setTimeout(() => { f.classList.add("gone"); setTimeout(() => f.remove(), 400); }, 900);
-      setTimeout(() => { if (S.isConnected && after) after(); }, 2600); }
+    if (step === 1) { step = 2; bub.classList.remove("on"); hint.hidden = false; return; }
+    if (step === 2) { step = 3; hint.remove(); f.classList.remove("pulse");
+      bub.replaceChildren(el("span", "gsay"), el("div", "chiprow")); bub.classList.add("on"); gType(bub.querySelector(".gsay"), esc(gLine("fl_back")));
+      const go = el("button", "btn small", "Back to setup ›"); go.type = "button"; go.onclick = finish; bub.querySelector(".chiprow").append(go); return; }
   };
 }
 (() => {
@@ -13511,14 +13516,15 @@ function setupFaceLesson(S, sp, after) {
   Object.keys(L).forEach(v => Object.assign(LINES[v], L[v]));
   // v187: one wording for all four
   Object.keys(LINES).forEach(v => Object.assign(LINES[v], { fl_intro: ["On every page except your daily list, I'll be small, down in the corner, like this. Tap my face whenever you need me. Try it now."],
-    fl_done: ["Good, you've learned it. Tap Next to go on with your setup."] }));
+    fl_done: ["Let's set you up."], fl_tap: ["Tap my face to hide my message."], fl_again: ["Tap my face again."],
+    fl_back: ["You tapped again, and my message came back. That's all there is to it."] }));
 })();
 // v156: tour lines (David approved the wording; one voice for all four, since they explain exactly what's on screen)
 Object.assign(LINES.classic, {
   tour_end: ["That's the end of the {what}. See it again any time in the menu, under Show me around."],
   tc_py: ["The pinyin goes here. Pick the tone with these buttons, or type its number after the syllable (ni3). Like this."], tc_pyl: ["Type what you heard, in pinyin."],
   tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then watch me press Check."],
-  tc_rate: ["Now rate it. Your rating sets when this card comes back. Watch me press Good."],
+  tc_rate: ["Now rate it. Your rating sets when this card comes back. I suggest Good, but it's your call. Watch me press Easy."],
   tc_insent: ["In a sentence plays it inside a sentence, for context."],
   tc_later: ["Later cards are from memory: Strokes off, no grey outline. Like this."],
   tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Here you type what you heard: the pinyin, or the characters if you know them. Like this."], tc_lcheck: ["Then watch me press Check. Then you rate it like any card. That's it."], tc_speed: ["Too fast? There are slower speeds. Listen."],
@@ -13539,7 +13545,7 @@ Object.assign(LINES.classic, {
   tt_signin: ["Sign in to follow your friends here. I'll bring you right back after."],
   tt_fr: ["Friends: follow how your friends are doing. These are pretend friends, to show you how it works. Real ones need you signed in."],
   tt_me: ["Your code. A friend adds you with it."],
-  tt_add: ["To add a friend, type their code and press Add. Like this."],
+  tt_add: ["To add a friend, watch me type their code and press Add. There they are, waiting to accept."],
   tt_friend: ["Watch me tap a friend to see how they're doing."],
   tt_req: ["A friend request waits here. Watch me press Accept."],
   td_table: ["Every deck you study. Tap one to practice it."],
@@ -13565,7 +13571,7 @@ Object.assign(LINES.classic, {
   rw_comma: ["Now watch me tap the ， after {w}."],
   rw_py: ["Watch me turn on Pinyin: the ABCs show over each character."],
   rw_pyoff: ["See the ABCs over each word? That's pinyin. Watch me turn it off again."],
-  rw_size: ["Watch me press 字字: there you make the characters bigger or smaller."] };
+  rw_size: ["Watch me press 字字, then slide to make the characters bigger or smaller."] };
   Object.keys(LINES).forEach(v => Object.assign(LINES[v], RW186)); }
 // v157: tour lines (David approved the mocks: Word decks, Practice, Your own text)
 Object.assign(LINES.classic, {
@@ -14225,7 +14231,18 @@ const RW_STEPS = [
   { k: "rw_py", undo: async () => { if ($("pyBtn").getAttribute("aria-checked") === "true") $("pyBtn").click(); }, press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
   { k: "rw_pyoff", undo: async () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") $("pyBtn").click(); }, press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
   // v157 (David: it moved on at his first tap): a try-it step waits for Next
-  { k: "rw_size", undo: async () => { if ($("sizePop") && !$("sizePop").hidden) $("sizeBtn").click(); }, press: () => $("sizeBtn"), glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
+  // v191 (David): the finger presses 字字, then slides the size bar up and down and the text grows and shrinks; put back after
+  { k: "rw_size", play: async r => { const sl = $("sizeIn"), v0 = +sl.value, mn = +sl.min, mx = +sl.max, W = ms => tWait(ms, r);
+      const setV = v => { sl.value = v; sl.dispatchEvent(new Event("input", { bubbles: true })); };
+      try { for (;;) {
+        if ($("sizePop").hidden) { await fingerTap($("sizeBtn"), r, () => rwClick($("sizeBtn"))); await W(500); }
+        const at = v => fingerTo(sl, r, (v - mn) / (mx - mn), .5), path = [];
+        for (let v = v0; v <= Math.min(mx, v0 + 16); v += 2) path.push(v); for (let v = Math.min(mx, v0 + 16); v >= Math.max(mn, v0 - 8); v -= 2) path.push(v); for (let v = Math.max(mn, v0 - 8); v <= v0; v += 2) path.push(v);
+        await at(v0); tourFinger().classList.add("press");
+        for (const v of path) { setV(v); const f = tourFinger(), b = sl.getBoundingClientRect(); f.style.transition = "left .12s linear"; f.style.left = (b.left + 10 + (b.width - 20) * (v - mn) / (mx - mn)) + "px"; await W(140); }
+        tourFinger().classList.remove("press"); tourFinger().style.transition = ""; tourFingerOff(); await W(1800);
+      } } finally { if (+sl.value !== v0) setV(v0); } },
+    undo: async () => { if ($("sizePop") && !$("sizePop").hidden) $("sizeBtn").click(); }, press: () => $("sizeBtn"), glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
 const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
 const rwGlowOff = () => { document.querySelectorAll(".rwglow,.rwbright").forEach(x => x.classList.remove("rwglow", "rwbright")); document.querySelectorAll(".rwwbox").forEach(x => x.remove()); rwPaint(); };
@@ -14535,9 +14552,10 @@ function cardTourSteps(mode) {
     checkStep("tc_check", true),
     // v157 (David): the rating, once: her short list, gold box on Good. It saves nothing (a tour word never schedules).
     // v165 (David: the tour did everything for me except this): the fingertip presses Good on a loop; Next does it for real
-    { glow: () => tBtn("#revBar .grades button", /Good/), line: () => esc(gLine("tc_rate")) + RATE_LIST, start: () => document.body.classList.add("cardrate"), wait: 1500,
-      play: async r => { try { for (;;) { const g = tBtn("#revBar .grades button", /Good/); if (!g) { await tWait(300, r); continue; } await fingerTap(g, r, null); await tWait(700, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} },
-      allow: x => rwIn(x, "#revBar .grades button") && /Good/.test(x.closest("button").textContent), act: () => rwClick(tBtn("#revBar .grades button", /Good/)), done: () => !onRev() || rDone >= 1 }];
+    // v191 (David): Good is her suggestion; the finger presses Easy and it turns green, so the choice is yours
+    { glow: () => tBtn("#revBar .grades button", /Easy/), line: () => esc(gLine("tc_rate")) + RATE_LIST, start: () => document.body.classList.add("cardrate"), wait: 1500,
+      play: async r => { let g = null; try { for (;;) { g = tBtn("#revBar .grades button", /Easy/); if (!g) { await tWait(300, r); continue; } await fingerTap(g, r, null); g.classList.add("tchose"); await tWait(700, r); tourFingerOff(); await tWait(1800, r); g.classList.remove("tchose"); await tWait(600, r); } } catch (e) {} finally { if (g) g.classList.remove("tchose"); } },
+      allow: x => rwIn(x, "#revBar .grades button") && /Easy/.test(x.closest("button").textContent), act: () => rwClick(tBtn("#revBar .grades button", /Easy/)), done: () => !onRev() || rDone >= 1 }];
   // v165 (David: the tour did it for me everywhere but here; and listening should show how to fill it in): the fingertip
   // does every step on a loop until Next; nothing is checked or graded. Play sounds once, the rest is shown, not done.
   const loopTap = (q, first, every) => async r => { let n0 = 0; try { for (;;) { const b = tq(q); if (!b) { await tWait(300, r); continue; } await fingerTap(b, r, (n0++ === 0 || every) && first ? () => first(b) : null); await tWait(900, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} };
@@ -14645,6 +14663,7 @@ function frMock(o = {}) {
   if (o.accepted) b.append(row("Lin W.", "48 recognized · 9 mastered · 2 of 7 days"));
   else { const q = el("div", "frreq"), acts = el("span", "frreqacts"); q.append(el("span", "", `<b>Lin W.</b> <span class="trs">wants to be friends</span>`), acts); acts.append(fakeBtn("btn small tfacc", "Accept"), fakeBtn("btn ghost small", "Decline")); b.append(q); FR.req = q; }
   FR.row = row("Mei C.", "312 recognized · 140 mastered · 5 of 7 days", o.open); b.append(FR.row, row("Tom R.", "85 recognized · 20 mastered · 3 of 7 days"));
+  if (o.sent) { const nr = row("Sam K.", "Request sent · joins your list when Sam accepts"); nr.classList.add("frnew"); b.append(nr); FR.added = nr; }  // v191 (David): show the friend being added
   FR.me = el("div", "frme", `<span class="trs">Your code</span> <b>K4M2QX</b>`); b.append(FR.me);
   FR.form = el("div", "frform"); const inp = el("input"); inp.readOnly = true; inp.tabIndex = -1; inp.placeholder = "Friend's code"; FR.form.append(inp, fakeBtn("btn outl small", "Add")); b.append(FR.form);
   if (o.sent) b.append(el("p", "trs frmsg", "Request sent to Sam K."));
@@ -14676,7 +14695,7 @@ function trackTour(from) {
     { glow: () => FR.row, line: gLine("tt_friend"), wait: 2000, start: () => frMock(),
       play: async r => { try { for (;;) { const h = FR.row && FR.row.querySelector(".frhead"); if (h) await fingerTap(h, r, () => frMock({ open: true })); tourFingerOff(); await tWait(2800, r); frMock(); await tWait(1300, r); } } catch (e) {} } },
     { glow: () => FR.me, line: gLine("tt_me"), info: true, start: () => frMock() },
-    { glow: () => FR.form, line: gLine("tt_add"), wait: 2000, start: () => frMock(),
+    { glow: () => FR.form, line: gLine("tt_add"), wait: 2000, start: () => frMock(), see: () => [FR.box && FR.box.querySelector(".frrow.frnew"), FR.box && FR.box.querySelector(".frmsg")].filter(Boolean),
       play: async r => { try { for (;;) { const inp = FR.form && FR.form.querySelector("input"); if (inp) { await fingerTo(inp, r, .3); await fingerType(inp, "R7KQ2M", r, 200); await tWait(300, r); const go = FR.form.querySelector(".btn"); await fingerTap(go, r, () => frMock({ sent: true })); }
         tourFingerOff(); await tWait(2600, r); frMock(); await tWait(1200, r); } } catch (e) {} } }
   ];
@@ -15478,7 +15497,7 @@ function taskEnd(k, leave) {
   if (i >= 0 && list.children[i]) list.children[i].classList.add("nx");
   list.querySelectorAll("button").forEach(b => { b.tabIndex = -1; b.onclick = null; });
   const mini = el("div", "tmini"); mini.setAttribute("role", "button"); mini.tabIndex = 0; mini.setAttribute("aria-label", `Open ${dlName().replace(/<[^>]+>/g, "")}`);
-  mini.append(el("div", "tmhead", `<span>${dlName()}</span><b>${p.items.filter(x => x.done).length}/${p.items.length}</b>`), list, el("div", "tmnote", "Tap the list to open it"));
+  mini.append(el("div", "tmhead", `<span>${dlName()}</span><b>${p.items.filter(x => x.done).length}/${p.items.length}</b>`), list);  // v191 (David): no "Tap the list to open it"; Back to home goes there too
   mini.onclick = () => leave(() => { todayJust = k; openToday(); });
   // v163 (David: "I had to tap it twice"): the Next button already names the text, so a reading row opens it straight away (no Today's reading card)
   const direct = nx && guideOn() && READ_ROWS.includes(nx.k) && (nx.title || nx.t) && !(nx.k === "more" && !nx.hid);
