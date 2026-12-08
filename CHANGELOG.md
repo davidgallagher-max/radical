@@ -1,9 +1,15 @@
 # Changelog
 
 
+
+## v218
+
+- Round 三 never leaves a beginner to pick their own reading: a split lesson offers its next words, a beginner gets a named short story (or no reading row), others get her suggestions instead of a blank text box.
+
 ## v217
 
 - Sandbox: a new Sandbox (or leaving it) forgets "Finish today's list", so it starts on day one's list again.
+- Sandbox: "Finish today's list" / "Finish list + round 二" replaced by "Skip today's cards" (only the cards row counts as done; reading stays real, so round 二 has a real reread).
 
 ## v216
 
