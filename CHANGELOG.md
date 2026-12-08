@@ -2,6 +2,10 @@
 
 
 
+## v224
+
+- Her "Card N done, M right" line counts only graded cards (trace cards made it look like 50%).
+
 ## v223
 
 - Round 二 after a lesson story: "Read the next story" is a level story you're ready for (or no row), never the next lesson's story before you've learned its words.

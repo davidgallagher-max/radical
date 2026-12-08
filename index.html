@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v223";
+const APP_VERSION = "v224";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -10553,7 +10553,8 @@ function cardSay(w, how, suggest, fb, ex) {
   const sent = exz ? ` Think <span lang="zh">${esc(exz)}</span>${/[。！？!?.…」』）\)]$/.test(exz) ? "" : "."}` : "";  // no stray ". ." after a sentence that already ends
   if (how === "teach") return "";
   // v152: no line twice in a run; once a kind runs dry she gives the run's real numbers instead
-  const gLine = (kind) => { const s = gFresh(kind, {}, 5, true); if (s) return s; const n = rDone + 1, r = ((rScore || {}).right || 0) + (suggest === "good" || suggest === "easy" ? 1 : 0); return gFresh("cdata", { n: num(n), r: num(r) }, 2) || ""; };
+  // v224 (David: "card 19 done, 9 right" with 10 traced): only graded cards count, never traces
+  const gLine = (kind) => { const s = gFresh(kind, {}, 5, true); if (s) return s; const sc = rScore || {}, n = (sc.right || 0) + (sc.shaky || 0) + (sc.missed || 0) + 1, r = (sc.right || 0) + (suggest === "good" || suggest === "easy" ? 1 : 0); return gFresh("cdata", { n: num(n), r: num(r) }, 2) || ""; };
   if (how === "show") return `Here it is: ${zh} is ${py}, and it means “${mean}”.${sent}`;
   if (how === "know" || suggest === "good" || suggest === "easy") return esc(dataSay(dataRight(w)) || gLine("right", {}, true));  // v153: a real fact about this word, now and then
   if (how === "write") return suggest === "hard" ? `${esc(gLine("close", {}, true))} A few strokes slipped. Tap 🖌 to watch it drawn.` : `Let's watch it drawn with 🖌, and then you'll have it! ${zh} is ${py}.`;
