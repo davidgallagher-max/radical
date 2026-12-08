@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v213
+
+- Each finished round gets its own framed done bar under the daily list's, tap to open its list.
+
 ## v212
 
 - Finishing any story or article (to its end) always gets confetti and the harp, rounds included; binder and document pages don't, and it never doubles a goal burst.

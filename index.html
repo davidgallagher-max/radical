@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v212";
+const APP_VERSION = "v213";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15632,7 +15632,16 @@ function renderToday() {
     db.innerHTML = `<i class="dcb">✓</i><b>${esc(dlName())}</b><span>${esc(p.items.map(x => x.t).join(" · "))}</span><em>${p.items.length}/${p.items.length}</em>`;
     db.onclick = () => { db.classList.toggle("open"); list.hidden = !list.hidden; };
     const list = planList(p, true); list.hidden = true;
-    box.append(db, list, roundsBox(rs));
+    box.append(db, list);
+    // v213 (David: "Each one of these should have one of these nice framed drop downs"): every finished round gets its own done bar
+    (rs.sealed || []).filter(n => n < 2 && rs.r && rs.r[n]).sort().forEach(n => {
+      const its = roundItems(n).filter(x => rs.r[n].includes(x.id)); if (!its.length) return;
+      const rb = el("button", "donebar noink"); rb.type = "button";
+      rb.innerHTML = `<i class="dcb">✓</i><b>Round ${ROUNDS[n]}</b><span>${esc(its.map(x => x.t).join(" · "))}</span><em>${its.length}/${its.length}</em>`;
+      const rl = roundRows(its, rs); rl.hidden = true; rb.onclick = () => { rb.classList.toggle("open"); rl.hidden = !rl.hidden; };
+      box.append(rb, rl);
+    });
+    box.append(roundsBox(rs));
     $("todayScreen").classList.remove("haspin");
     planDoneOnce();
   } else {
