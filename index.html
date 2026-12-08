@@ -1774,7 +1774,7 @@ body.cardtour .padreplay{display:none}
 .tourstage .tourcard{max-width:560px;margin:0 auto;border-radius:22px}
 .tourstage .tourhd{margin:0 0 12px}
 .tourstage button{pointer-events:none}
-.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.pad:has(>.tourtrace)>svg:not(.gridlay){visibility:hidden}.topbar .rwglow:not(.cell){outline-offset:-3px!important;border-radius:10px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
+.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.pad:has(>.tourtrace)>svg:not(.gridlay){visibility:hidden}.tpress{transform:scale(.93)!important;filter:brightness(.82);transition:transform .08s ease,filter .08s ease!important}.topbar .rwglow:not(.cell){outline-offset:-3px!important;border-radius:10px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
 .tourpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:46;background:color-mix(in srgb,var(--jade,#3DDC97) 18%,var(--surface));border:1px solid var(--accent);color:var(--accent);border-radius:18px;padding:6px 14px;font-size:.92rem;white-space:nowrap;animation:gsin .3s ease both}
 .tourname,.tourmini{position:fixed;left:16px;right:16px;top:30%;z-index:47;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto;animation:gsin .25s ease both}
 .tourmini{top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v173";
+const APP_VERSION = "v174";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13479,12 +13479,12 @@ function setupFaceLesson(S, sp, after) {
 // v156: tour lines (David approved the wording; one voice for all four, since they explain exactly what's on screen)
 Object.assign(LINES.classic, {
   tour_end: ["That's the end of the {what}. See it again any time in the menu, under Show me around."],
-  tc_py: ["Type the pinyin here. Pick the tone with these buttons, or type its number after the syllable (ni3)."], tc_pyl: ["Type what you heard, in pinyin."],
-  tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then tap Check."],
+  tc_py: ["The pinyin goes here. Pick the tone with these buttons, or type its number after the syllable (ni3). Like this."], tc_pyl: ["Type what you heard, in pinyin."],
+  tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then Check."],
   tc_rate: ["Now rate it. Your rating sets when this card comes back. Watch me press Good."],
   tc_insent: ["In a sentence plays it inside a sentence, for context."],
   tc_later: ["On later cards, you write it from memory, with Strokes off, so no grey outline to trace. Like this."],
-  tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Type what you heard: the pinyin, or the characters if you know them."], tc_lcheck: ["Then Check, and rate it like any card. That's it."], tc_speed: ["Too fast? Pick a slower speed."],
+  tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Here you type what you heard: the pinyin, or the characters if you know them. Like this."], tc_lcheck: ["Then Check, and rate it like any card. That's it."], tc_speed: ["Too fast? There are slower speeds. Listen."],
   tc_trace: ["Your first Write card for a word looks like this: trace over the grey outline, stroke by stroke, one character at a time. Watch my finger."],
   tc_traced: ["That's tracing. Tap Next card, and write it again from memory."],
   tc_w1: ["Write the first character here, stroke by stroke."],
@@ -13514,25 +13514,25 @@ Object.assign(LINES.classic, {
 // v157: tour lines (David approved the mocks: Word decks, Practice, Your own text)
 Object.assign(LINES.classic, {
   td_row: ["These are all the decks you're studying. The number is how many words it has, the date is when you last studied it."],
-  td_open: ["Tap a deck's name to practice it."],
+  td_open: ["Tapping a deck's name practices it. Like this."],
   td_base: ["New words land in Basecamp first. File them into decks whenever you like."],
-  td_tick: ["Tick two decks to study them together."],
-  td_new: ["Tap ＋ New deck, give it a name, and it's yours."],
-  td_more: ["Tick one of your decks for more: Rename, Share it with a friend, or Delete. Delete asks twice, so nothing goes by accident."],
-  td_ready: ["Ready-made decks: Starter for your first 500 words, TOCFL (Taiwan's test) and HSK (mainland China's) by level, and themes like food or travel. Tap one for its words."],
-  tp_deck: ["Here you choose your own flash cards, top to bottom. First the deck: tap one to practice it."],
-  tp_more: ["Want a different deck? Tap More to see them all."],
-  tp_skill: ["Tick what to practice: Read, Write, Listen. Tick more than one and they mix. Tap again to untick."],
+  td_tick: ["Tick two decks and you study them together. Like this."],
+  td_new: ["＋ New deck makes your own: give it a name, and it's yours. Like this."],
+  td_more: ["Tick one of your own decks and you get more: Rename, Share it with a friend, or Delete. Delete asks twice, so nothing goes by accident."],
+  td_ready: ["Ready-made decks: Starter for your first 500 words, TOCFL (Taiwan's test) and HSK (mainland China's) by level, and themes like food or travel. Each one opens its words."],
+  tp_deck: ["Here you choose your own flash cards, top to bottom. First the deck: tapping one picks it. Like this."],
+  tp_more: ["Want a different deck? More shows them all."],
+  tp_skill: ["Then what to practice: Read, Write, Listen. Tick more than one and they mix. A second tap unticks."],
   tp_order: ["In order goes through the deck as it is. Shuffle mixes it up."],
   tp_type: ["Then which words. Today: what's due today. New: words you haven't studied yet. Learning: words you're still working on. Known: words you know, for a refresher. All: the whole deck."],
   tp_many: ["Then how many words."],
   tp_start: ["Then Start. With Write ticked, new words also come back as a Write card, so you can get more cards than words."],
-  to_new: ["Want to read your own Chinese? Tap ＋ New text."],
+  to_new: ["Want to read your own Chinese? It starts with ＋ New text."],
   to_paste: ["Paste or type any Chinese here."], to_photo: ["No typing? Photo snaps a page of a book, File opens a PDF or document."],
   to_name: ["Give it a name if you like, so you can find it later."],
   to_binder: ["Reading a book or class notes? Put it in a binder. Its pages stay in order, and 解 and ENG remember what came before."],
-  to_read: ["Then tap the gold arrow and it opens to read."],
-  to_pages: ["The next page you add goes into the same binder. Tap Binder ▾ under a name to move a page, and Story so far to catch up on who's who."],
+  to_read: ["Then the gold arrow opens it to read."],
+  to_pages: ["The next page you add goes into the same binder. Binder ▾ under a name moves a page, and Story so far catches you up on who's who."],
   to_hist: ["Everything you've read is in History, with each binder as one row."],
   tt_cal: ["Each day fills in as you do the daily list. A full square means that day's daily list was done. Half means one part: top-left is reading, bottom-right is flash cards. Today has an outline."],
   tt_recopen: ["These are all the words you recognize. Tap Close to go back."],
@@ -14417,13 +14417,16 @@ function tourFinger() { let f = $("tourFinger"); if (!f) { f = el("div", "tourfi
 function tourFingerOff() { const f = $("tourFinger"); if (f) f.classList.remove("on", "press"); }
 const tWait = (ms, r) => new Promise((ok, no) => setTimeout(() => r && !r.on ? no(new Error("stop")) : ok(), ms));
 async function fingerTo(n, r, dx = .5, dy = .5) {
-  const f = tourFinger(); if (!n) return; const b = n.getBoundingClientRect();
+  // v174 (David: the finger flew in from the top left corner): never aim at something not on screen
+  const f = tourFinger(); if (!n || !n.isConnected) { await tWait(300, r); return; } const b = n.getBoundingClientRect(); if (!b.width && !b.height) { await tWait(300, r); return; }
   const first = !f.classList.contains("on"); if (first) { f.style.transition = "none"; f.style.left = (b.left + b.width * dx) + "px"; f.style.top = (b.top + b.height * dy + 60) + "px"; void f.offsetWidth; f.style.transition = ""; }
   f.classList.add("on"); f.style.left = (b.left + b.width * dx) + "px"; f.style.top = (b.top + b.height * dy) + "px";
   await tWait(gCalm() ? 50 : 750, r);
 }
 async function fingerTap(n, r, fn, dx, dy) {
-  await fingerTo(n, r, dx, dy); const f = tourFinger(); f.classList.add("press"); await tWait(200, r); f.classList.remove("press");
+  // v174 (David: the button didn't look pushed in): the target presses in with the finger
+  await fingerTo(n, r, dx, dy); const f = tourFinger(); f.classList.add("press"); if (n && n.classList) n.classList.add("tpress");
+  try { await tWait(200, r); } finally { f.classList.remove("press"); if (n && n.classList) setTimeout(() => n.classList.remove("tpress"), 120); }
   if (fn) { rwBlock.off = true; try { fn(); } finally { rwBlock.off = false; } }
   await tWait(250, r);
 }

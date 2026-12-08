@@ -1,5 +1,11 @@
 # Changelog
 
+## v174
+
+- Tours: when her finger does a step, her line no longer tells you to tap ("Tapping a deck's name practices it. Like this.").
+- The finger never flies in from the top left corner (it skips anything not on screen).
+- Whatever the finger taps presses in and darkens for a moment, like a real tap.
+
 ## v173
 
 - Listening flash cards tour, speed step: her finger taps Slower, then Step by step, then Normal, once each; each lights up and plays the word at that speed. Your own speed setting is put back after.
