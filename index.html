@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v193";
+const APP_VERSION = "v194";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14983,7 +14983,7 @@ function readerWalk(again, from) {
     // v154 (David: two of her faces stacked): while her peek bubble shows, her tour line lives inside it, never beside it
     if (said === i && peekOn() && $("peek").classList.contains("gpeek") && !document.querySelector("#peek .rwsaid")) { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); said = -1; }
     if (said === i && !peekOn() && !document.querySelector(".gsays") && !document.querySelector(".rwsaid")) said = -1;  // her line went (a face tap, a handoff): say it again
-    if (said !== i) { if (!heard) { strays(st); said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {}) + (st.press && !st.real && st.act ? " Next › shows what happens." : "")), meta());
+    if (said !== i) { if (!heard) { strays(st); said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {}) + (st.press && !st.real && st.act ? " Press Next › to see the result." : "")), meta());
       const pl = st.play || (st.press ? rwPress(st) : null);
       if (pl && !(rwRunOff.r && rwRunOff.r.st === st)) { rwRunOff(); const r = rwRunOff.r = { on: true, st }, s0 = st, ln = (gLine(st.k, st.vars ? st.vars() : {}) || "").length; setTimeout(() => { if (r.on && RW_STEPS[i] === s0) pl(r); }, st.wait || Math.min(5200, 1400 + ln * 28)); } } }
     const g = st.glow && st.glow(); if (g && rwList(g).length && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }

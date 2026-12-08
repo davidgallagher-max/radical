@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v194
+
+- Reading tour press steps end with "Press Next › to see the result."
+
 ## v193 (battery)
 
 - The 3D light on big characters ran up to four loops at once (about 240 frames a second) and never stopped while a card or word page was open. Now one loop, and the light drifts for 3 seconds after a character shows, then holds still.
