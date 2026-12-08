@@ -1,6 +1,11 @@
 # Changelog
 
 
+## v192
+
+- Rereading: lines read this month show their ticks at once (they raced in after a touch); her note is kinder ("Rereading is great practice. Words count once a month, so these lines keep their ticks.").
+- Round button says "Continue round 二 · 1 of 3 done · next: ..." once a round item is done.
+
 ## v191
 
 - Reading tour size step: the finger presses 字字, then slides the size bar up and down and the text grows and shrinks (put back after).

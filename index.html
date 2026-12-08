@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v191";
+const APP_VERSION = "v192";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3006,14 +3006,16 @@ setInterval(() => {
   if (capReader()) { readBank = 0; return; }  // v61: today's free reading is used up
   const k0 = (document.querySelector("#reader .line") || {})._text || "";
   if (k0 !== readArm.key) { readArm.key = k0; readArm.on = false; readArm.shown = Date.now(); readArm.paid = 0; }  // a new text (or page) waits for a touch
-  if (!readArm.on) { readBank = 0; readTop = null; return; }
-  const again = lines.filter(l => l._ready && readBefore(l)); again.forEach(markCounted);  // read already this month: no credit used
+  // v191 (David: on a reread the ticks raced in after a touch): lines read this month get their ticks at once
+  const again = lines.filter(l => readBefore(l)); again.forEach(markCounted);  // read already this month: no credit used
+  if (!readArm.on && !again.length) { readBank = 0; readTop = null; return; }
   if (again.length && !store.get("radical-reread", false)) {  // say so once per text this visit
     const k = lineKey((document.querySelector("#reader .line") || {})._text || "");
     if (!readNoted.has(k)) { readNoted.add(k);  // v155 (David): say "all" only when it's all
       const ls = [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l._text || "")), all = ls.length && ls.every(l => readBefore(l));
-      gsay(all ? "You've read this before, so it won't count again this month." : "You've read part of this before. The ticked lines won't count again, the rest will.", { ms: 6000 }); }
+      gsay(all ? "Rereading is great practice. Words count once a month, so these lines keep their ticks." : "The ticked lines are ones you've read this month. The new lines add to your count.", { ms: 6000 }); }
   }
+  if (!readArm.on) { readBank = 0; readTop = null; return; }
   const band = readBand(), st = $("readScreen").scrollTop, moved = readTop == null ? 0 : Math.abs(st - readTop); readTop = st;
   // a word open in Read (v103: credit runs up to it, not past)
   const looking = !!(picked && picked.line && picked.line.closest && picked.line.closest("#reader"));
@@ -15198,7 +15200,7 @@ function readStarted(h) {
     if (!inReader() || !guideOn()) return;
     if (!store.get("radical-walk-reader", false) || readerWalk.on || readWalk2.on) return;  // v152: walk 1 starts from render (walkCheck)
     const n = store.get("radical-read-tips2", 0), cur = curHist();
-    if (roundReading && roundReading.id === "review" && !roundReading.said) { roundReading.said = true; gsay(esc("A second read. The ticks start fresh, and it's easier every time."), { key: "rtip" }); return; }  // v190 (David)
+    if (roundReading && roundReading.id === "review" && !roundReading.said) { roundReading.said = true; gsay(esc("A second read. It gets easier every time."), { key: "rtip" }); return; }  // v190 (David)
     { const dr = dataSay(dataRead(cur, readStarted.restored)); if (dr) { gsay(esc(dr), { key: "rtip" }); return; } }  // v153: a real fact about this text
     if (cur && cur.bn) { gsay(esc(`Page ${cur.bn}. Enjoy!`), { key: "rtip" }); return; }
     if ((() => { const rt = readTarget(); return rt.short && rt.left > 0 && !(cur && cur.fin) && !roundReading; })() && !store.get("radical-short-said", false)) { store.set("radical-short-said", true); gsay(esc(gLine("short")), { key: "rtip" }); return; }  // v151 (David), once ever
@@ -15705,7 +15707,8 @@ function roundsBox(rs, via = f => f()) {
   const head = el("div", "thhead noink"); head.append(el("span", "eyebrow", `Round ${ROUNDS[k]}`), seals); hero.append(head);  // v141: one line (the minutes are on the button)
   hero.append(roundRows(items, rs, via));
   const nx = items.find(x => !(rs.done || []).includes(x.id)), go = el("button", "bigbtn gold noink"); go.type = "button";
-  go.innerHTML = `Start round ${ROUNDS[k]}<small>${items.length} picked · about 5 min</small>`; if (nx) go.onclick = () => via(() => doRoundItem(nx)); else go.disabled = true;
+  const did = items.filter(x => (rs.done || []).includes(x.id)).length;  // v191 (David: it still said Start after a reading)
+  go.innerHTML = did && nx ? `Continue round ${ROUNDS[k]}<small>${did} of ${items.length} done · next: ${esc(nx.t)}</small>` : `Start round ${ROUNDS[k]}<small>${items.length} picked · about 5 min</small>`; if (nx) go.onclick = () => via(() => doRoundItem(nx)); else go.disabled = true;
   hero.append(go); return hero;
 }
 function weekRow() {
