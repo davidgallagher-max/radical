@@ -1452,7 +1452,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .trow .tt small{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--muted);font-size:.9rem;font-weight:700;flex:none}
 .trow.done .tick{background:var(--goldm);border:0;color:#1A1006}
-.trow.done .tt b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold2)}.trow.done .tt b:has(.ink){position:relative;justify-self:start;width:fit-content;max-width:100%}.trow.done .tt b:has(.ink)::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;border-radius:1px;background:var(--gold2);pointer-events:none}.trow.done .tt b .ink{opacity:.6}
+.trow.done .tt b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold2)}.trow.done .tt b:has(.ink){position:relative;justify-self:start;width:fit-content;max-width:100%}.trow.done .tt b:has(.ink)::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:1.5px;border-radius:1px;background:var(--gold2);opacity:.75;pointer-events:none}.trow.done .tt b .ink{opacity:.6}
 .trbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.trbar u{display:block;height:100%;background:var(--accent);border-radius:3px}
 .bigbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:68px;border:0;border-radius:34px;background:var(--jade);color:#0B1A14;font:inherit;font-weight:700;font-size:1.2rem;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 0 #23795B,0 10px 20px rgba(0,0,0,.25);padding:8px 16px}
 .bigbtn small{font-weight:500;font-size:.8rem;opacity:.75;margin-top:2px}
@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v204";
+const APP_VERSION = "v205";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);

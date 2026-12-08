@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v205
+
+- The strike line over a drawn title is thinner and softer, to match the other rows.
+
 ## v204
 
 - Round 二: "Review today's reading" is one plain row (no Read it again / Next story buttons), since "Read the next story" is the row under it.
