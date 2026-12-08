@@ -2574,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v162";
+const APP_VERSION = "v163";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4034,7 +4034,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { if (st
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { setTab(b.dataset.tab);
   // v150 (David): the first time you open Read yourself, she gives a short tour of it
   // v152 (David): walk 2 (bringing your own text) the first time, then walk 1 on the text that's open
-  if (b.dataset.tab === "readScreen" && typeof walkCheck === "function") setTimeout(() => { if (tab !== "readScreen" || stack.length) return; walkCheck(); }, 700); });
+  if (b.dataset.tab === "readScreen" && typeof walkCheck === "function") setTimeout(() => { if (tab !== "readScreen" || stack.length) return; walkCheck("tab"); }, 700); });
 $("todayTab").onclick = () => { feel("tap"); if (tab === "todayScreen" && !stack.length) { $("todayScreen").scrollTop = 0; return; } openToday(); };  // v155 (David): her daily list, one tap from anywhere
 document.addEventListener("keydown", e => { if (e.key === "Escape" && stack.length) history.back(); });
 
@@ -14130,6 +14130,8 @@ const rwPicked = () => [...document.querySelectorAll('#reader .cell[aria-pressed
 const rwIn = (t, sel) => !!(t.closest && t.closest(sel));
 // Each step: what glows (one gold ring per word, v154), what stays undimmed (see), and what you may tap (allow; the
 // glowing thing is always allowed). v154 (David): during a tour nothing else can be tapped, and Cancel is in her bubble.
+// v163 (David: "she is in the way"): the pinyin steps keep the first lines of text in view and undimmed, so her box sits clear of them
+const rwPyLines = () => [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l.textContent)).slice(0, 2);
 const RW_STEPS = [
   { k: "rw_peek", act: () => rwClick(rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord()), glow: () => rwWord(), vars: () => ({ w: rwChars(rwWord()) }), done: () => peekOn(), see: () => $("reader"), allow: t => rwIn(t, "#reader .cell, #reader .glyph:not(.sentend):not(.phrase):not(.num)") },
   // v154 (David: she said tap any word): the word you tapped glows, whichever it is
@@ -14150,10 +14152,10 @@ const RW_STEPS = [
   // v157 (David): every punctuation mark opens its piece: a comma gives just that phrase
   { k: "rw_comma", vars: () => ({ w: conv("朋友") }), act: () => rwClick(rwComma()), glow: () => rwComma(), allow: t => rwIn(t, "#reader .glyph.phrase"), done: () => !!rwPop() && !!document.querySelector("#reader .glyph.phrase.on"), skip: () => !rwComma() },
   { k: "rw_phrase", glow: () => document.querySelector(".sentpop .sentseg"), see: () => { const g = document.querySelector("#reader .glyph.phrase.on"), r = g && g.closest(".line"); return [rwPop(), ...(r ? [r] : [])].filter(Boolean); }, info: true, allow: t => rwIn(t, ".sentpop .sentseg button"), skip: () => !rwPop() },
-  { k: "rw_py", act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
-  { k: "rw_pyoff", act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
+  { k: "rw_py", see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
+  { k: "rw_pyoff", see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
   // v157 (David: it moved on at his first tap): a try-it step waits for Next
-  { k: "rw_size", glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop")].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
+  { k: "rw_size", glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
 const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
 const rwGlowOff = () => { document.querySelectorAll(".rwglow,.rwbright").forEach(x => x.classList.remove("rwglow", "rwbright")); document.querySelectorAll(".rwwbox").forEach(x => x.remove()); rwPaint(); };
@@ -14294,6 +14296,7 @@ function tourChips(bub, m, holder) {
 // v157 (David: her box sat on the Meaning box, the HSK row, the calendar): in a tour her floating box is placed clear of
 // the gold box: under it, else above it, else at the top or bottom of the screen; never over the card's bottom bar.
 setInterval(() => { if (rwLock.on && !document.hidden) try { tourPlace(); } catch (e) {} }, 400);  // targets move (scrolling, a card redraw): keep her clear
+const rwUnpad = () => { tourPlace.key = null; document.querySelectorAll(".screen").forEach(n => { if (n._rwPad) { n._rwPad = false; n.style.paddingBottom = ""; } }); };
 function tourPlace() {
   const b = sayNow && !sayNow._gone && (sayNow._key === "rwalk" || sayNow._key === "tourend") ? sayNow : null;
   if (!b || !rwLock.on || rwLock.tucked) { if (b && b.classList.contains("rwplaced")) { b.classList.remove("rwplaced"); b.style.top = ""; } return; }
@@ -14312,7 +14315,15 @@ function tourPlace() {
     const U = tg.reduce((a, r) => ({ t: Math.min(a.t, r.top), b: Math.max(a.b, r.bottom) }), { t: 1e9, b: -1e9 });
     const ok = y => y >= top0 && y + h <= bot && !tg.some(r => y < r.bottom + 6 && y + h > r.top - 6);
     const cand = [U.b + 14, U.t - 14 - h, bot - h, top0];
-    y = cand.find(ok); if (y === undefined) y = U.t - top0 > bot - U.b ? top0 : bot - h;
+    y = cand.find(ok);
+    // v163 (David: "she's in the way" on the last steps): no room for her box clear of the targets? Scroll the page up once
+    // per line, so the bar stays pinned at the top, the text slides up under it and her box fits below.
+    const sn = [...document.querySelectorAll(".rwglow, .rwwbox"), ...seeEls].map(n => n.closest(".screen")).find(Boolean), key = b.textContent;
+    if (y === undefined && sn && tourPlace.key !== key) {
+      tourPlace.key = key; const need = U.b + 14 + h - bot;
+      if (need > 0) { const room = sn.scrollHeight - sn.clientHeight - sn.scrollTop; if (room < need) { sn.style.paddingBottom = (parseFloat(getComputedStyle(sn).paddingBottom) || 0) + need - room + 20 + "px"; sn._rwPad = true; } sn.scrollBy({ top: need, behavior: "smooth" }); return; }
+    }
+    if (y === undefined) y = U.t - top0 > bot - U.b ? top0 : bot - h;
   }
   y = Math.round(Math.max(top0, Math.min(y, bot - h)));
   if (Math.abs((parseFloat(b.style.top) || -99) - y) > 2) { b.classList.add("rwplaced"); b.style.top = y + "px"; b.style.bottom = "auto"; }
@@ -14341,7 +14352,7 @@ function stepTour(o) {
   const T = {};
   const lineOff = () => { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); };
   const stepEnd = s => { if (s && s._run) s._run.on = false; if (s && s.end) try { s.end(); } catch (e) {} tourFingerOff(); };
-  const stop = () => { clearInterval(t); stepEnd(cur()); if (stepTour.on === T) stepTour.on = null; tourUntuck(); if (!rwLock.ending) { rwLock.on = false; rwLock.here = false; } rwGlowOff(); lineOff(); document.body.classList.remove("cardtour", "cardw", "cardrate"); if (o.cleanup) o.cleanup(); };
+  const stop = () => { rwUnpad(); clearInterval(t); stepEnd(cur()); if (stepTour.on === T) stepTour.on = null; tourUntuck(); if (!rwLock.ending) { rwLock.on = false; rwLock.here = false; } rwGlowOff(); lineOff(); document.body.classList.remove("cardtour", "cardw", "cardrate"); if (o.cleanup) o.cleanup(); };
   T.stop = stop;
   T.cancel = () => { stop(); const done = o.cancelled && o.cancelled(); if (!done && o.from === "around") openAround(); };
   const cur = () => o.steps[i];
@@ -14639,7 +14650,7 @@ function readerWalk(again, from) {
   const onClick = e => { clicked = e.target; };
   document.addEventListener("click", onClick, true);
   const lineOff = () => { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); };
-  const stop = () => { readerWalk.on = false; clearInterval(readerWalk.t); document.removeEventListener("click", onClick, true); tourUntuck(); rwLock.on = false; rwLock.here = false; rwGlowOff(); lineOff(); };
+  const stop = () => { rwUnpad(); readerWalk.on = false; clearInterval(readerWalk.t); document.removeEventListener("click", onClick, true); tourUntuck(); rwLock.on = false; rwLock.here = false; rwGlowOff(); lineOff(); };
   let goNext = false, heard = 0;
   const meta = () => ({ title: "Reading tour", n: Math.min(i + 1, RW_STEPS.length), N: RW_STEPS.length, cancel: readerWalk.cancel, next: () => { goNext = true; tick(); } });
   // v156 (David: two sentence pops at once, one he couldn't close): a step starts with nothing else open
@@ -14736,17 +14747,19 @@ function readWalk2(then) {
   return true;
 }
 // One place starts walk 1: a text showing in the reader (never one you've already finished; v152, David)
-function walkCheck() {
+function walkCheck(from) {
   if (!todayReady || !guideOn() || readWalk2.on || readerWalk.on || rwAddStep.on) return;
   if (tab !== "readScreen" || stack.length) return;
-  if (!appClear()) { clearTimeout(walkCheck.t); walkCheck.t = setTimeout(walkCheck, 1500); return; }  // v155: wait for the start screen to go
+  if (!appClear()) { clearTimeout(walkCheck.t); walkCheck.t = setTimeout(() => walkCheck(from), 1500); return; }  // v155: wait for the start screen to go
   const has = inReader(), h = has ? curHist() : null;
   const rDone = store.get("radical-walk-reader", false), r2Done = store.get("radical-walk-read2", false);
   // v155 (David): the Read tour is offered, never forced. A tour already under way (you said Show me) picks up where it was.
   if (!rDone && store.get("radical-rw-step", 0) > 0) { readerWalk(); return; }  // v156: the tour has its own text, so it never needs yours
   if (!rDone) { offerTour("read", "the Read tab", () => readerWalk(), () => { store.set("radical-walk-reader", true); store.set("radical-walk-read2", true); store.set("radical-walk-rwadd", true); }); return; }
   if (has && h && h.fin) { rwAddStep(); return; }
-  if (!r2Done) { offerTour("read2", "", () => ownTextTour(), () => store.set("radical-walk-read2", true), "Want a quick tour of adding your own text and keeping it in a binder?"); return; }
+  // v163 (David): not right after the Read tour. The own-text/binder tour is offered the first time you come to Read yourself (the tab)
+  if (!r2Done && from === "tab") { offerTour("read2", "", () => ownTextTour(), () => store.set("radical-walk-read2", true), "Want a quick tour of adding your own text and keeping it in a binder?"); return; }
+  if (!r2Done) return;
   if (has) rwAddStep();
 }
 // v156 (David): opened from Mandarin basics it goes back there, never to the daily list
@@ -15189,7 +15202,9 @@ function taskEnd(k, leave) {
   const mini = el("div", "tmini"); mini.setAttribute("role", "button"); mini.tabIndex = 0; mini.setAttribute("aria-label", `Open ${dlName().replace(/<[^>]+>/g, "")}`);
   mini.append(el("div", "tmhead", `<span>${dlName()}</span><b>${p.items.filter(x => x.done).length}/${p.items.length}</b>`), list, el("div", "tmnote", "Tap the list to open it"));
   mini.onclick = () => leave(() => { todayJust = k; openToday(); });
-  const go = nx ? btn("Next", "btn wide tnext", () => leave(() => doRow(nx))) : btn("See you tomorrow ✓", "btn wide tnext", () => leave(() => { todayJust = k; openToday(); }));
+  // v163 (David: "I had to tap it twice"): the Next button already names the text, so a reading row opens it straight away (no Today's reading card)
+  const direct = nx && guideOn() && READ_ROWS.includes(nx.k) && (nx.title || nx.t) && !(nx.k === "more" && !nx.hid);
+  const go = nx ? btn("Next", "btn wide tnext", () => leave(direct ? async () => { const h = nx.hid ? textHistory.find(y => y.id === nx.hid) : null; await doRow(nx, "lead"); readStarted(h); readPlanWalk(); } : () => doRow(nx))) : btn("See you tomorrow ✓", "btn wide tnext", () => leave(() => { todayJust = k; openToday(); }));
   if (nx) go.innerHTML = `Next: ${esc(nx.t)}${nx.en && !String(nx.t).includes(nx.en) ? ` <span class="tnen">${esc(nx.en)}</span>` : ""} ›`;  // v157: the English title was showing as raw markup
   go.insertAdjacentHTML("beforeend", `<small>${esc(nx ? nx.s || "" : "Day done")}</small>`);
   wrap.append(mini, go); inkify(wrap);

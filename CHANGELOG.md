@@ -1,5 +1,11 @@
 # Changelog
 
+## v163
+
+- Reading tour: when her box has no room clear of what she's pointing at, the page scrolls up (the bar stays pinned) so the text sits under the bar and her box fits below. Pinyin on/off and size steps keep the text in view.
+- The own-text and binder tour is no longer offered right after the Read tour. It comes the first time you open the Read tab yourself.
+- Task end: Next: <story> opens the story straight away (no second Today's reading screen).
+
 ## v162
 
 - Reading tour, Listen step: Listen is no longer dimmed. It shows bright white (no gold box, since you can't tap it during the tour).
