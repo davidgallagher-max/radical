@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v206
+
+- Every crossed-off title on her list uses the same gold strike line (text and drawn characters alike).
+
 ## v205
 
 - The strike line over a drawn title is thinner and softer, to match the other rows.
