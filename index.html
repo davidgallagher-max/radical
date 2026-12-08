@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v226";
+const APP_VERSION = "v228";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -10188,8 +10188,12 @@ function writeFront(w) {
     const tb = $("tabbar").getBoundingClientRect(), tabH = !$("tabbar").hidden && tb.top > innerHeight / 2 ? tb.height : 0;  // the tab bar under the cards (v42)
     const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - 102 - (ccl ? ccl.offsetHeight + 10 : 0);  // 102: the Grid/Strokes row, the color line, the coach line and a margin
     // v170 (David: her box sat over the card's top): in a tour the pad leaves room for her box at the bottom
-    const size = Math.max(150, Math.min(400, box.clientWidth || innerWidth - 32, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
+    const size = Math.max(150, Math.min(ccl ? 400 : 440, box.clientWidth || innerWidth - 32, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
     const { wrap, pad, hint } = padHolder(padHost, size); curWrap = wrap;
+    // v228 (David: "click her face and she shrinks and the writing flashcard grows"): her face closes her line, the pad takes the room
+    padHost._grow = () => { if (!writer || !wrap.isConnected) return;
+      const r2 = innerHeight - barH - tabH - padHost.getBoundingClientRect().top - 102, s2 = Math.max(150, Math.min(440, box.clientWidth || innerWidth - 32, Math.floor(r2)));
+      if (s2 <= wrap.offsetWidth) return; wrap.style.width = s2 + "px"; try { writer.updateDimensions({ width: s2, height: s2 }); } catch (e) {} };
     hint.onclick = () => {
       if (!writer) return; writer.highlightStroke(current); if (!hinted.has(current)) { hinted.add(current); stats.hints++; }
       coach.innerHTML = lead + "Trace the highlighted stroke.";
@@ -10487,7 +10491,7 @@ function cardLine(html, o = {}) {
   document.querySelectorAll(".gbub.yourturn").forEach(x => x.remove());
   if (sayNow && !sayNow._modal) sayNow._done(true);
   let c = box.querySelector(".cardcoach");
-  if (!c) { c = gBubble(guide().key, "", { size: "sm", cls: "cardcoach", chips: o.chips, done: () => {} }); const anchor = box.querySelector("form.guess") || box.querySelector(".coach.one"); if (anchor) anchor.after(c); else box.append(c); }
+  if (!c) { c = gBubble(guide().key, "", { size: "sm", cls: "cardcoach", chips: o.chips, done: () => {}, onFace: () => { c.remove(); paintDock(); const ph = box.querySelector(".writewrap"); if (ph && ph._grow) requestAnimationFrame(ph._grow); } }); const anchor = box.querySelector("form.guess") || box.querySelector(".coach.one"); if (anchor) anchor.after(c); else box.append(c); }
   gType(c.querySelector(".gsay"), html, () => { try { kbFit(); } catch (e) {} }); noteSaid(html); paintDock();
 }
 function teachLine(i, n) {
@@ -15466,6 +15470,19 @@ function roundItems(n) {
   const today = [...doneToday()].map(findWord).filter(Boolean), r = readNow(), h = r && textHistory.find(x => x.id === r.hid);
   const tough = today.filter(w => w.srs).sort((a, b) => ((b.srs.lapses || 0) - (a.srs.lapses || 0)) || ((a.srs.ivl || 0) - (b.srs.ivl || 0))).slice(0, 3);
   const items = [];
+  // v227 (David: "it just keeps giving the same story to read and reread ... round 2 would be 10 more words"): on a course,
+  // once today's whole lesson and its story are done, the next lesson is the next step (its story comes in the round after)
+  const cN = courseNow(), rsN = roundState(), doneN = rsN.done || [];
+  const lesN = rsN.les || (cN && cN.on && lessonSize() >= 10 && courseDid(cN, "quiz") && (courseDid(cN, "story") || !courseStory(cN)) ? cN.lesson + 1 : 0);
+  // David 22:13Z: "round 2 is a review of round 1 for both reading and flashcards, as well as a new reading if possible, and new flashcards"
+  let lesItem = null;
+  if (n === 0 && cN && lesN) lesItem = { id: "les2", zh: "課", t: `Lesson ${lesN}`, s: `${courseL(cN)} · 10 new words · meet, quiz`, les: lesN };
+  if (n === 1 && cN && doneN.includes("les2")) { const L1 = rsN.les || cN.lesson;
+    if (courseStory({ ...cN, lesson: L1 })) items.push({ id: "les2s", zh: "讀", t: `Lesson ${L1} story`, s: "Only words you've met", les: L1 });
+    items.push({ id: "more10b", zh: "十", t: "10 more flash cards", s: "" });
+    if (today.length >= 3 && goal.includes("write")) items.push({ id: "write2", zh: "寫", t: "Write 3 of today's words", s: "From memory", ws: shuffle(today.slice()).slice(0, 3).map(w => w.word) });
+    return items.slice(0, 3);
+  }
   if (n === 0) {
     // v141 (David): Round 二 always starts with reading: review today's text (read it again, or go on to the next page)
     // v190: keep the text round 二 started with, so its items stay put after you finish it
@@ -15479,6 +15496,7 @@ function roundItems(n) {
     if (th && th.lesson) { const st = nextStarterStory(); if (st) items.push({ id: "next", zh: "新", t: "Read the next story", s: esc(conv(st.t)), row: { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `Starter ${st.deck} story` } }); }
     else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
     // v226 (David: "If somebody has not chosen listen, why would they show up at all?"): skill rounds only for skills in their focus
+    if (lesItem) { items.push({ id: "more10", zh: "十", t: "Review today's flash cards", s: "10 cards" }, lesItem); return items; }
     if (today.length >= 3 && goal.includes("listen")) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
     if (tough.length && goal.includes("write")) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
     items.push({ id: "more10", zh: "十", t: "10 more flash cards", s: "" });
@@ -15542,6 +15560,7 @@ async function doRoundItem(x) {
   if (x.id === "more10" || x.id === "more10b") {  // v221 (David: "Nothing to review right now"): the 10 words you'll see soonest, from every deck
     const ms = modesOf(howKey(goal)), soon = w => Math.min(...ms.map(m => (w[KEYS[m]] || {}).due || Infinity));
     let ws = myWords.filter(w => !w.skip && !w._tour && ms.some(m => w[KEYS[m]])).sort((a, b) => soon(a) - soon(b)).slice(0, 10);
+    if (x.id === "more10") { const td = [...doneToday()].map(findWord).filter(w => w && !w._tour); if (td.length) ws = [...td, ...ws.filter(w => !td.includes(w))].slice(0, 10); }  // v227: round 二 reviews round 1's cards first
     if (!ws.length) ws = [...doneToday()].map(findWord).filter(Boolean).slice(0, 10);
     if (!ws.length) ws = myWords.filter(w => !w.skip && !w._tour).slice(-10);  // words met today with no cards yet
     if (!ws.length) { await openReview("learning", 10); return; }

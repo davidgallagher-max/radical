@@ -2,6 +2,14 @@
 
 
 
+## v228
+
+- Flash cards: tapping her face on her card line closes it (her face goes back to the corner), and on a Write card the pad grows into the freed room, up to about 10% bigger than before.
+
+## v227
+
+- On a course, once today's lesson and its story are done: round 二 reviews round 1 (reread today's text, review today's flash cards), adds a new story if one is ready, then the next lesson (10 new words, meet and quiz). Round 三 is that lesson's story, 10 more cards and Write 3 (if Write is in your focus).
+
 ## v226
 
 - Extra credit rounds offer Listen and Write cards only when that skill is in your learning focus (picked in setup or Settings).
