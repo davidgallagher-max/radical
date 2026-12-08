@@ -1,5 +1,9 @@
 # Changelog
 
+## v164
+
+- Fix: v163's tour scroll only runs on the Read page. On flash card tours it pushed the writing pad up under the header.
+
 ## v163
 
 - Reading tour: when her box has no room clear of what she's pointing at, the page scrolls up (the bar stays pinned) so the text sits under the bar and her box fits below. Pinyin on/off and size steps keep the text in view.

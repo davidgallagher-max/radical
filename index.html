@@ -2574,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v163";
+const APP_VERSION = "v164";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14318,7 +14318,7 @@ function tourPlace() {
     y = cand.find(ok);
     // v163 (David: "she's in the way" on the last steps): no room for her box clear of the targets? Scroll the page up once
     // per line, so the bar stays pinned at the top, the text slides up under it and her box fits below.
-    const sn = [...document.querySelectorAll(".rwglow, .rwwbox"), ...seeEls].map(n => n.closest(".screen")).find(Boolean), key = b.textContent;
+    const sn = [...document.querySelectorAll(".rwglow, .rwwbox"), ...seeEls].map(n => n.closest("#readScreen")).find(Boolean), key = b.textContent;  // v164: Read only (on a card it pushed the pad under the header)
     if (y === undefined && sn && tourPlace.key !== key) {
       tourPlace.key = key; const need = U.b + 14 + h - bot;
       if (need > 0) { const room = sn.scrollHeight - sn.clientHeight - sn.scrollTop; if (room < need) { sn.style.paddingBottom = (parseFloat(getComputedStyle(sn).paddingBottom) || 0) + need - room + 20 + "px"; sn._rwPad = true; } sn.scrollBy({ top: need, behavior: "smooth" }); return; }
