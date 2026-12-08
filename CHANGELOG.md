@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v204
+
+- Round 二: "Review today's reading" is one plain row (no Read it again / Next story buttons), since "Read the next story" is the row under it.
+
 ## v203
 
 - New Write card (trace): ↻ Replay is an icon in the card's corner tools under the bin, not a button on the pad.

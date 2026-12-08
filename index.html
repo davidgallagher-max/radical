@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v203";
+const APP_VERSION = "v204";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15446,7 +15446,7 @@ function roundItems(n) {
     // v190: keep the text round 二 started with, so its items stay put after you finish it
     let th = todayText(); { const k = store.get("radical-round-text", null), d = localDay(), sig = x => (textOf(x) || "").slice(0, 80), same = x => x.id === k.hid || sig(x) === k.sig;  // reopening records it again under a new id
       if (th) { if (!k || k.day !== d) store.set("radical-round-text", { day: d, hid: th.id, sig: sig(th) }); else th = textHistory.find(same) || th; } else if (k && k.day === d) th = textHistory.find(same) || null; }
-    if (th) items.push({ id: "review", zh: "讀", t: "Review today's reading", s: esc(histName(th) + (th.bn ? ` · page ${th.bn}` : "")), hid: th.id, two: true, nx: th.book ? "Next page ›" : storyOf(th) && nextStory(storyOf(th)) ? "Next story ›" : "New text ›" });
+    if (th) items.push({ id: "review", zh: "讀", t: "Review today's reading", s: esc(histName(th) + (th.bn ? ` · page ${th.bn}` : "")), hid: th.id, two: false /* v204 (David): Read the next story is its own row now */, nx: th.book ? "Next page ›" : storyOf(th) && nextStory(storyOf(th)) ? "Next story ›" : "New text ›" });
     else { const row = (readRows() || []).find(x => READ_ROWS.includes(x.k)); items.push({ id: "review", zh: "讀", t: "A little reading", s: esc(row ? (row.title || row.label || "My pick for you") : "My pick for you"), row: row || null }); }
     // v190 (David: "round 2 should have both"): reread today's text, then read the next one
     if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
