@@ -1,6 +1,11 @@
 # Changelog
 
 
+## v199
+
+- Reopening a text keeps its id (and finished mark), so her list keeps the story crossed off after a reread.
+- Round 二 reread: she says "Let's read this one again. A second read gets easier every time." when it opens.
+
 ## v198
 
 - The strike line on a drawn title (我的貓) is only as long as the title.
