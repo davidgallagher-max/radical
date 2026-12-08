@@ -1,5 +1,9 @@
 # Changelog
 
+## v160
+
+- Trace card: her "Now trace over it" line adds "Tap Hint any time to see the next stroke" (all four voices).
+
 ## v159
 
 - Setup's name box asks in her own voice: "What should I call you?"
