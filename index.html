@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v187";
+const APP_VERSION = "v188";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15177,7 +15177,7 @@ function readStarted(h) {
     const n = store.get("radical-read-tips2", 0), cur = curHist();
     { const dr = dataSay(dataRead(cur, readStarted.restored)); if (dr) { gsay(esc(dr), { key: "rtip" }); return; } }  // v153: a real fact about this text
     if (cur && cur.bn) { gsay(esc(`Page ${cur.bn}. Enjoy!`), { key: "rtip" }); return; }
-    if (readTarget().short && !store.get("radical-short-said", false)) { store.set("radical-short-said", true); gsay(esc(gLine("short")), { key: "rtip" }); return; }  // v151 (David), once ever
+    if ((() => { const rt = readTarget(); return rt.short && rt.left > 0 && !(cur && cur.fin) && !roundReading; })() && !store.get("radical-short-said", false)) { store.set("radical-short-said", true); gsay(esc(gLine("short")), { key: "rtip" }); return; }  // v151 (David), once ever
     if (n < READ_TIPS.length) store.set("radical-read-tips2", n + 1);
     gsay(esc(n < READ_TIPS.length ? READ_TIPS[n] : LINES[guide().voice].enjoy[1]), { key: "rtip" });
   }, 2000);
@@ -15456,10 +15456,10 @@ function startRound() {
 }
 // The finish screen of a session started from Today (the tag in todayRun)
 // v155 (David): every task on her list ends the same way: a small copy of her list with the task just done ticking off,
-// and one big Next to the next task. A tap on the small list opens the whole list. The last task: See you tomorrow.
+// and one big Next to the next task. A tap on the small list opens the whole list. The last task: Back to daily list (v187, David).
 // leave(fn) closes the screen you're on, then runs fn.
 function taskEnd(k, leave) {
-  if (sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && (!sayNow._chips || sayNow._key === "quiznews")) sayNow._done(true); document.querySelectorAll(".gsays").forEach(b => { if (b !== sayNow && b._done && !b._modal && !b._lock) b._done(true); });  // v185: any plain line she had open (v180 only caught quiznews) if (faceNews && faceNews.scr === sayScr()) setFaceNews(null); if (lastSaid && lastSaid.scr === sayScr()) lastSaid = null;  // v180 (David): the quiz line never carries over to the task end
+  if (sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && (!sayNow._chips || sayNow._key === "quiznews")) sayNow._done(true); document.querySelectorAll(".gsays").forEach(b => { if (b !== sayNow && b._done && !b._modal && !b._lock) b._done(true); }); faceNews = null; lastSaid = null;  // v185: any plain line she had open (v180 only caught quiznews); v187: the clears had ended up inside that comment, so they never ran // v180 (David): the quiz line never carries over to the task end
   const p = planNow(), wrap = el("div", "tend"), was = todayJust; todayJust = k;
   const list = planList(p, true); todayJust = was;
   const nx = p.items.find(x => !x.done), i = nx ? p.items.indexOf(nx) : -1;
@@ -15470,10 +15470,16 @@ function taskEnd(k, leave) {
   mini.onclick = () => leave(() => { todayJust = k; openToday(); });
   // v163 (David: "I had to tap it twice"): the Next button already names the text, so a reading row opens it straight away (no Today's reading card)
   const direct = nx && guideOn() && READ_ROWS.includes(nx.k) && (nx.title || nx.t) && !(nx.k === "more" && !nx.hid);
-  const go = nx ? btn("Next", "btn wide tnext", () => leave(direct ? async () => { const h = nx.hid ? textHistory.find(y => y.id === nx.hid) : null; await doRow(nx, "lead"); readStarted(h); readPlanWalk(); } : () => doRow(nx))) : btn("See you tomorrow ✓", "btn wide tnext", () => leave(() => { todayJust = k; openToday(); }));
+  const go = nx ? btn("Next", "btn wide tnext", () => leave(direct ? async () => { const h = nx.hid ? textHistory.find(y => y.id === nx.hid) : null; await doRow(nx, "lead"); readStarted(h); readPlanWalk(); } : () => doRow(nx))) : btn("Back to home", "btn wide tnext", () => leave(() => { todayJust = k; openToday(); }));
   if (nx) go.innerHTML = `Next: ${esc(nx.t)}${nx.en && !String(nx.t).includes(nx.en) ? ` <span class="tnen">${esc(nx.en)}</span>` : ""} ›`;  // v157: the English title was showing as raw markup
   go.insertAdjacentHTML("beforeend", `<small>${esc(nx ? nx.s || "" : "Day done")}</small>`);
   wrap.append(mini, go); inkify(wrap);
+  // v187 (David: a face tap on "Lesson words done" still said "Both parts right. 我, wǒ."): drop any queued plain line
+  // too, and a face tap here says what's next
+  { const endLine = esc(nx ? `Nice work. Next up: ${nx.t}.` : "That's everything on my list for today. Nice work.");
+    for (let j = sayQ.length - 1; j >= 0; j--) if (!sayQ[j].chips) sayQ.splice(j, 1);
+    const wipe = () => { faceNews = null; if (wrap.isConnected && (!lastSaid || lastSaid.scr !== sayScr())) noteSaid(endLine); };
+    setTimeout(wipe, 60); setTimeout(wipe, 900); }
   return wrap;
 }
 function todayFinish(ended, acts, fin, missed = []) {

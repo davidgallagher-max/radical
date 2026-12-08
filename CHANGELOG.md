@@ -6,6 +6,12 @@
 
 
 
+## v188
+
+- Her face tap after a task no longer shows the last card's line (a v185 comment had swallowed the clear); task end sets her line to what comes next.
+- The last task button says "Back to home".
+- "This story is short. Finish it and today's reading counts" only on a first read that still counts, never on a finished story or a round 二 reread.
+
 ## v187
 
 - Reading and Track tours: each step the finger acts out loops (press, result, reset) until you press Next; nothing moves on by itself.
