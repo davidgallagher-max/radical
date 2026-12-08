@@ -2,6 +2,10 @@
 
 
 
+## v225
+
+- Reading done: her bubble says one short line. When the whole daily list is done it is just "Daily goal done! Nice work, ...!" (no repeat of the lesson-end line she said on the end card, no second goal line).
+
 ## v224
 
 - Her "Card N done, M right" line counts only graded cards (trace cards made it look like 50%).

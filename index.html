@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v224";
+const APP_VERSION = "v225";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15315,9 +15315,12 @@ function readDone(fromEnd) {
   o.append(mark); ensure("讀").then(() => { const svg = svgFor(conv("讀"), false, true); mark.append(svg); animate(svg, conv("讀"), 1.2); });
   // v151 (David): "Reading done" only when no reading is left on her list; otherwise the story is finished and she names what's next
   const p0 = planNow(), readLeft = p0.items.filter(x => READ_ROWS.includes(x.k) && !x.done), nxt = p0.items.find(x => !x.done), cr = courseNow();
-  const rline = isLessonStory(h, cr) && !nxt ? gLine("lessonend") : (t.w || 0) < readGoal() && !readLeft.length && p0.items.some(x => READ_ROWS.includes(x.k) && x.done) ? gLine("shortdone", { w: num(t.w || 0), goal: num(readGoal()) }) : nxt ? gLine("storydone", { next: nxt.t }) : gLine("readdone", { w: num(t.w || 0) });
+  // v225 (David, screenshot): she already said the lesson-end line on the end card, and the goal line stacked under it.
+  // One short line: the goal line when the whole list is done (goalCelebrate then stays quiet), else a plain well read
+  readDone.goalAt = !nxt && p0.all ? Date.now() : 0;
+  const rline = readDone.goalAt ? gLine("goalday") : isLessonStory(h, cr) && !nxt ? gLine("readdone", { w: num(t.w || 0) }) : (t.w || 0) < readGoal() && !readLeft.length && p0.items.some(x => READ_ROWS.includes(x.k) && x.done) ? gLine("shortdone", { w: num(t.w || 0), goal: num(readGoal()) }) : nxt ? gLine("storydone", { next: nxt.t }) : gLine("readdone", { w: num(t.w || 0) });
   const dR = dataSay(dataReadDone(h));  // v153
-  o.append(el("h2", "leadh center", readLeft.length ? "Story finished!" : "Reading done"), gSpeech(guide().key, esc(rline + (dR ? " " + dR : ""))));
+  o.append(el("h2", "leadh center", readLeft.length ? "Story finished!" : "Reading done"), gSpeech(guide().key, esc(rline + (dR && !readDone.goalAt ? " " + dR : ""))));
   const tiles = el("div", "leadtiles"); [[t.w || 0, "words read"], [t.n || 0, "words saved"], [mins, "minutes"]].forEach(([v, l]) => tiles.append(el("div", "ltile", `<b>${num(v)}</b><span>${l}</span>`))); o.append(tiles);
   const p = planNow(), go = el("div", "leadgo"), rk = (p.items.filter(x => x.done && READ_ROWS.includes(x.k)).pop() || {}).k || "";
   go.append(taskEnd(rk, f => { o._close(); f(); }));  // v155: the small list and Next
@@ -15363,7 +15366,7 @@ function goalCelebrate(label) {
     layer.append(el("b", "gcellabel", esc(label)));
     document.body.append(layer); setTimeout(() => layer.remove(), 3400);
   } else toast(esc(label), 2500, true);
-  if (line) setTimeout(() => gsay(esc(line), { key: "goal" }), 500);
+  if (line && !(readDone.goalAt && Date.now() - readDone.goalAt < 8000)) setTimeout(() => gsay(esc(line), { key: "goal" }), 500);  // v225: Reading done already says it
 }
 // v151 (David): a scroll hint. When a screen, sheet or lead page opens with more below, a thin bar on the right shows
 // for about 1.5 seconds (like iOS flashing its own indicator, which a web page can't call), and a soft fade sits at the
