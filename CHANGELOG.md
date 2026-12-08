@@ -1,5 +1,9 @@
 # Changelog
 
+## v172
+
+- Listening flash cards tour: her finger types each syllable and taps its tone button (ni, 3rd tone, hao, 3rd tone), so the box ends up "nǐ hǎo".
+
 ## v171
 
 - Listening flash cards tour: the word no longer plays by itself when the card opens; it plays each time her finger taps Play, and only then.
