@@ -1774,7 +1774,7 @@ body.cardtour .padreplay{display:none}
 .tourstage .tourcard{max-width:560px;margin:0 auto;border-radius:22px}
 .tourstage .tourhd{margin:0 0 12px}
 .tourstage button{pointer-events:none}
-.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
+.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.topbar .rwglow:not(.cell){outline-offset:-3px!important;border-radius:10px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
 .tourpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:46;background:color-mix(in srgb,var(--jade,#3DDC97) 18%,var(--surface));border:1px solid var(--accent);color:var(--accent);border-radius:18px;padding:6px 14px;font-size:.92rem;white-space:nowrap;animation:gsin .3s ease both}
 .tourname,.tourmini{position:fixed;left:16px;right:16px;top:30%;z-index:47;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto;animation:gsin .25s ease both}
 .tourmini{top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v168";
+const APP_VERSION = "v169";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);

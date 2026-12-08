@@ -1,5 +1,9 @@
 # Changelog
 
+## v169
+
+- Tour gold box on a top-bar button (‹ Reading on the word page) is drawn just inside the button, so the status bar no longer cuts off its top edge.
+
 ## v168
 
 - Word decks tour: the gold boxes fit what she talks about (the whole deck list, whole rows for ticking, Rename and Delete), the "Practicing: ..." pill sits under the header and wraps instead of running off screen over the ✕, and the last step scrolls Ready-made up so her box never has to sit over the decks.
