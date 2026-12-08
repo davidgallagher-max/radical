@@ -1622,7 +1622,8 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 .linkbtn.signlink{display:inline;padding:0;margin:0;min-height:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0}
 .facehint{position:fixed;z-index:31;padding:5px 11px;border-radius:999px;background:var(--gold2);color:#1A1006;font-weight:700;font-size:.9rem;pointer-events:none;animation:gin2 .45s ease-out}
 @media (prefers-reduced-motion:reduce){.gtyping i,.gbub.gnew,.gin2,.gface.blinking g.geye,.bigbtn.pulse,.gdock.wiggle .gface{animation:none}}
-.setup>.sugo{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 10px var(--bg),0 -18px 16px 6px var(--bg)}  /* v150: Next always on screen, also above the keyboard */
+.setup>.sugo{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 10px var(--bg),0 -18px 16px 6px var(--bg)}
+.setup:has(#suName:focus)>.sugo{position:relative;box-shadow:none;margin-top:22px}  /* v179: typing the name, Next sits under the box, never over it */  /* v150: Next always on screen, also above the keyboard */
 /* Settings, Guide */
 .gdd{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;color:var(--fg);background:none;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px;cursor:pointer}
 .gdd .gcur{display:flex;align-items:center;gap:8px;font-family:var(--font-zh)}
@@ -2575,7 +2576,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v178";
+const APP_VERSION = "v179";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13368,7 +13369,7 @@ function setupScreen(existing) {
         nm.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); nm.blur(); const b = S.querySelector(".sugo"); if (b && !b.disabled) b.click(); } };
         // v158 (David screenshot): with the keyboard up the sticky Next sat over the box. Keep the box in view above Next.
         const keep = () => { const sc = nm.closest(".setup"), nx = S.querySelector(".setup>.sugo"); if (!sc || !nx || document.activeElement !== nm) return;
-          const r = nm.getBoundingClientRect(), top = nx.getBoundingClientRect().top - 34; if (r.bottom > top) sc.scrollTop += r.bottom - top; };
+          const vv = window.visualViewport, vb = vv ? vv.offsetTop + vv.height : innerHeight, r = nm.getBoundingClientRect(), nr = nx.getBoundingClientRect(), top = Math.min(vb, nr.bottom) - 12; if (r.bottom > top) sc.scrollTop += r.bottom - top; };
         nm.addEventListener("focus", () => [120, 400, 800].forEach(t => setTimeout(keep, t)));
         if (window.visualViewport && !S._vvKeep) { S._vvKeep = true; visualViewport.addEventListener("resize", () => { const n = $("suName"); if (n && n._keep) n._keep(); }); }
         nm._keep = keep;

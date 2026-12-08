@@ -1,5 +1,9 @@
 # Changelog
 
+
+## v179
+
+- Setup: while you type your name, Next sits under the name box instead of floating over it, and the box is kept above the keyboard.
 ## v178
 
 - The tour finger is removed from the page whenever it is off, so it can never linger after a tour.
