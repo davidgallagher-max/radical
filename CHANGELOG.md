@@ -1,10 +1,10 @@
 # Changelog
 
 
+## v190
 
-
-
-
+- Round 二 has both: reread today's text, then read the next story or page. On the reread she says so ("A second read. The ticks start fresh...").
+- Reading tour: the finger only presses (the button pushes in, nothing opens). Next › does it for real and the next step shows the result, so her box stays put and Hide / Hide ENG never glow before their own step. Her line adds "Next › shows what happens."
 
 ## v189
 

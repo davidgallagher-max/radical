@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v189";
+const APP_VERSION = "v190";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14872,7 +14872,11 @@ function tourTextOff() {
 const rwPeekOpen = () => { const w = rwWord(), c = rwList(w).find(x => x.classList && x.classList.contains("cell")) || w; if (c) c.click(); };
 const rwPopClose = () => { const p = rwPop(); if (!p) return; const x = p.querySelector(".sentx"); if (x) x.click(); else p.remove(); };
 // v187 (David: "it should just be looping until they click next"): press, show the result, put it back, again
-const rwPress = st => async r => { const W = ms => tWait(ms, r); try { for (;;) {
+// v190 (David: her box shrank and came back while the results opened and closed; Hide glowed gold before its step):
+// the loop shows only the press (the button pushes in, nothing opens); Next does it for real and the next step shows the result
+const rwPress = st => !st.real && st.act ? async r => { const W = ms => tWait(ms, r); try { for (;;) {
+  const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; if (!n.isConnected) continue; await fingerTap(n, r, null); await W(500); }
+  tourFingerOff(); await W(1600); } } catch (e) {} } : async r => { const W = ms => tWait(ms, r); try { for (;;) {
   if (!(st.done && st.done())) { const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; if (!n.isConnected) continue; await fingerTap(n, r, () => rwClick(n)); await W(700); } }
   tourFingerOff(); await W(st.hold || 2600); if (!r.on) return;
   if (st.undo) { rwBlock.off = true; try { await st.undo(W); } finally { rwBlock.off = false; } }
@@ -14956,7 +14960,7 @@ function readerWalk(again, from) {
     // v154 (David: two of her faces stacked): while her peek bubble shows, her tour line lives inside it, never beside it
     if (said === i && peekOn() && $("peek").classList.contains("gpeek") && !document.querySelector("#peek .rwsaid")) { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); said = -1; }
     if (said === i && !peekOn() && !document.querySelector(".gsays") && !document.querySelector(".rwsaid")) said = -1;  // her line went (a face tap, a handoff): say it again
-    if (said !== i) { if (!heard) { strays(st); said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {})), meta());
+    if (said !== i) { if (!heard) { strays(st); said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {}) + (st.press && !st.real && st.act ? " Next › shows what happens." : "")), meta());
       const pl = st.play || (st.press ? rwPress(st) : null);
       if (pl && !(rwRunOff.r && rwRunOff.r.st === st)) { rwRunOff(); const r = rwRunOff.r = { on: true, st }, s0 = st, ln = (gLine(st.k, st.vars ? st.vars() : {}) || "").length; setTimeout(() => { if (r.on && RW_STEPS[i] === s0) pl(r); }, st.wait || Math.min(5200, 1400 + ln * 28)); } } }
     const g = st.glow && st.glow(); if (g && rwList(g).length && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }
@@ -15175,6 +15179,7 @@ function readStarted(h) {
     if (!inReader() || !guideOn()) return;
     if (!store.get("radical-walk-reader", false) || readerWalk.on || readWalk2.on) return;  // v152: walk 1 starts from render (walkCheck)
     const n = store.get("radical-read-tips2", 0), cur = curHist();
+    if (roundReading && roundReading.id === "review" && !roundReading.said) { roundReading.said = true; gsay(esc("A second read. The ticks start fresh, and it's easier every time."), { key: "rtip" }); return; }  // v190 (David)
     { const dr = dataSay(dataRead(cur, readStarted.restored)); if (dr) { gsay(esc(dr), { key: "rtip" }); return; } }  // v153: a real fact about this text
     if (cur && cur.bn) { gsay(esc(`Page ${cur.bn}. Enjoy!`), { key: "rtip" }); return; }
     if ((() => { const rt = readTarget(); return rt.short && rt.left > 0 && !(cur && cur.fin) && !roundReading; })() && !store.get("radical-short-said", false)) { store.set("radical-short-said", true); gsay(esc(gLine("short")), { key: "rtip" }); return; }  // v151 (David), once ever
@@ -15251,7 +15256,7 @@ function readDone(fromEnd) {
   sayClear(); saveScroll();
   const h = curHist(); if (fromEnd && h) { h.fin = true; saveHistory(); }
   // v188 (David: round 2 kept reopening 我的貓): finishing the text ticks round 二's reading even if the end card never showed
-  if (roundReading && roundReading.id === "review") { roundReading = null; roundMark("review"); }
+  if (roundReading && (roundReading.id === "review" || roundReading.id === "next")) { const id = roundReading.id; roundReading = null; roundMark(id); }
   if (!lessonStoryCheck(h)) planChanged();
   const t = store.get("radical-days", {})[localDay()] || {}, mins = readOpenAt ? Math.max(1, Math.round((Date.now() - readOpenAt) / 6e4)) : Math.max(1, Math.round((t.w || 0) * 1.7 / (readPace() * 60)));
   const o = leadScreen("rdone"), mark = el("div", "finmark rdmark");
@@ -15405,9 +15410,13 @@ function roundItems(n) {
   const items = [];
   if (n === 0) {
     // v141 (David): Round 二 always starts with reading: review today's text (read it again, or go on to the next page)
-    const th = todayText();
+    // v190: keep the text round 二 started with, so its items stay put after you finish it
+    let th = todayText(); { const k = store.get("radical-round-text", null), d = localDay(), sig = x => (textOf(x) || "").slice(0, 80), same = x => x.id === k.hid || sig(x) === k.sig;  // reopening records it again under a new id
+      if (th) { if (!k || k.day !== d) store.set("radical-round-text", { day: d, hid: th.id, sig: sig(th) }); else th = textHistory.find(same) || th; } else if (k && k.day === d) th = textHistory.find(same) || null; }
     if (th) items.push({ id: "review", zh: "讀", t: "Review today's reading", s: esc(histName(th) + (th.bn ? ` · page ${th.bn}` : "")), hid: th.id, two: true, nx: th.book ? "Next page ›" : storyOf(th) && nextStory(storyOf(th)) ? "Next story ›" : "New text ›" });
     else { const row = (readRows() || []).find(x => READ_ROWS.includes(x.k)); items.push({ id: "review", zh: "讀", t: "A little reading", s: esc(row ? (row.title || row.label || "My pick for you") : "My pick for you"), row: row || null }); }
+    // v190 (David: "round 2 should have both"): reread today's text, then read the next one
+    if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
     if (today.length >= 3) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
     if (tough.length) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
     items.push({ id: "more10", zh: "十", t: "10 more flash cards", s: "" });
@@ -15443,6 +15452,7 @@ async function doRoundItem(x) {
     const h = textHistory.find(y => y.id === x.hid); if (!h) { pickElse(); return; }
     if (x.next) nextAfter(h); else openHistory(h); return;
   }
+  if (x.id === "next") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const h = textHistory.find(y => y.id === x.hid); if (h) nextAfter(h); else pickElse(); return; }
   if (x.id === "reread") { roundReading = { id: x.id, w0: readToday(x.hid), hid: x.hid }; const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
   if (x.id === "read2") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const r = readNow(); if (r && r.book) doRow({ k: "addpage", book: r.book, n: (books.list[r.book] || {}).pages + 1 }); else newText(); return; }
   if (x.id === "more10" || x.id === "more10b") { todayRun = "r:" + x.id; await openReview("learning", 10); return; }
