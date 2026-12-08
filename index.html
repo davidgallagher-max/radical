@@ -2576,7 +2576,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v181";
+const APP_VERSION = "v182";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -12556,7 +12556,7 @@ const LINES = {
       lim_free: ["That was your last free AI try. Sign in and I'll keep helping you."],
       lim_sign: ["To {why}, you'll need to sign in. It's quick, and I'll bring you right back here."],
       lim_day0: ["That's day one done! To keep going tomorrow, start your 14 free days."],
-      lim_day2: ["Your free first day is over. Start your 14 free days to keep studying with me."],
+      lim_day2: ["Start your 14-day free trial here."],
       lim_trial: ["Your 14 free days are over. Subscribe to keep studying with me."],
       lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],

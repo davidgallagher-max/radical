@@ -3,6 +3,10 @@
 
 
 
+
+## v182
+
+- Day-2 limit line is just "Start your 14-day free trial here." (no talk of the free first day).
 ## v181
 
 - Daily list: no "Read N more words" row after you finish the text she gave you. A short story at your level is the day's reading; it never reopens the story you just finished.
