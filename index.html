@@ -1217,6 +1217,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .writewrap{display:flex;justify-content:center}
 .padwrap{position:relative;max-width:100%;margin:0 auto}
 .padwrap .pad{width:100%}
+.rwbright{color:#fff!important;border-color:var(--fg)!important;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 14px rgba(255,255,255,.35)!important;filter:brightness(1.25)}  /* v162: tour info target, shown but not tappable */
 .padhint{all:unset;position:absolute;top:8px;right:8px;z-index:3;cursor:pointer;font-size:.84rem;font-weight:600;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
 .padhint:focus-visible{outline:2px solid var(--accent)}
 .padtick{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;display:none;place-items:center;background:var(--accent);color:var(--bg);font-weight:800}
@@ -2573,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v161";
+const APP_VERSION = "v162";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14140,7 +14141,8 @@ const RW_STEPS = [
   // glows for a moment (not tapped: in the tour it would read the whole text) and Next › moves on.
   { k: "rw_say", glow: () => rwBtn(".sentpop .saybtn"), see: rwPop, click: ".sentpop .saybtn", waitVoice: true, skip: () => !rwPop() },
   // v157 (David): Listen isn't boxed or tapped in the tour (it read the whole text and Next didn't stop it): an FYI, Listen stays dim
-  { k: "rw_listen", see: rwPop, info: true },
+  // v162 (David): Listen not boxed (you can't tap it here) but undimmed, so it stands out
+  { k: "rw_listen", see: () => [rwPop(), $("listenBtn")].filter(Boolean), bright: () => $("listenBtn"), info: true },
   { k: "rw_ex", act: () => rwClick(rwBtn(".sentpop .exbtn")), glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
   { k: "rw_exhide", act: () => { if (document.querySelector(".sentpop .exbtn.on")) rwClick(rwBtn(".sentpop .exbtn")); }, glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
   { k: "rw_eng", act: () => rwClick(rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)")), glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), see: rwPop, click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
@@ -14154,7 +14156,7 @@ const RW_STEPS = [
   { k: "rw_size", glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop")].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
 const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
-const rwGlowOff = () => { document.querySelectorAll(".rwglow").forEach(x => x.classList.remove("rwglow")); document.querySelectorAll(".rwwbox").forEach(x => x.remove()); rwPaint(); };
+const rwGlowOff = () => { document.querySelectorAll(".rwglow,.rwbright").forEach(x => x.classList.remove("rwglow", "rwbright")); document.querySelectorAll(".rwwbox").forEach(x => x.remove()); rwPaint(); };
 // v157 (David): a word's gold box lives in its line (absolute), one per visual row, around its Han cells only (never the
 // punctuation glued to it), so it scrolls with the text. Other things get an outline drawn on themselves (CSS).
 function rwRows(cells) {
@@ -14673,7 +14675,7 @@ function readerWalk(again, from) {
     }
     if (said === i && st.reset && st.reset()) { i = Math.max(0, i - 1); store.set("radical-rw-step", i); said = -1; rwGlowOff(); lineOff(); return; }
     const here = appClear() && (st.on === "word" ? !$("wordScreen").hidden : inReader()) && !document.querySelector(".lead, .sheet") && !markMode && !(faceLesson.step === 1 || faceLesson.step === 2);  // v154: her face lesson goes first
-    rwLock.on = true; rwLock.here = here; rwLock.allow = t => (st.allow && st.allow(t)) || (st.click && rwIn(t, st.click)) || (st.on === "word" && rwIn(t, "#wordBack")); rwLock.see = st.see || null;
+    rwLock.on = true; rwLock.here = here; rwLock.allow = t => (st.allow && st.allow(t)) || (st.click && rwIn(t, st.click)) || (st.on === "word" && rwIn(t, "#wordBack")); rwLock.see = st.see || null; document.querySelectorAll(".rwbright").forEach(n => n.classList.remove("rwbright")); if (st.bright) { const n = st.bright(); if (n) n.classList.add("rwbright"); }
     if (!here) { if (said === i) { said = -1; rwGlowOff(); } lineOff(); rwPaint(); return; }  // leaving pauses it (and closes her line); coming back picks up here
     if (st.skip && st.skip()) return next();
     if (said !== i && !["rw_peek", "rw_open", "rw_word"].includes(st.k) && peekOn() && typeof unpick === "function") unpick();  // the peek closes once its steps are done

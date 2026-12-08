@@ -1,5 +1,9 @@
 # Changelog
 
+## v162
+
+- Reading tour, Listen step: Listen is no longer dimmed. It shows bright white (no gold box, since you can't tap it during the tour).
+
 ## v161
 
 - Trace card: the button is always Next › (never Finish), so nothing looks required. After Not now on the Mandarin basics pointer she says "Tap Next when you're ready to go on" (all four voices), and tapping her face brings that line back, not the pointer.
