@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v215";
+const APP_VERSION = "v216";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -11595,11 +11595,13 @@ async function pathQuiz(id, C) {
   lessonWords(es); pathOpen(); $("pathBar").replaceChildren();
   await ensure(es.map(e => conv(e.w)).join(""));
   const near = C ? C.near : [...new Set(starterMap.values())].filter(x => x.no <= es[es.length - 1].no + 30), ri = starterRI();
-  const q = es.map(e => ({ e })); let done = 0, right = 0, R = 0, partSaid = "";
+  const q = es.map(e => ({ e })); let done = 0, right = 0, R = 0, partSaid = "", lastNews = "";
   setFaceNews(null);
   const show = () => {
     if (!q.length) { setFaceNews(null); if (C) C.done(); else pathEnd(id, "quiz"); return; }
     const it = q[0], e = it.e, word = conv(e.w), card = $("pathCard"), py = e.p[ri];
+    // v216 (David: after Next she still talked about the last word): a new word closes the last word's news
+    { const was = partSaid, wl = lastNews; setFaceNews(null); partSaid = ""; lastNews = ""; document.querySelectorAll(".gsays").forEach(b => { if (b._done && !b._gone && !b._modal && !b._lock && (b._key === "quiznews" || (was && b.textContent.includes(was)) || (wl && b.textContent.includes(wl)))) b._done(true); }); }
     // v152 (David: sat on 10/10 for ten questions): the missed ones get their own count once the first pass ends
     if (it.again && !R) { R = q.length; gsay(esc(gLine(R === 1 ? "quizswitch1" : "quizswitch", { n: numWord(R, true) })), { ms: 4000, list: false }); }
     $("pathTitle").innerHTML = R ? `${id} · Quiz <span class="note">Retry ${R - q.length + 1} of ${R}</span>` : `${id} · Quiz <span class="note">${Math.min(done + 1, es.length)}/${es.length}</span>`;
@@ -11631,7 +11633,7 @@ async function pathQuiz(id, C) {
           : (gFresh("quizdata", v) + (done === 1 && q.some(x => x.again) ? " " + gLine("quizretry") : ""));
         // v157 (David: "Now the sound." stayed up after both parts): the word's result leads her line, and it replaces the part-1 line wherever it shows
         const res = it.again ? "" : gLine(miss ? "quizres_miss" : "quizres_ok", { word, py });
-        const line = [res, news].filter(Boolean).join(" ");
+        const line = [res, news].filter(Boolean).join(" "); lastNews = line ? line.slice(0, 30) : "";
         setFaceNews(line ? () => esc(line) : null); if (line && sayNow && !sayNow._gone && sayNow._unfade) { sayNow._unfade(); sayNow._stay = true; }
         if (line) document.querySelectorAll(".gsay").forEach(sy => { if (sy.offsetParent && ((partSaid && sy.textContent.includes(partSaid)) || (sayNow && !sayNow._gone && sayNow._key === "quiznews" && sayNow.contains(sy)))) gType(sy, esc(line)); });  // v196: also while the part line is still typing
         if (line && (!sayNow || sayNow._gone)) gsay(esc(line), { key: "quiznews", stay: true, list: false });  // v180 (David: "she could fit, she shouldn't collapse"): quiz news stays until the next news or a face tap  // v155 (David): a word finished is news: she says it even when tucked

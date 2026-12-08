@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v216
+
+- Lesson quiz: Next closes her line about the last word, so she never talks about the previous word on a new one.
+
 ## v215
 
 - Round 三 on a course (once today's lesson and story are done): the next lesson, then its story. The course moves on to that lesson today.
