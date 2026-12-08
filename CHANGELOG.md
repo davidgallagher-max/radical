@@ -1,6 +1,11 @@
 # Changelog
 
 
+## v215
+
+- Round 三 on a course (once today's lesson and story are done): the next lesson, then its story. The course moves on to that lesson today.
+- Sandbox: Finish today's list, and Finish list + round 二, to see the rounds without doing the cards.
+
 ## v214
 
 - Rounds 二 and 三 say "Extra credit" (the daily list's round box and the round list on a task's end screen).

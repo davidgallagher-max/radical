@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v214";
+const APP_VERSION = "v215";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5869,11 +5869,14 @@ function sandTag() {
 }
 // v156 (David: Skip to day 2 and End my trial did nothing you could see): each one sets that state and reopens the app
 // fresh, on her daily list, the way a real user in that state opens it; then one Sandbox line says what to tap.
-const SAND_HINT = { day2: "Sandbox: now it's day 2. Tap a task on my list to see what a new user sees.", trial: "Sandbox: your 14 free days are over. Tap a task on my list to see what a user sees now.", clear: "Sandbox: back to unpaid. Tap a task on my list to see what a new user sees." };
+const SAND_HINT = { listdone: "Sandbox: today's list counts as done. Round 二 is ready below it.", round2: "Sandbox: today's list and round 二 count as done. Round 三 is ready.", day2: "Sandbox: now it's day 2. Tap a task on my list to see what a new user sees.", trial: "Sandbox: your 14 free days are over. Tap a task on my list to see what a user sees now.", clear: "Sandbox: back to unpaid. Tap a task on my list to see what a new user sees." };
 function sandJump(k) {
   if (k === "day2") { store.set("radical-first-day", localDay(Date.now() - 864e5)); }
   if (k === "trial") { setEnt({ sub: ent.sub && !ent.sub.trial ? ent.sub : null }); ent.trialFrom = localDay(Date.now() - 15 * 864e5); store.set("radical-ent", ent); store.set("radical-first-day", localDay(Date.now() - 16 * 864e5)); }
   if (k === "clear") { ent = { unlock: null, sub: null, trialFrom: "" }; store.set("radical-ent", ent); }
+  // v215 (David: testing rounds meant 5 minutes of cards first): pretend today's list (and round 二) are done
+  if (k === "listdone" || k === "round2") { try { localStorage.setItem("rsandbox-done", localDay()); } catch (e) {} const c = courseNow(); if (c && c.on) { ["meet", "quiz", "story"].forEach(courseMark); }
+    if (k === "round2") { const rs = roundState(); rs.r[0] = roundItems(0).map(x => x.id); rs.done = [...new Set([...(rs.done || []), ...rs.r[0]])]; rs.sealed = [...new Set([...(rs.sealed || []), 0])]; rs.cur = Math.max(rs.cur || 0, 1); store.set("radical-rounds", rs); } }
   ["radical-pay-asked", "radical-pay-warned", "radical-today-seen", "radical-cap-said", "radical-place"].forEach(x => { try { localStorage.removeItem(x); } catch (e) {} });
   try { localStorage.setItem("rsandbox-hint", k); } catch (e) {}
   location.reload();
@@ -5890,6 +5893,8 @@ function sandSheet() {
   const done = t => { close(); try { planBox(); paintPay(); } catch (e) {} gsay(esc(t), { ms: 3000, list: false }); };
   const head = el("div", "sheethead"); head.append(el("h3", "", "Sandbox"), btn("✕", "iconbtn", close)); card.append(head);
   card.append(el("p", "note", "You're a brand-new user here. Nothing is bought or charged, and your real account is waiting."),
+    btn("Finish today's list", "btn outl wide", () => sandJump("listdone")),
+    btn("Finish list + round 二", "btn outl wide", () => sandJump("round2")),
     btn("Skip to day 2", "btn outl wide", () => sandJump("day2")),
     btn("End my trial", "btn outl wide", () => sandJump("trial")),
     btn("Clear my plan", "btn outl wide", () => sandJump("clear")),
@@ -13719,7 +13724,7 @@ async function courseWords() {
   const { a, es } = coursePart(c, all), last = a + es.length >= all.length, split = es.length < all.length;
   lessonWords(es); const near = await courseNear(c, all), id = courseName(c) + (split ? ` · words ${a + 1}–${a + es.length}` : "");
   const fin = () => {
-    if (last) { const k = courseNow(); if (k) { k.at = 0; k.partDay = null; store.set("radical-course", k); } courseMark("meet"); courseMark("quiz"); }
+    if (last) { const k = courseNow(); if (k) { k.at = 0; k.partDay = null; store.set("radical-course", k); } courseMark("meet"); courseMark("quiz"); if (roundLesson) { const id = roundLesson; roundLesson = null; roundMark(id); } }
     else { const k = courseNow(); if (k) { k.at = a + es.length; k.partDay = localDay(); store.set("radical-course", k); planChanged(); } }
     lessonDone(id);
   };
@@ -13844,7 +13849,13 @@ function noteOpened(h) {
 }
 // v143 (David: humans don't need that much precision): minutes as a person says them: 2, 5, 10, 15...
 const niceMin = m => m <= 2.5 ? Math.max(1, Math.round(m)) : m < 7.5 ? 5 : Math.round(m / 5) * 5;
+// v215: Sandbox "Finish today's list" marks every row done for today
 function planNow() {
+  const p = planNow0(); let sd = null; try { sd = typeof SANDBOX !== "undefined" && SANDBOX && localStorage.getItem("rsandbox-done"); } catch (e) {}
+  if (sd && sd === localDay()) { p.items.forEach(x => x.done = true); p.done = p.items.length; p.all = true; }
+  return p;
+}
+function planNow0() {
   const ws = todayPlan(), done = doneToday(), left = dueCount(), total = Math.min(dailyMax(), done.size + left);
   const t = store.get("radical-days", {})[localDay()] || {};
   const items = [];
@@ -15292,7 +15303,7 @@ function readDone(fromEnd) {
   sayClear(); saveScroll();
   const h = curHist(); if (fromEnd && h) { h.fin = true; saveHistory(); }
   // v188 (David: round 2 kept reopening 我的貓): finishing the text ticks round 二's reading even if the end card never showed
-  if (roundReading && (roundReading.id === "review" || roundReading.id === "next")) { const id = roundReading.id; roundReading = null; roundMark(id); }
+  if (roundReading && ["review", "next", "les2s"].includes(roundReading.id)) { const id = roundReading.id; roundReading = null; roundMark(id); }
   if (!lessonStoryCheck(h)) planChanged();
   const t = store.get("radical-days", {})[localDay()] || {}, mins = readOpenAt ? Math.max(1, Math.round((Date.now() - readOpenAt) / 6e4)) : Math.max(1, Math.round((t.w || 0) * 1.7 / (readPace() * 60)));
   const o = leadScreen("rdone"), mark = el("div", "finmark rdmark");
@@ -15460,6 +15471,12 @@ function roundItems(n) {
     if (tough.length) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
     items.push({ id: "more10", zh: "十", t: "10 more flash cards", s: "" });
   } else {
+    // v215 (David: "round 3 ... there should be lesson 2. And then read lesson 2."): on a course, once today's lesson is
+    // done, round 三 is the next lesson and its story (whole lessons only; split lessons keep their daily pace)
+    const c = courseNow(), rs = roundState(), L = rs.les || (c && c.on && lessonSize() >= 10 && courseDid(c, "quiz") && (courseDid(c, "story") || !courseStory(c)) ? c.lesson + 1 : 0);
+    if (c && L) { items.push({ id: "les2", zh: "課", t: `Lesson ${L}`, s: `${courseL(c)} · 10 new words · meet, quiz`, les: L });
+      if (courseStory({ ...c, lesson: L })) items.push({ id: "les2s", zh: "讀", t: `Lesson ${L} story`, s: "Only words you've met", les: L });
+      return items; }
     items.push({ id: "read2", zh: "書", t: r && r.book ? `One more page of ${r.book}` : `Read ${readGoal()} more words`, s: "Anything you like" });
     items.push({ id: "more10b", zh: "十", t: "10 more flash cards", s: "" });
     if (today.length >= 3) items.push({ id: "write2", zh: "寫", t: "Write 3 of today's words", s: "From memory", ws: shuffle(today.slice()).slice(0, 3).map(w => w.word) });
@@ -15496,11 +15513,18 @@ async function doRoundItem(x) {
   if (x.id === "next") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const h = textHistory.find(y => y.id === x.hid); if (h) nextAfter(h); else pickElse(); return; }
   if (x.id === "reread") { roundReading = { id: x.id, w0: readToday(x.hid), hid: x.hid }; const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
   if (x.id === "read2") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const r = readNow(); if (r && r.book) doRow({ k: "addpage", book: r.book, n: (books.list[r.book] || {}).pages + 1 }); else newText(); return; }
+  if (x.id === "les2" || x.id === "les2s") {  // v215: move the course on to that lesson, then meet/quiz it or read its story
+    const c = courseNow(); if (!c) return;
+    if (c.lesson < x.les) { const n = await courseLessons(c); if (c.lesson >= n) { gsay("That was the last lesson of this level. Lovely work!", { ms: 4000 }); roundMark(x.id); return; }
+      c.lesson = x.les; c.at = 0; c.partDay = null; c.day = localDay(); store.set("radical-course", c); const rs = roundState(); rs.les = x.les; store.set("radical-rounds", rs); }
+    if (x.id === "les2") { roundLesson = "les2"; courseWords(); return; }
+    roundReading = { id: "les2s" }; await courseStoryOpen(c); return;
+  }
   if (x.id === "more10" || x.id === "more10b") { todayRun = "r:" + x.id; await openReview("learning", 10); return; }
   const was = revHow; revHow = x.id === "listen" ? "listen" : "write"; todayRun = "r:" + x.id;
   try { await openReviewWith(ws, null); } finally { revHow = was; }
 }
-let roundReading = null;
+let roundReading = null, roundLesson = null;
 // Start the next round's first open item (the glowing seal, the Round button)
 function startRound() {
   const rs = roundState(), k = Math.min(rs.cur || 0, 1), items = roundItems(k);
