@@ -1,5 +1,10 @@
 # Changelog
 
+## v159
+
+- Setup's name box asks in her own voice: "What should I call you?"
+- With the keyboard up, the name box stays in view above Next instead of sliding under it.
+
 ## v158
 
 - Guide pick: the guides no longer say their hello out loud. The hello is text only.

@@ -1566,7 +1566,7 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 .suchoose{margin-top:18px}
 .suchosen{display:grid;justify-items:center;gap:4px;margin:6px 0 14px;animation:suin .35s ease}.suchosen .gface{width:120px;height:120px}.suchosen .ncname i{font-style:normal;color:var(--muted);font-size:.95rem;margin-left:4px}
 @keyframes suin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-.suname{margin-top:8px}
+.suname{margin-top:8px;scroll-margin-bottom:120px}
 .ratelist{display:grid;gap:3px;margin-top:6px;font-size:.95em}.ratelist b{color:var(--accent)}
 .setup.fl>*:not(.glrow):not(.sudemo):not(.sudemobub){opacity:.18;pointer-events:none;transition:opacity .3s}
 .setup>*{transition:opacity .3s}
@@ -2573,7 +2573,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v158";
+const APP_VERSION = "v159";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13345,10 +13345,16 @@ function setupScreen(existing) {
       } else {
         const g = GUIDES[ans.who], big = el("div", "suchosen"); sp.hidden = true;  // one face at a time: the big one
         big.append(faceEl(ans.who, "huge"), el("div", "ncname", `<b lang="zh">${esc(conv(g.zh))}</b> <i>${esc(g.py)}</i>`), btn("Pick someone else", "linkbtn", () => { ans.chosen = false; paint(); }));
-        const lab = el("label", "sulab sunamelab", `What should <span lang="zh">${esc(conv(g.zh))}</span> call you?`);
+        const lab = el("label", "sulab sunamelab", "What should I call you?");
         const nm = el("input", "srcname suname"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = "Your first name"; nm.value = ans.name; nm.autocomplete = "given-name"; nm.id = "suName"; lab.htmlFor = "suName";
         nm.oninput = () => { ans.name = nm.value.trim(); const b = S.querySelector(".sugo"); if (b) b.disabled = !ans.name; };  // v156: a name is required
         nm.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); nm.blur(); const b = S.querySelector(".sugo"); if (b && !b.disabled) b.click(); } };
+        // v158 (David screenshot): with the keyboard up the sticky Next sat over the box. Keep the box in view above Next.
+        const keep = () => { const sc = nm.closest(".setup"), nx = S.querySelector(".setup>.sugo"); if (!sc || !nx || document.activeElement !== nm) return;
+          const r = nm.getBoundingClientRect(), top = nx.getBoundingClientRect().top - 34; if (r.bottom > top) sc.scrollTop += r.bottom - top; };
+        nm.addEventListener("focus", () => [120, 400, 800].forEach(t => setTimeout(keep, t)));
+        if (window.visualViewport && !S._vvKeep) { S._vvKeep = true; visualViewport.addEventListener("resize", () => { const n = $("suName"); if (n && n._keep) n._keep(); }); }
+        nm._keep = keep;
         body.append(big, lab, nm);
       }
     } else if (k === "chinese") {
