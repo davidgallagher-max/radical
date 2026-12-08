@@ -1,5 +1,16 @@
 # Changelog
 
+## v177
+
+- Your own text tour: the text box line says why you'd use it (any Chinese you want to read opens in Radical's colors, every word one tap away).
+- Track tour: the calendar step rings today and the key under the calendar; the streak step rings only the streak lines.
+- Your own text tour: Binder ▾ and Story so far are two steps, one ring each, and the finger opens each to show what it does.
+- Tour finger: hidden completely between taps, starts mid-screen, and never aims at anything near the top left corner.
+
+## v176
+
+- Your own text tour shows every result: the typed Chinese opens to read, a new step types English and it comes back in Chinese, Photo opens a camera and File a file list, and a new Wikipedia step searches "cat", picks 貓 and opens the article.
+
 ## v175
 
 - Practice and Word decks tours: every tap shows what it opens, then the loop starts over. Start opens a flash card, a deck name or Study together opens Practice on that deck, and a Ready-made deck opens its words.

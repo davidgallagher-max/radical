@@ -1765,7 +1765,7 @@ body.rwtucked .gsays,body.rwtucked #peek.gpeek,body.rwtucked #guideDock{display:
 .gsays.rwplaced{transition:top .25s ease}
 .tourfinger{position:fixed;z-index:60;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);box-shadow:0 0 10px rgba(255,255,255,.25);pointer-events:none;opacity:0;transition:left .7s ease,top .7s ease,opacity .3s,transform .15s,background .15s}
 .tourfinger,.tfinger{overflow:visible}.tourfinger::before,.tfinger::before{content:"";position:absolute;width:46px;height:70px;left:50%;top:50%;margin:-3px 0 0 -20px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 92'><path d='M26 2c-5 0-8 4-8 9v38l-5-6c-3-4-8-4-11-1s-3 7 0 11l16 22c4 6 9 13 20 13h6c11 0 16-8 16-19V41c0-4-3-7-7-7s-6 3-6 6v-3c0-4-3-7-7-7s-7 3-7 7v-2c0-4-3-7-7-7-1 0-1 0-1 0V11c0-5-3-9-8-9z' fill='%23F6E7D8' stroke='%23332A24' stroke-width='3' stroke-linejoin='round'/><path d='M34 37v14M47 40v12' stroke='%23332A24' stroke-width='2.5' stroke-linecap='round' fill='none'/></svg>") no-repeat center/contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));transform-origin:20px 3px;transform:rotate(-12deg);transition:transform .15s}.tourfinger.press::before,.tfinger.tap::before{transform:rotate(-12deg) scale(.92) translateY(2px)}/* v165 (David: just a dot): a real finger, its tip on the spot */
-.tourfinger.on{opacity:1}.tourfinger.press{transform:scale(.8);background:rgba(120,120,120,.45)}
+.tourfinger:not(.on){visibility:hidden;transition:opacity .3s,visibility 0s .3s}.tourfinger.on{opacity:1}.tourfinger.press{transform:scale(.8);background:rgba(120,120,120,.45)}
 .tourfinger.press::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.6);animation:tfrip .4s ease-out}
 .tourtrace{position:absolute;left:12px;top:12px;right:12px;bottom:12px;pointer-events:none;z-index:4}.tourtrace svg{position:absolute;inset:0;width:100%;height:100%}.tourtrace svg:first-child{opacity:.6}
 body.cardtour .padreplay{display:none}
@@ -1777,7 +1777,7 @@ body.cardtour .padreplay{display:none}
 .tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.pad:has(>.tourtrace)>svg:not(.gridlay){visibility:hidden}.tpress{transform:scale(.93)!important;filter:brightness(.82);transition:transform .08s ease,filter .08s ease!important}.topbar .rwglow:not(.cell){outline-offset:-3px!important;border-radius:10px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
 .tourpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:46;background:color-mix(in srgb,var(--jade,#3DDC97) 18%,var(--surface));border:1px solid var(--accent);color:var(--accent);border-radius:18px;padding:6px 14px;font-size:.92rem;white-space:nowrap;animation:gsin .3s ease both}
 .tourname,.tourmini{position:fixed;left:16px;right:16px;top:30%;z-index:47;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto;animation:gsin .25s ease both}
-.tourres{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 64px);z-index:47;background:var(--surface);border:1px solid var(--accent);border-radius:18px;padding:14px;display:grid;gap:10px;max-width:520px;margin:0 auto;box-shadow:0 10px 30px #0008;animation:gsin .25s ease both}.tourres h3{margin:0}.tourres .tbig{font-size:3.6rem;text-align:center;line-height:1.1;letter-spacing:.05em}.tourres .tfield{border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--muted)}.tourres .ttag{color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}.tourmini{top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.tourres{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 64px);z-index:47;background:var(--surface);border:1px solid var(--accent);border-radius:18px;padding:14px;display:grid;gap:10px;max-width:520px;margin:0 auto;box-shadow:0 10px 30px #0008;animation:gsin .25s ease both}.tourres h3{margin:0}.tourres .tcam{height:150px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted)}.tourres .twrow{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px}.tourres .twrow small{color:var(--muted)}.tourres .tbig{font-size:3.6rem;text-align:center;line-height:1.1;letter-spacing:.05em}.tourres .tfield{border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--muted)}.tourres .ttag{color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}.tourmini{top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .tourname .btn{justify-self:end}
 .deckrow.tournew{animation:gsin .5s ease both}.tourwarn{border-color:var(--no,#E5533D)!important;color:var(--no,#E5533D)!important}
 .tourbox{padding:12px 14px}.tourbox .addsum{list-style:none;cursor:default}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v175";
+const APP_VERSION = "v177";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13528,11 +13528,11 @@ Object.assign(LINES.classic, {
   tp_many: ["Then how many words."],
   tp_start: ["Then Start. With Write ticked, new words also come back as a Write card, so you can get more cards than words."],
   to_new: ["Want to read your own Chinese? It starts with ＋ New text."],
-  to_paste: ["This is the text box. Paste or type any Chinese and it opens to read. Type English and I'll find the Chinese: a word opens its page, a sentence comes back in Chinese."], to_photo: ["No typing? Photo snaps a page of a book, File opens a PDF or document."],
+  to_paste: ["This is the text box. Paste any Chinese you want to read, from a book, a website or a message, and the gold arrow opens it in Radical's colors, every word one tap away."], to_en: ["Type English and I'll find the Chinese: a word opens its page, a sentence comes back in Chinese to read. Like this."], to_wiki: ["Want something real to read? Wikipedia searches Chinese Wikipedia, in Chinese or English. An article opens to read. Like this."], to_photo: ["No typing? Photo snaps a page of a book, File opens a PDF or document."],
   to_name: ["Give it a name if you like, so you can find it later."],
   to_binder: ["Reading a book or class notes? Put it in a binder. Its pages stay in order, and 解 and ENG remember what came before."],
   to_read: ["Then the gold arrow opens it to read."],
-  to_pages: ["The next page you add goes into the same binder. Binder ▾ under a name moves a page, and Story so far catches you up on who's who."],
+  to_pages: ["The next page you add goes into the same binder. Binder ▾ under the name shows its pages in order, so you can move one. Like this."], to_story: ["Story so far catches you up on who's who and what's happened, from the pages you've read. Like this."],
   to_hist: ["Everything you've read is in History, with each binder as one row."],
   tt_cal: ["Each day fills in as you do the daily list. A full square means that day's daily list was done. Half means one part: top-left is reading, bottom-right is flash cards. Today has an outline."],
   tt_recopen: ["These are all the words you recognize. Tap Close to go back."],
@@ -14413,12 +14413,12 @@ function stepTour(o) {
 function quiet() { try { if (typeof reading !== "undefined" && reading) stopReading(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} try { clearSaying(); } catch (e) {} }
 // v157 (David): the see-through fingertip of the old How it works tour, acting things out in a tour. It glides to a
 // control, presses in (scales down, darkens, a small ripple), and the screen reacts.
-function tourFinger() { let f = $("tourFinger"); if (!f) { f = el("div", "tourfinger"); f.id = "tourFinger"; document.body.append(f); } return f; }
+function tourFinger() { let f = $("tourFinger"); if (!f) { f = el("div", "tourfinger"); f.id = "tourFinger"; f.style.left = "50%"; f.style.top = "70%"; document.body.append(f); } return f; }
 function tourFingerOff() { const f = $("tourFinger"); if (f) f.classList.remove("on", "press"); }
 const tWait = (ms, r) => new Promise((ok, no) => setTimeout(() => r && !r.on ? no(new Error("stop")) : ok(), ms));
 async function fingerTo(n, r, dx = .5, dy = .5) {
   // v174 (David: the finger flew in from the top left corner): never aim at something not on screen
-  const f = tourFinger(); if (!n || !n.isConnected) { await tWait(300, r); return; } const b = n.getBoundingClientRect(); if (!b.width && !b.height) { await tWait(300, r); return; }
+  const f = tourFinger(); if (!n || !n.isConnected) { await tWait(300, r); return; } const b = n.getBoundingClientRect(); if ((!b.width && !b.height) || (b.right < 30 && b.bottom < 30)) { await tWait(300, r); return; }
   const first = !f.classList.contains("on"); if (first) { f.style.transition = "none"; f.style.left = (b.left + b.width * dx) + "px"; f.style.top = (b.top + b.height * dy + 60) + "px"; void f.offsetWidth; f.style.transition = ""; }
   f.classList.add("on"); f.style.left = (b.left + b.width * dx) + "px"; f.style.top = (b.top + b.height * dy) + "px";
   await tWait(gCalm() ? 50 : 750, r);
@@ -14532,8 +14532,9 @@ function trackTour(from) {
     { glow: () => tile("learned"), line: gLine("tt_mast"), info: true, skip: () => !tile("learned") },
     { glow: () => tile("read"), line: gLine("tt_read"), info: true, skip: () => !tile("read") },
     { glow: () => tq("#trackScreen .stagebar"), line: gLine("tt_bar"), info: true, skip: () => !tq("#trackScreen .stagebar") },
-    { glow: () => tq("#trackScreen .calday.today") || tq("#trackScreen .calgrid"), line: gLine("tt_cal"), info: true, see: () => [tq("#trackScreen .calgrid")].filter(Boolean) },
-    { glow: () => tqa("#trackScreen .trkcal > p.trs").slice(-2), line: gLine("tt_rest"), info: true },
+    // v177 (David): the calendar step rings today AND the key under it; the streak step rings only the streak lines
+    { glow: () => [tq("#trackScreen .calday.today") || tq("#trackScreen .calgrid"), tqa("#trackScreen .trkcal > p.trs").find(p => p.querySelector(".kdi"))].filter(Boolean), line: gLine("tt_cal"), info: true, see: () => [tq("#trackScreen .calgrid")].filter(Boolean) },
+    { glow: () => tqa("#trackScreen .trkcal > p.trs").filter(p => !p.querySelector(".kdi")), line: gLine("tt_rest"), info: true },
     { glow: () => tq("#trackScreen .frsign") || fr(), line: gLine("tt_signin"), info: true, allow: x => rwIn(x, "#trackScreen .frsign"), skip: () => !!session },
     { glow: () => tq("#trackScreen .frme"), line: gLine("tt_me"), info: true, skip: () => !session || !tq("#trackScreen .frme") },
     { glow: () => tq("#trackScreen .frform"), line: gLine("tt_add"), info: true, skip: () => !session || !tq("#trackScreen .frform") },
@@ -14561,6 +14562,14 @@ function tourResult(kind, o = {}) {
     m.append(row, fakeBtn("btn wide revgo", `Start ${o.n || 10}`));
   } else if (kind === "card") {
     m.append(el("span", "ttag", `Flash card 1 / ${o.n || 5}${o.deck ? " · " + esc(o.deck) : ""}`), el("div", "tbig noink", conv(o.word || "吃飯")), el("div", "tfield", "Pinyin"), el("div", "tfield", "Meaning"));
+  } else if (kind === "read") {
+    m.append(el("span", "ttag", "讀 Read"), el("h3", "", esc(o.title || "")), el("p", "tourtx", esc(o.text || "")));
+  } else if (kind === "photo") {
+    m.append(el("span", "ttag", "Camera"), el("div", "tcam", "Point at a page of Chinese"));
+  } else if (kind === "file") {
+    m.append(el("span", "ttag", "Choose a file")); ["Lesson 5 notes.pdf", "Chapter 1.docx", "Article.txt"].forEach(t => m.append(el("div", "tfield", esc(t))));
+  } else if (kind === "wiki") {
+    m.append(el("span", "ttag", "探 Wikipedia")); const inp = el("input", "srcname"); inp.readOnly = true; inp.placeholder = "Search in Chinese or English"; m.append(inp); m._inp = inp;
   } else if (kind === "deck") {
     m.append(el("h3", "", esc(o.name)), el("span", "ttag", `${o.n || 50} words`));
     const t = el("div", "tready"); (o.words || ["吃", "喝", "飯", "茶", "麵", "水"]).forEach(w => t.append(fakeBtn("setchip", conv(w)))); m.append(t);
@@ -14671,7 +14680,7 @@ function ownTextTour(from) {
       r.append(el("div", "tname", esc(NAME)), lk, el("p", "tourtx", esc(TXT))); st.append(r); return; }
     const box = el("div", "tpanel addbox tourbox"); E.sum = el("div", "addsum", '<span class="plus" aria-hidden="true">＋</span>New text'); box.append(E.sum);
     if (o.open) { const body = el("div", "addbody"), tb = el("div", "toolbar");
-      [["拍", "Photo", "p"], ["檔", "File", "f"], ["故", "Stories"], ["探", "Wikipedia"], ["歷", "History", "h"]].forEach(([z, t, k]) => { const b = fakeBtn("tool", `<span class="ti">${z}</span>${t}`); if (k) E[k] = b; tb.append(b); });
+      [["拍", "Photo", "p"], ["檔", "File", "f"], ["故", "Stories"], ["探", "Wikipedia", "w"], ["歷", "History", "h"]].forEach(([z, t, k]) => { const b = fakeBtn("tool", `<span class="ti">${z}</span>${t}`); if (k) E[k] = b; tb.append(b); });
       E.nm = el("input", "srcname"); E.nm.readOnly = true; E.nm.placeholder = "Name it (optional)"; E.nm.value = o.name || "";
       E.bc = fakeBtn("bookchip" + (o.bind ? " on" : ""), `Binder: <b>${esc(o.bind || "None")}</b> ▾`);
       const fm = el("div", "srcform"); E.ta = el("textarea"); E.ta.readOnly = true; E.ta.rows = 1; E.ta.placeholder = "今天讀什麼？"; E.ta.value = o.text || ""; E.go = fakeBtn("srcgo", "<i></i>"); fm.append(E.ta, E.go);
@@ -14679,9 +14688,14 @@ function ownTextTour(from) {
     st.append(box); };
   const steps = [
     loopStep(gLine("to_new"), () => { build(); gbox(E.sum); }, async r => { await fingerTap(E.sum, r, () => { build({ open: true }); gbox(E.sum); }); }),
-    loopStep(gLine("to_paste"), () => { build({ open: true }); gbox(E.ta); }, async r => { await fingerTo(E.ta, r, .3); await fingerType(E.ta, TXT, r, 170); }),
-    // v166 (David: she talked about Photo and File while the finger typed Chinese): Photo and File get their own step
-    loopStep(gLine("to_photo"), () => { build({ open: true }); gbox(E.p, E.f); }, async r => { await fingerTap(E.p, r); await tWait(700, r); await fingerTap(E.f, r); }),
+    // v176 (David: every tap shows its result): the arrow opens what was typed; English comes back in Chinese; Photo, File and Wikipedia open
+    loopStep(gLine("to_paste"), () => { build({ open: true }); gbox(E.ta); }, async r => { await fingerTo(E.ta, r, .3); await fingerType(E.ta, TXT, r, 170); await tWait(300, r); await fingerTap(E.go, r); await tWait(250, r); tourResult("read", { title: TXT.slice(0, 6) + "…", text: TXT }); }, { pause: 2600 }),
+    loopStep(gLine("to_en"), () => { build({ open: true }); gbox(E.ta); }, async r => { await fingerTo(E.ta, r, .3); await fingerType(E.ta, "The cat is asleep.", r, 120); await tWait(300, r); await fingerTap(E.go, r); await tWait(600, r); tourResult("read", { title: "The cat is asleep.", text: conv("貓在睡覺。") }); }, { pause: 2600 }),
+    loopStep(gLine("to_photo"), () => { build({ open: true }); gbox(E.p, E.f); }, async r => { await fingerTap(E.p, r); await tWait(250, r); tourResult("photo"); await tWait(1800, r); tourResultOff(); await tWait(400, r); await fingerTap(E.f, r); await tWait(250, r); tourResult("file"); }, { pause: 2200 }),
+    loopStep(gLine("to_wiki"), () => { build({ open: true }); gbox(E.w); }, async r => {
+      await fingerTap(E.w, r); await tWait(250, r); const m = tourResult("wiki"); await tWait(500, r); await fingerTo(m._inp, r, .3); await fingerType(m._inp, "cat", r, 160); await tWait(500, r);
+      const rows = [[conv("貓"), "Cat · easy"], [conv("家貓"), "House cat · medium"], [conv("貓科"), "Felidae · hard"]].map(([z, e]) => { const w = fakeBtn("twrow", `<span>${z}</span><small>${e}</small>`); m.append(w); return w; });
+      await tWait(700, r); await fingerTap(rows[0], r); await tWait(250, r); tourResult("read", { title: conv("貓"), text: conv("貓是一種小型的食肉動物，常被人類養作寵物。") }); }, { pause: 2600 }),
     loopStep(gLine("to_name"), () => { build({ open: true, text: TXT }); gbox(E.nm); }, async r => { await fingerTo(E.nm, r, .3); await fingerType(E.nm, NAME, r, 110); }),
     loopStep(gLine("to_binder"), () => { build({ open: true, text: TXT, name: NAME }); gbox(E.bc); }, async r => {
       await fingerTap(E.bc, r); const m = el("div", "sheetcard deckpick tourmini"), list = el("div", "dplist");
@@ -14689,8 +14703,10 @@ function ownTextTour(from) {
       m.append(el("div", "sheethead", "<h3>Binder</h3>"), list); st.append(m); await tWait(500, r);
       await fingerTap(nb, r); const row = el("div", "row"), inp = el("input", "srcname"); inp.readOnly = true; const add = fakeBtn("btn", "Add"); row.append(inp, add); nb.replaceWith(row);
       await fingerType(inp, "Harry Potter", r, 120); await fingerTap(add, r, () => { m.remove(); build({ open: true, text: TXT, name: NAME, bind: "Harry Potter" }); gbox(E.bc); }); }, { pause: 2200 }),
-    loopStep(gLine("to_read"), () => { build({ open: true, text: TXT, name: NAME, bind: "Harry Potter" }); gbox(E.go); }, async r => { await fingerTap(E.go, r, () => { build({ read: true }); gbox(); }); }),
-    loopStep(gLine("to_pages"), () => { build({ read: true }); gbox(E.sf, E.bf); }, null, { once: true }),
+    loopStep(gLine("to_read"), () => { build({ open: true, text: TXT, name: NAME, bind: "Harry Potter" }); gbox(E.go); }, async r => { await fingerTap(E.go, r, () => { build({ read: true }); gbox(); }); }, { pause: 2600 }),
+    // v177 (David: one thing at a time, each with its result): Binder ▾, then Story so far
+    loopStep(gLine("to_pages"), () => { build({ read: true }); gbox(E.bf); }, async r => { await tWait(600, r); await fingerTap(E.bf, r); await tWait(250, r); const m = tourResult("file"); m.replaceChildren(el("span", "ttag", "Binder · Harry Potter"), ...["1 · " + TXT.slice(0, 8) + "…", "2 · " + conv("哈利在樓梯下的櫃子裡…"), "3 · " + conv("一封信來了…")].map(t => el("div", "tfield", esc(t)))); }, { pause: 2600 }),
+    loopStep(gLine("to_story"), () => { build({ read: true }); gbox(E.sf); }, async r => { await tWait(600, r); await fingerTap(E.sf, r); await tWait(250, r); const m = tourResult("file"); m.replaceChildren(el("span", "ttag", "Story so far"), el("div", "tfield", esc(conv("哈利波特") + " (Harry Potter): a boy who lives with his aunt and uncle.")), el("div", "tfield", esc(conv("女貞路四號") + " (4 Privet Drive): their house."))); }, { pause: 2600 }),
     loopStep(gLine("to_hist"), () => { build({ open: true }); gbox(E.h); }, null, { once: true })
   ];
   const close = () => st.remove();
