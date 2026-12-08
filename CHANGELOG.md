@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v200
+
+- The reading lead's label says "安安's pick" (her name), not "Her pick".
+
 ## v199
 
 - Reopening a text keeps its id (and finished mark), so her list keeps the story crossed off after a reread.

@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v199";
+const APP_VERSION = "v200";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15174,7 +15174,7 @@ async function readLead(x) {
   const o = leadScreen("readlead");
   o.append(el("h2", "leadh", "Today's reading"), gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: niceMin(min || 5) }))));
   const card = el("div", "rlcard");
-  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : "Her pick"),
+  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
     el("h2", "rltitle", `<span lang="zh">${esc(title)}</span>${en ? `<small>${esc(en)}</small>` : ""}`));
   if (b && b.story) card.append(el("p", "rlstory", `<b>Story so far:</b> ${esc(String(b.story).split(/(?<=[.!?])\s/)[0].slice(0, 180))}`));
   if (text) card.append(el("p", "rlprev", esc([...text.replace(/\s+/g, "")].slice(0, 64).join("") + "…")));
