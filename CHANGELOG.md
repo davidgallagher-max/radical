@@ -1,6 +1,11 @@
 # Changelog
 
 
+## v195
+
+- Reading tour Pinyin steps: the switch slides over with the finger's press (look only); Next turns pinyin on or off for real.
+- Reading flash cards tour: when the finger picks Easy, Good drops its suggested fill, so only Easy is lit.
+
 ## v194
 
 - Reading tour press steps end with "Press Next › to see the result."

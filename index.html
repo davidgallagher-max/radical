@@ -1271,7 +1271,7 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 .grades button{display:grid;gap:2px;justify-items:center;padding:10px 4px}
 .grades small{font-size:.8rem;opacity:.8}
 .grades .again{box-shadow:inset 0 0 0 1px var(--sound);color:var(--sound)}
-.grades .suggest{background:var(--accent);color:var(--surface);box-shadow:none}.grades button.tchose{background:var(--on)!important;color:var(--surface)!important;border-color:var(--on)!important}
+.grades .suggest{background:var(--accent);color:var(--surface);box-shadow:none}.grades:has(.tchose) .suggest:not(.tchose){background:var(--surface)!important;color:var(--fg)!important;animation:none!important}.grades:has(.tchose) .suggest:not(.tchose)::after{display:none}.grades button.tchose{background:var(--on)!important;color:var(--surface)!important;border-color:var(--on)!important}
 .grades .again.suggest{background:var(--sound);color:var(--surface)}
 /* On the answer side the rating bar grows about 10% taller from its bottom edge while a glow builds, then slowly
    settles back, leaving a faint glowing edge; the suggested rating keeps a slow pulse while the answer is up. With
@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v194";
+const APP_VERSION = "v195";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -14245,7 +14245,7 @@ const RW_STEPS = [
         await at(v0); tourFinger().classList.add("press");
         for (const v of path) { setV(v); const f = tourFinger(), b = sl.getBoundingClientRect(); f.style.transition = "left .12s linear"; f.style.left = (b.left + 10 + (b.width - 20) * (v - mn) / (mx - mn)) + "px"; await W(140); }
         tourFinger().classList.remove("press"); tourFinger().style.transition = ""; tourFingerOff(); await W(1800);
-      } } finally { if (+sl.value !== v0) setV(v0); } },
+      } } catch (e) {} finally { if (+sl.value !== v0) setV(v0); } },
     undo: async () => { if ($("sizePop") && !$("sizePop").hidden) $("sizeBtn").click(); }, press: () => $("sizeBtn"), glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
 const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
@@ -14898,14 +14898,16 @@ const rwPopClose = () => { const p = rwPop(); if (!p) return; const x = p.queryS
 // v190 (David: her box shrank and came back while the results opened and closed; Hide glowed gold before its step):
 // the loop shows only the press (the button pushes in, nothing opens); Next does it for real and the next step shows the result
 const rwPress = st => !st.real && st.act ? async r => { const W = ms => tWait(ms, r); try { for (;;) {
-  const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; if (!n.isConnected) continue; await fingerTap(n, r, null); await W(500); }
-  tourFingerOff(); await W(1600); } } catch (e) {} } : async r => { const W = ms => tWait(ms, r); try { for (;;) {
+  const ns = rwList(st.press()).filter(Boolean), flips = r.flips = []; for (const n of ns) { if (!r.on) return; if (!n.isConnected) continue;
+    // v195 (David): a switch (Pinyin) slides over with the press, just the look; Next turns it on for real
+    await fingerTap(n, r, n.getAttribute("role") === "switch" ? () => { const v = n.getAttribute("aria-checked"); flips.push([n, v]); n.setAttribute("aria-checked", v === "true" ? "false" : "true"); } : null); await W(500); }
+  tourFingerOff(); try { await W(1600); } finally { flips.forEach(([n, v]) => n.setAttribute("aria-checked", v)); } await W(500); } } catch (e) {} } : async r => { const W = ms => tWait(ms, r); try { for (;;) {
   if (!(st.done && st.done())) { const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; if (!n.isConnected) continue; await fingerTap(n, r, () => rwClick(n)); await W(700); } }
   tourFingerOff(); await W(st.hold || 2600); if (!r.on) return;
   if (st.undo) { rwBlock.off = true; try { await st.undo(W); } finally { rwBlock.off = false; } }
   await W(1300); } } catch (e) { rwBlock.off = false; } };
 // v185: a reading-tour step the fingertip acts out (one run at a time)
-function rwRunOff() { if (rwRunOff.r) { rwRunOff.r.on = false; rwRunOff.r = null; tourFingerOff(); } }
+function rwRunOff() { if (rwRunOff.r) { (rwRunOff.r.flips || []).splice(0).forEach(([n, v]) => n.setAttribute("aria-checked", v)); rwRunOff.r.on = false; rwRunOff.r = null; tourFingerOff(); } }
 function readerWalk(again, from) {
   if (!guideOn()) return false;
   if (again) { store.set("radical-walk-reader", false); store.set("radical-rw-step", 0); }
@@ -14963,7 +14965,7 @@ function readerWalk(again, from) {
     const st = RW_STEPS[i];
     if (!st) { stop(); store.set("radical-walk-reader", true); const f = readerWalk.from; readerWalk.from = null; tourDone(f, tourTextOff); return; }
     if (rwLock.tucked) return;  // v156: her box is tucked: the tour waits
-    if (said === i && goNext) { if (st.act && !(st.done && st.done())) st.act(); return next(); }
+    if (said === i && goNext) { rwRunOff(); if (st.act && !(st.done && st.done())) st.act(); return next(); }
     // v187 (David: "it's rushed"): a step the finger acts out never moves on by itself; the result stays until Next
     const fing = !!(st.press || st.play);
     if (busy) return;
