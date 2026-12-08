@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v201
+
+- Pull to refresh works on About, Settings, Basics, Show me around and Notes too; when it updates the app, you land back on the same page (About shows the new version).
+
 ## v200
 
 - The reading lead's label says "安安's pick" (her name), not "Her pick".
