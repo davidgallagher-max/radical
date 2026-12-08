@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v201";
+const APP_VERSION = "v202";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -12233,7 +12233,9 @@ function sayClear() { sayQ.length = 0; if (sayNow) sayNow._done(true); }
 setInterval(() => {
   const b = sayNow; if (!b || b._gone || rwLock.on) return;
   // v196 (David: her quiz line sat on the lesson's green button): the lesson pages' bar too
-  if ($("reviewScreen").hidden) { const pb = $("pathBar"); if ($("pathScreen") && !$("pathScreen").hidden && pb && pb.childElementCount) { const want = Math.max(70, innerHeight - pb.getBoundingClientRect().top + 10); if (Math.abs((parseFloat(b.style.bottom) || 0) - want) > 2) b.style.bottom = want + "px"; } return; }
+  if ($("reviewScreen").hidden) { const pb = $("pathBar"); if ($("pathScreen") && !$("pathScreen").hidden && pb && pb.childElementCount) { const r = pb.getBoundingClientRect(), bh = (b.querySelector(".gbub") || b).getBoundingClientRect().height, tb = $("tabbar"), floor = tb && tb.offsetParent ? tb.getBoundingClientRect().top : innerHeight;
+    // v202 (David): under the button when there's room below it, else just above it
+    const want = floor - r.bottom - 12 >= bh ? Math.max(8, innerHeight - r.bottom - 12 - bh) : Math.max(70, innerHeight - r.top + 10); if (Math.abs((parseFloat(b.style.bottom) || 0) - want) > 2) b.style.bottom = want + "px"; } return; }
   const bar = $("revBar"); if (bar && bar.childElementCount) { const want = Math.max(70, innerHeight - bar.getBoundingClientRect().top + 10); if (Math.abs((parseFloat(b.style.bottom) || 0) - want) > 2) b.style.bottom = want + "px"; }
   if (b._chips || b._modal) return;
   const br = (b.querySelector(".gbub") || b).getBoundingClientRect();

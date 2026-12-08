@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v202
+
+- Lesson quiz: her line sits under the Next/Done button when there's room below it, else just above.
+
 ## v201
 
 - Pull to refresh works on About, Settings, Basics, Show me around and Notes too; when it updates the app, you land back on the same page (About shows the new version).
