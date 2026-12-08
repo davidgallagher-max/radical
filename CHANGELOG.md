@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v211
+
+- After picking a plan, Done on the thank-you opens the sign-in sheet right away when signed out (day one too).
+
 ## v210
 
 - No more "100 free words read today" veil (it hit day one, mid-story, and made her face say "That's the end"). The free 100-word tier was dropped with the hard wall: day one is free, then a plan is required.

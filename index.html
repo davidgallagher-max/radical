@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v210";
+const APP_VERSION = "v211";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5740,7 +5740,8 @@ function payThanks(card, id, had, close) {
   if (id === LIFE && /^radical_(month|year)$/.test(had)) {
     const a = el("a", "linkbtn", `Cancel your ${planName(had)} so it doesn't renew`); a.href = SUBS_URL; a.target = "_blank"; a.rel = "noopener"; card.append(a);
   }
-  card.append(btn("Done", "btn", close)); play("right");
+  // v211 (David: picked Monthly and no sign-in came): right after a plan, sign in (Apple allows it once the purchase came first)
+  card.append(btn("Done", "btn", () => { close(); if (!session) setTimeout(() => signInSheet({ why: "keep your plan", then: () => {} }), 350); })); play("right");
 }
 // v72: Settings, Account: which plan you're on, and what you can do about it
 function planBox() {
