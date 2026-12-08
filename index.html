@@ -2576,7 +2576,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v180";
+const APP_VERSION = "v181";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13819,7 +13819,8 @@ function planNow() {
   }
   const read = t.w || 0, rdone = items.filter(x => x.k !== "cards").every(x => x.done), last = readNow();
   // v156 (David): only when her list had reading, and it reopens the text you were on, never a new pick
-  if (rdone && read < readGoal() && rows.length && last && last.hid && textHistory.some(y => y.id === last.hid)) items.push({ k: "more", hid: last && last.hid, t: `Read ${num(readGoal() - read)} more words`, s: last && last.title ? `Keep going with ${last.title}` : "Any text counts", n: read, of: readGoal(), done: false });
+  // v181 (David: "it just showed the story again"): never for a text you finished; a short story she picked is the day's reading
+  if (rdone && read < readGoal() && rows.length && last && last.hid && textHistory.some(y => y.id === last.hid && !y.fin)) items.push({ k: "more", hid: last && last.hid, t: `Read ${num(readGoal() - read)} more words`, s: last && last.title ? `Keep going with ${last.title}` : "Any text counts", n: read, of: readGoal(), done: false });
   const all = items.every(x => x.done) && (rulesOn(localDay()).rule === "plan" || goalMet(t));
   const pw = todayPlan(), offW = pw ? [...done].filter(w => !pw.has(w)) : [], offCards = !!offW.length;  // v141: cards studied outside her list
   let offDeck = ""; if (offCards) { const n = {}; offW.forEach(x => { const w = myWords.find(y => y.word === x); if (w) { const k = keyOf(w); n[k] = (n[k] || 0) + 1; } }); const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; offDeck = k ? keyName(k) : ""; }

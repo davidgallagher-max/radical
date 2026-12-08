@@ -2,6 +2,10 @@
 
 
 
+
+## v181
+
+- Daily list: no "Read N more words" row after you finish the text she gave you. A short story at your level is the day's reading; it never reopens the story you just finished.
 ## v180
 
 - Quiz: her line after each part stays open (she no longer fades away mid-quiz) and part 1 opens her when she was tucked; the quiz line no longer carries over to the lesson's end screen.
