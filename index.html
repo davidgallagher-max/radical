@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v216";
+const APP_VERSION = "v217";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5835,7 +5835,7 @@ async function sandOff() {
   const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-")) kill.push(k); }
   kill.forEach(k => localStorage.removeItem(k)); Object.entries(snap.keys).forEach(([k, v]) => localStorage.setItem(k, v));
   try { const real = localStorage.getItem("rsandbox-real"); if (real && snap.keys["radical-session"]) localStorage.setItem("radical-session", real); } catch (e) {}  // v150: the newest token
-  ["rsandbox-on", "rsandbox-skip", "rsandbox-real", "rsandbox-pay"].forEach(k => localStorage.removeItem(k)); reloading = true; location.reload();
+  ["rsandbox-on", "rsandbox-skip", "rsandbox-real", "rsandbox-pay", "rsandbox-done"].forEach(k => localStorage.removeItem(k)); reloading = true; location.reload();
 }
 // v147: Start as a new user (test). Your real data is copied away (as Sandbox does; if Sandbox is already on, that copy
 // stays), then every radical-* key goes except the device's own (free tries, live page), so the app opens at first-run
@@ -5851,7 +5851,7 @@ async function sandNew() {
   clearTimeout(syncTimer); clearTimeout(readSync); syncTimer = readSync = 0;
   const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-") && !SAND_KEEP.includes(k)) kill.push(k); }
   kill.forEach(k => localStorage.removeItem(k));
-  localStorage.setItem("rsandbox-on", "1"); localStorage.setItem("rsandbox-skip", "[]"); localStorage.setItem("rsandbox-pay", "1"); reloading = true; location.reload();
+  localStorage.setItem("rsandbox-on", "1"); localStorage.setItem("rsandbox-skip", "[]"); localStorage.setItem("rsandbox-pay", "1"); localStorage.removeItem("rsandbox-done"); reloading = true;  // v217 (David: every new Sandbox started past round 1) location.reload();
 }
 function sandPanel() {
   const box = $("sandPanel"); if (!box) return; box.innerHTML = "";

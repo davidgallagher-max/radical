@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v217
+
+- Sandbox: a new Sandbox (or leaving it) forgets "Finish today's list", so it starts on day one's list again.
+
 ## v216
 
 - Lesson quiz: Next closes her line about the last word, so she never talks about the previous word on a new one.
