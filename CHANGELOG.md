@@ -6,6 +6,23 @@
 
 
 
+## v185
+
+David's 13 notes from field testing, built as one batch.
+
+- Tours: the dim no longer greys what it should leave bright. Its "holes" were drawn 45% grey, so her box, the button the finger presses and every highlighted thing stayed a quarter dimmed (worst in light mode). Holes now take each element's own rounded shape, and the pressed button, pretend result panels (Practice panel, deck sheets, name boxes, the Track words sheet) are never dimmed.
+- Tours, light mode: the info-step highlight no longer turns Listen white on white.
+- Reading tour: the finger presses Open › on the peek ("Watch me press Open ›...").
+- Reading flash cards tour: the finger presses Check, the card turns over to its answer, then back, on a loop. Listening flash cards tour does the same on its Check step.
+- Writing flash cards tour: new step where the finger presses Next character › to move from 你 to 好. The trace and from-memory demos draw ink along each stroke (no grey outline flash before the ink).
+- Practice tour: the Start step just presses Start (no pretend card). Pretend tour screens start below the status bar, so nothing scrolls under the clock.
+- Practice: unticking the last skill says "Keep at least one skill on."
+- Setup: the name box's return key says Next. Other text boxes get a fitting return key (Done, Search, Send, Go).
+- Task end closes any open line of hers, so a quiz line can't sit over the Next button.
+- The gold celebration label is a solid pill that never shows through the heading under it.
+- A short story counts as done (chime, celebration) only once every line has its gold tick.
+- Rounds: "10 more flash cards" has no subtitle.
+
 ## v184
 
 - New policy: after the free first day you need a plan and an account. A full-screen "Pick your plan" card (Monthly and Yearly start with 14 days free) with no Not now, then a sign-in with no Not now. Restore purchases, I have a code and Got a gift stay on it. Buyers, gifted users and owners never see it. Trial over: the same card.
