@@ -1,5 +1,11 @@
 # Changelog
 
+## v166
+
+- Every tour has ‹ Previous beside Next. Going back sets the page up the way that step expects it (the reading tour reopens the peek, the sentence and so on), and the step waits for Next.
+- Your own text tour: typing Chinese and Photo/File are separate steps, so her line matches what the finger does.
+- Show me around: Word decks sits with the other Practice tours.
+
 ## v165
 
 - Tours: the fingertip is a drawn finger (tip on the spot), not a dot.

@@ -1760,7 +1760,7 @@ body.rwtucked .gsays,body.rwtucked #peek.gpeek,body.rwtucked #guideDock{display:
 /* v157 (David): End tour small at the top, just left of her face; Next › in the bottom right corner, framed in gold */
 .gnmline .rwcx{margin-left:auto;font:600 .72rem var(--font-ui);padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
 .gbub.gin .gnmline:has(.rwcx){display:flex;align-items:center;gap:8px}
-.rwnextrow{display:flex;justify-content:flex-end;clear:both;margin-top:8px}
+.rwnextrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;clear:both;margin-top:8px}.rwnextrow .rwprev{margin-right:auto;background:none;border-color:var(--line);color:var(--muted)}  /* v166: ‹ Previous at the left, Next at the right */
 .gchip.rwnext{font-weight:700;background:linear-gradient(var(--gold1,#e2c06a),var(--gold3,#b8913a));color:#1a1408;border-color:transparent;outline:2px solid var(--gold2);outline-offset:2px}
 .gsays.rwplaced{transition:top .25s ease}
 .tourfinger{position:fixed;z-index:60;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);box-shadow:0 0 10px rgba(255,255,255,.25);pointer-events:none;opacity:0;transition:left .7s ease,top .7s ease,opacity .3s,transform .15s,background .15s}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v165";
+const APP_VERSION = "v166";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13518,7 +13518,7 @@ Object.assign(LINES.classic, {
   tp_many: ["Then how many words."],
   tp_start: ["Then Start. With Write ticked, new words also come back as a Write card, so you can get more cards than words."],
   to_new: ["Want to read your own Chinese? Tap ＋ New text."],
-  to_paste: ["Paste or type any Chinese here. No typing? Photo snaps a page, File opens a PDF or document."],
+  to_paste: ["Paste or type any Chinese here."], to_photo: ["No typing? Photo snaps a page of a book, File opens a PDF or document."],
   to_name: ["Give it a name if you like, so you can find it later."],
   to_binder: ["Reading a book or class notes? Put it in a binder. Its pages stay in order, and 解 and ENG remember what came before."],
   to_read: ["Then tap the gold arrow and it opens to read."],
@@ -14082,11 +14082,11 @@ function openAround() {
     ["Reading, hands on", "Peek, open, sentences, 解 and more", () => { stack.length = 0; showOnly(tab); setTab("readScreen"); readerWalk(true, "around"); }],
     ["Reading flash cards", "See a word, type its sound and meaning", () => tourCard("read")],
     ["Writing flash cards", "Trace a new word, stroke by stroke", () => tourCard("write")],
-    ["Listening flash cards", "Play, slow it down, hear it in a sentence", () => tourCard("listen")],
+    ["Listening flash cards", "Play it, slow it down, type what you hear", () => tourCard("listen")],
     ["Practice", "Choose a deck, skills and how many", () => practiceTour("around")],
+    ["Word decks", "Pick a deck or make your own", () => decksTour("around")],  // v166 (David): with the other Practice tours
     ["Your own text", "Paste it, name it, keep it in a binder", () => { stack.length = 0; showOnly(tab); setTab("readScreen"); ownTextTour("around"); }],
-    ["Track", "Your words, growing", () => { stack.length = 0; showOnly(tab); setTab("trackScreen"); trackTour("around"); }],
-    ["Word decks", "Pick a deck or make your own", () => decksTour("around")]
+    ["Track", "Your words, growing", () => { stack.length = 0; showOnly(tab); setTab("trackScreen"); trackTour("around"); }]
   ];  // v156 (David): no tones (it's in Mandarin basics), no Settings (her face there walks you through), no duplicate menu items
   T.forEach(([t, sub, fn]) => { const b = el("button", "arow", `<b>${esc(t)}</b><span>${esc(sub)}</span><i>›</i>`); b.type = "button"; b.onclick = () => { aroundTour = { name: t, at: Date.now() }; fn(); }; box.append(b); });
 }
@@ -14293,7 +14293,7 @@ function tourChips(bub, m, holder) {
   bub.querySelectorAll(".rwcx, .rwnextrow").forEach(n => n.remove());
   const nm = bub.querySelector(".gnmline");
   if (m && m.cancel && nm) { const c = btn("End tour", "rwcx", e => { e.stopPropagation(); m.cancel(); }); c.id = "rwcancel"; nm.append(c); }
-  if (m && m.next) { const r = el("div", "rwnextrow"); r.append(btn(m.nextLabel || "Next ›", "gchip rwnext", e => { e.stopPropagation(); m.next(); })); (holder || bub).append(r); }
+  if (m && m.next) { const r = el("div", "rwnextrow"); if (m.prev) r.append(btn("‹ Previous", "gchip rwprev", e => { e.stopPropagation(); m.prev(); })); r.append(btn(m.nextLabel || "Next ›", "gchip rwnext", e => { e.stopPropagation(); m.next(); })); (holder || bub).append(r); }
 }
 // v157 (David: her box sat on the Meaning box, the HSK row, the calendar): in a tour her floating box is placed clear of
 // the gold box: under it, else above it, else at the top or bottom of the screen; never over the card's bottom bar.
@@ -14365,15 +14365,19 @@ function stepTour(o) {
   T.cancel = () => { stop(); const done = o.cancelled && o.cancelled(); if (!done && o.from === "around") openAround(); };
   const cur = () => o.steps[i];
   // v157 (David): Next on every step. On a step with something to do, Next does it for you (s.act) so later steps work.
-  const meta = () => ({ title: o.title, n: i + 1, N: o.steps.length, cancel: T.cancel, next: () => { goNext = true; tick(); } });
+  // v166 (David): ‹ Previous beside Next. A step you went back to waits for Next (its own finish doesn't skip it again).
+  let backAt = -1;
+  const meta = () => ({ title: o.title, n: i + 1, N: o.steps.length, cancel: T.cancel, next: () => { goNext = true; tick(); }, prev: i > 0 ? () => prev() : null });
   const next = () => { stepEnd(cur()); i++; said = -1; goNext = false; rwGlowOff(); lineOff(); quiet(); if (cur() && cur().start) cur().start(); };
+  const prev = () => { if (i <= 0) return; stepEnd(cur()); i--; while (i > 0 && o.steps[i].skip && o.steps[i].skip()) i--; backAt = i; said = -1; goNext = false; rwGlowOff(); lineOff(); quiet(); if (cur() && cur().start) cur().start(); tick(); };
   T.next = next;
   const tick = () => {
     const s = cur();
     if (!s) { stop(); tourDone(o.from, o.then, o.done || gLine("tour_end", { what: o.what || "tour" }), o.bye); return; }
     if (rwLock.tucked) return;
     if (said === i && goNext) { if (s.act) { rwBlock.off = true; try { s.act(); } catch (e) {} rwBlock.off = false; } return next(); }
-    if (said === i && s.done && s.done()) return next();
+    if (said === i && s.done && backAt === i && !s.done()) backAt = -1;
+    if (said === i && s.done && backAt !== i && s.done()) return next();
     const sheet = document.querySelector(".sheet:not(.tourok)");
     const here = appClear() && o.here() && !document.querySelector(".lead") && !(sheet && !o.sheetOk && !s.sheet);
     // v157 (David: he switched apps and the tour was gone): leaving only pauses it; coming back, the same step is back
@@ -14628,7 +14632,9 @@ function ownTextTour(from) {
     st.append(box); };
   const steps = [
     loopStep(gLine("to_new"), () => { build(); gbox(E.sum); }, async r => { await fingerTap(E.sum, r, () => { build({ open: true }); gbox(E.sum); }); }),
-    loopStep(gLine("to_paste"), () => { build({ open: true }); gbox(E.ta, E.p, E.f); }, async r => { await fingerTo(E.ta, r, .3); await fingerType(E.ta, TXT, r, 170); }),
+    loopStep(gLine("to_paste"), () => { build({ open: true }); gbox(E.ta); }, async r => { await fingerTo(E.ta, r, .3); await fingerType(E.ta, TXT, r, 170); }),
+    // v166 (David: she talked about Photo and File while the finger typed Chinese): Photo and File get their own step
+    loopStep(gLine("to_photo"), () => { build({ open: true }); gbox(E.p, E.f); }, async r => { await fingerTap(E.p, r); await tWait(700, r); await fingerTap(E.f, r); }),
     loopStep(gLine("to_name"), () => { build({ open: true, text: TXT }); gbox(E.nm); }, async r => { await fingerTo(E.nm, r, .3); await fingerType(E.nm, NAME, r, 110); }),
     loopStep(gLine("to_binder"), () => { build({ open: true, text: TXT, name: NAME }); gbox(E.bc); }, async r => {
       await fingerTap(E.bc, r); const m = el("div", "sheetcard deckpick tourmini"), list = el("div", "dplist");
@@ -14669,7 +14675,27 @@ function readerWalk(again, from) {
   const lineOff = () => { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); document.querySelectorAll(".rwsaid").forEach(n => n.remove()); };
   const stop = () => { rwUnpad(); readerWalk.on = false; clearInterval(readerWalk.t); document.removeEventListener("click", onClick, true); tourUntuck(); rwLock.on = false; rwLock.here = false; rwGlowOff(); lineOff(); };
   let goNext = false, heard = 0;
-  const meta = () => ({ title: "Reading tour", n: Math.min(i + 1, RW_STEPS.length), N: RW_STEPS.length, cancel: readerWalk.cancel, next: () => { goNext = true; tick(); } });
+  let backAt = -1, busy = false;
+  const meta = () => ({ title: "Reading tour", n: Math.min(i + 1, RW_STEPS.length), N: RW_STEPS.length, cancel: readerWalk.cancel, next: () => { if (!busy) { goNext = true; tick(); } }, prev: i > 0 ? () => prev() : null });
+  // v166 (David): ‹ Previous. Close what's open, then set the page up the way that step expects it (its earlier steps'
+  // actions), and wait there for Next.
+  const NEEDS = { rw_open: ["rw_peek"], rw_word: ["rw_peek", "rw_open"], rw_say: ["rw_sent"], rw_listen: ["rw_sent"], rw_ex: ["rw_sent"], rw_exhide: ["rw_sent", "rw_ex"], rw_eng: ["rw_sent"], rw_close: ["rw_sent"], rw_phrase: ["rw_comma"], rw_pyoff: ["rw_py"] };
+  const prev = async () => {
+    if (i <= 0 || busy) return; busy = true; quiet(); rwGlowOff(); lineOff();
+    let j = i - 1; while (j > 0 && RW_STEPS[j].skip && RW_STEPS[j].skip()) j--;
+    rwBlock.off = true;
+    try {
+      const pop = rwPop(); if (pop) { const x = pop.querySelector(".sentx"); if (x) x.click(); else pop.remove(); }
+      if ($("pyBtn") && $("pyBtn").getAttribute("aria-checked") === "true") $("pyBtn").click();
+      if (!$("wordScreen").hidden) back();
+      if (typeof unpick === "function") unpick();  // also when the peek is hidden: a word still picked would open its page on the next tap
+    } catch (e) {}
+    rwBlock.off = false;
+    await new Promise(ok => setTimeout(ok, 450));
+    try { if (typeof unpick === "function") unpick(); } catch (e) {}
+    for (const k of NEEDS[RW_STEPS[j].k] || []) { const st = RW_STEPS.find(x => x.k === k); if (st && st.act) { rwBlock.off = true; try { st.act(); } catch (e) {} rwBlock.off = false; await new Promise(ok => setTimeout(ok, 500)); } }
+    i = j; store.set("radical-rw-step", i); backAt = i; said = -1; clicked = null; goNext = false; heard = 0; busy = false; tick();
+  };
   // v156 (David: two sentence pops at once, one he couldn't close): a step starts with nothing else open
   const strays = st => { const keep = st && st.see ? rwList(st.see()) : []; document.querySelectorAll("#reader .sentpop").forEach(p => { if (!keep.includes(p)) { const x = p.querySelector(".sentx"); rwBlock.off = true; try { if (x) x.click(); else p.remove(); } catch (e) {} rwBlock.off = false; } }); };
   readerWalk.cancel = () => {  // v154 (David): close everything the tour opened, mark it seen, then the return rule
@@ -14695,7 +14721,9 @@ function readerWalk(again, from) {
     if (!st) { stop(); store.set("radical-walk-reader", true); const f = readerWalk.from; readerWalk.from = null; tourDone(f, tourTextOff); return; }
     if (rwLock.tucked) return;  // v156: her box is tucked: the tour waits
     if (said === i && goNext) { if (st.act) st.act(); return next(); }
-    if (said === i && st.done && st.done()) return next();
+    if (busy) return;
+    if (said === i && st.done && backAt === i && !st.done()) backAt = -1;  // went back: once the step is undone, its finish counts again
+    if (said === i && st.done && backAt !== i && st.done()) return next();
     if (said === i && st.click && clicked && clicked.closest && clicked.closest(st.click)) {
       if (!st.waitVoice) return next();
       if (!heard) heard = Date.now();  // v156: wait for the sentence to finish (or 12s at most)
