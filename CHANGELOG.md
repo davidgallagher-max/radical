@@ -1,5 +1,9 @@
 # Changelog
 
+## v158
+
+- Guide pick: the guides no longer say their hello out loud. The hello is text only.
+
 ## v157
 
 - Tours: the gold box is drawn on the thing itself, so it scrolls with the page. A word gets one box around its characters, never its punctuation (no more double box on 你好！). Her box is never dimmed, the word peek included, and she places herself clear of the gold box and the card's bottom bar.

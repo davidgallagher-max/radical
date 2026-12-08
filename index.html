@@ -2573,7 +2573,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v157";
+const APP_VERSION = "v158";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13339,7 +13339,7 @@ function setupScreen(existing) {
         const hi = gHello(ans.who); if (hi) { const sy = sp.querySelector(".gsay"); if (sy) sy.innerHTML = esc(hi); }
         body.append(el("h2", "suh", "Pick your guide"));
         const row = el("div", "guiderow lifted");
-        GUIDE_ORDER.forEach(g => row.append(guidePick(g, ans.who === g, () => { ans.who = g; paint(); sayHello(g); })));
+        GUIDE_ORDER.forEach(g => row.append(guidePick(g, ans.who === g, () => { ans.who = g; paint(); })));
         const ch = btn(`Choose ${conv(GUIDES[ans.who].zh)} ›`, "btn wide sugo gold suchoose", () => { ans.chosen = true; paint(); setTimeout(() => { const n = $("suName"); if (n && !n.value) n.focus(); }, 350); });
         body.append(row, ch);
       } else {
