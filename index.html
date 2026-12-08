@@ -2576,7 +2576,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v183";
+const APP_VERSION = "v184";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5494,7 +5494,7 @@ function payFree(what) {
   return left == null ? !rcGate() : left > 0;
 }
 // The gate: true goes ahead; false shows the card (or nothing, for things the app does on its own)
-function payOk(what, quiet) { if (payFree(what)) return true; if (!quiet) limitSay(trialLeft() == null ? "lim_day2" : "lim_trial", {}, trialLeft() == null ? "Start free trial ›" : "See prices ›", () => payCard()); return false; }
+function payOk(what, quiet) { if (payFree(what)) return true; if (!quiet && wallNeed()) { payWall(); return false; } if (!quiet) limitSay(trialLeft() == null ? "lim_day2" : "lim_trial", {}, trialLeft() == null ? "Start free trial ›" : "See prices ›", () => payCard()); return false; }
 // v151 (David): at every limit she says one short line, with a chip that takes you there (sign in, or the plans) and back
 function limitSay(kind, vars, label, go) {
   if (document.getElementById("splash")) { setTimeout(() => limitSay(kind, vars, label, go), 1500); return; }  // v156: never over the start screen
@@ -5611,13 +5611,29 @@ function lifeWarn(card, plans, cur, buy) {
   w.append(row, el("p", "note", `Refunds: <a href="${REFUND_URL}" target="_blank" rel="noopener">${REFUND_URL.replace(/^https:\/\/|\/.*$/g, "")}</a>`));
   plans.after(w); w.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+// v184 (David, policy): after the free first day you need a plan AND an account to use the app. No Not now.
+// Plan first, then sign-in (Apple rejects register-before-buy). Gifted, Lifetime, live subscriptions, owners pass.
+const firstDayNow = () => store.get("radical-first-day", localDay()) === localDay();
+function wallNeed() {
+  if (!payOn() || PAY_RULE === "words" || !todayReady || firstDayNow()) return "";
+  if (!unlocked()) { const l = trialLeft(); if (l == null || l <= 0) return "plan"; }
+  return session ? "" : "sign";
+}
+function payWall() {
+  const k = wallNeed(); if (!k) return;
+  if (document.getElementById("splash") || ($("setup") && !$("setup").hidden) || document.querySelector(".sheet.signin") || payCard.busy) return;
+  if (k === "plan") { if (!document.querySelector(".sheet.paycard")) { document.querySelectorAll(".gsays").forEach(x => x._done && x._done(true)); payCard({ wall: true }); } return; }
+  document.querySelector(".sheet.paycard")?.remove();
+  signInSheet({ wall: true, why: "keep going", then: () => setTimeout(payWall, 400) });
+}
+setInterval(payWall, 3000);  // cheap check: a plan bought or a sign-in elsewhere ends it, and nothing gets past it
 // v144: before the card, ask the account (a gift or a purchase on another device may have landed); someone who has
 // Radical never sees it
 function payCard(opts = {}) {
   if (document.querySelector(".sheet.paycard") || payCard.busy) return;
   if (session && !opts.change && !opts.checked) {
     payCard.busy = true;
-    const done = () => { payCard.busy = false; if (!unlocked()) payCard({ ...opts, checked: true }); };
+    const done = () => { payCard.busy = false; if (!unlocked()) payCard({ ...opts, checked: true }); else if (opts.wall) setTimeout(payWall, 50); };
     Promise.race([entitleCall({ op: "get" }).then(j => j && setEnt(j)), new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(done);
     return;
   }
@@ -5638,10 +5654,10 @@ async function payCode(close, msg) {
 function payCard0(opts = {}) {
   if (document.querySelector(".sheet.paycard")) return;
   const sheet = el("div", "sheet paycard"), card = el("div", "sheetcard"), msg = el("p", "note");
-  const close = () => { sheet.remove(); if ($("planBox")) planBox(); }, days = (payCfg && payCfg.days) || 14, al = (payCfg && payCfg.allow) || { month: 2.5 };
-  const keeps = PAY_RULE === "daily" && !unlocked() ? `Without it: ${FREE_READ} words of reading a day, plus your words and Track.` : "";
+  const close = () => { sheet.remove(); if ($("planBox")) planBox(); if (opts.wall) setTimeout(payWall, 50); }, days = (payCfg && payCfg.days) || 14, al = (payCfg && payCfg.allow) || { month: 2.5 };
+  const keeps = PAY_RULE === "daily" && !unlocked() && !opts.wall ? `Without it: ${FREE_READ} words of reading a day, plus your words and Track.` : "";
   const cur = curPlan();
-  card.append(el("div", "paymark noink", "部"), el("h3", "", opts.change ? "Change plan" : opts.day0 ? "Day one done" : "Get Radical"),
+  card.append(el("div", "paymark noink", "部"), el("h3", "", opts.change ? "Change plan" : opts.wall ? "Pick your plan" : opts.day0 ? "Day one done" : "Get Radical"),
     el("p", "paylead", `Everything in Radical. ${cents(al.month || 2.5)} of AI a month.`));
   if (rcAvail() || SANDBOX) {
     const plans = el("div", "payplans"), terms = el("p", "note planterms");
@@ -5670,7 +5686,7 @@ function payCard0(opts = {}) {
     };
     plans.append(...rows.map(opt));
     // v138: the guide says the renewal plainly
-    if (todayReady && guideOn() && !opts.change && !ent.sub) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `${gNameHTML(g.key)}<span>${days} days free on Monthly or Yearly, then it renews unless you cancel.</span>`)); card.append(gl); }
+    if (todayReady && guideOn() && !opts.change && (!ent.sub || opts.wall)) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `${gNameHTML(g.key)}<span>${opts.wall ? (ent.trialFrom ? "Your free trial is over. Pick a plan to keep going." : `Pick a plan to keep going. Monthly and Yearly start with ${days} days free, then renew unless you cancel.`) : `${days} days free on Monthly or Yearly, then it renews unless you cancel.`}</span>`)); card.append(gl); }
     terms.innerHTML = `Renews until you cancel in your ${ANDROID ? "Google Play" : "Apple"} account, a day before renewal at the latest. <a href="${EULA_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${WEB}/privacy" target="_blank" rel="noopener">Privacy</a>`;
     card.append(plans, terms);
     if (opts.change && /^radical_(month|year)$/.test(cur)) { const c = el("a", "linkbtn paycancel", "Cancel subscription"); c.href = SUBS_URL; c.target = "_blank"; c.rel = "noopener"; card.append(c); }
@@ -5692,7 +5708,7 @@ function payCard0(opts = {}) {
   if (!session) { const gi = btn("Got a gift? Sign in", "linkbtn paycode"); gi.onclick = () => { close(); signInSheet({ why: "open your gift", then: () => payRefresh("check").then(() => { if (unlocked()) gsay("You have Radical. Enjoy!", { ms: 3500 }); }) }); }; links.append(gi); }
   const cd = btn("I have a code", "linkbtn paycode"); cd.onclick = async () => { cd.disabled = true; try { await payCode(close, msg); } finally { cd.disabled = false; } };
   links.append(cd, rs);
-  card.append(links, msg, no); sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
+  card.append(links, msg); if (!opts.wall) card.append(no); else sheet.classList.add("paywall"); sheet.append(card); sheet.onclick = e => { if (e.target === sheet && !opts.wall) close(); };
   document.body.append(sheet);
 }
 // What you have now, as a product id: Lifetime, a live subscription, or the $0 trial while it runs ("" otherwise)
@@ -5763,10 +5779,10 @@ function payHeadsUp() {
   }
   if (unlocked()) return;
   const left = trialLeft();
-  if (left == null) { if (rcGate() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); limitSay("lim_day2", {}, "Start free trial ›", () => payCard()); } return; }
+  if (wallNeed()) { payWall(); return; }  // v184: past the free day, the wall (plan, then sign-in)
+  if (left == null) return;
   if (left > 0 && left <= 2 && !store.get("radical-pay-warned", "")) { store.set("radical-pay-warned", d); gsay(`${left} day${left > 1 ? "s" : ""} left in your free trial.`, { ms: 6000 }); }
-  if (left === 0 && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); limitSay("lim_trial", {}, "See prices ›", () => payCard()); }
-}
+  }
 // What you have (Settings, Account and Track)
 function payText() {
   if (!payOn() || PAY_RULE === "words") return "";
@@ -6473,7 +6489,7 @@ function signInSheet(o = {}) {
     catch (e) { msg.textContent = /expired|invalid/i.test(e.message) ? "That code didn't work. Check it, or send a new one." : e.message; go.disabled = false; }
   });
   [email, code].forEach(x => x.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); }));
-  row.append(btn("Not now", "btn ghost wide", () => done(false)));
+  if (!o.wall) row.append(btn("Not now", "btn ghost wide", () => done(false))); else sheet.classList.add("paywall");
   card.append(el("h3", "", `Sign in to ${esc(o.why || "save your words")}`), el("p", "note", "Keep your words on every device and follow your friends' progress. No password, just an emailed code. Your data is never sold."), email, code, go, msg, row);
   sheet.append(card); document.body.append(sheet);
   setTimeout(() => email.focus(), 300);
@@ -8402,7 +8418,7 @@ const HOW_NAME = { read: "Read", write: "Write", listen: "Listen", mix: "Mix" };
 // your words are kept on the account. Ready-made deck words (Top, topics, shared) don't count. Replaces the backup note.
 const SIGN_AT = [5, 25, 100];
 function nudgeSignIn() {
-  if (session) return;
+  if (session || (payOn() && firstDayNow())) return;  // v184 (David): no sign-in asks on the free day; day 2's wall asks once, after the plan
   const n = myWords.filter(w => practiced(w)).length, asked = store.get("radical-signin-nudge", 0);  // v150: every word you practice counts (Starter and course words too)
   const at = SIGN_AT.filter(x => x <= n).pop(); if (!at || at <= asked) return;
   if (!$("reviewScreen").hidden || document.querySelector(".sheet")) { clearTimeout(nudgeSignIn.t); nudgeSignIn.t = setTimeout(nudgeSignIn, 20000); return; }
@@ -15355,7 +15371,7 @@ function todayFinish(ended, acts, fin, missed = []) {
 // Later; after that only the quiet asks (5, 25, 100 words). The sheet comes back to this same screen.
 const SIGN_DAYS = [1, 2, 4, 7];
 function signAsk(fin) {
-  if (session || !guideOn()) return;
+  if (session || !guideOn() || (payOn() && firstDayNow())) return;  // v184: not on the free day
   const d = localDay(), a = store.get("radical-signask", { n: 0, day: "" }); if (a.day === d || a.n >= SIGN_DAYS.length) return;
   const first = store.get("radical-first-day", d), dayN = Math.round((Date.parse(d) - Date.parse(first)) / DAY) + 1;
   if (!(dayN >= SIGN_DAYS[a.n])) return;

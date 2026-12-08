@@ -5,6 +5,11 @@
 
 
 
+
+## v184
+
+- New policy: after the free first day you need a plan and an account. A full-screen "Pick your plan" card (Monthly and Yearly start with 14 days free) with no Not now, then a sign-in with no Not now. Restore purchases, I have a code and Got a gift stay on it. Buyers, gifted users and owners never see it. Trial over: the same card.
+- No sign-in asks during the free first day.
 ## v183
 
 - Day-2 limit: she says what the trial is for and what stays free ("Flash cards and my help need your 14-day free trial. Without it, you can still read 100 words a day."), chips "Start free trial ›" and "Just read" instead of Not now.
