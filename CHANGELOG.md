@@ -1,6 +1,12 @@
 # Changelog
 
 
+## v193 (battery)
+
+- The 3D light on big characters ran up to four loops at once (about 240 frames a second) and never stopped while a card or word page was open. Now one loop, and the light drifts for 3 seconds after a character shows, then holds still.
+- Endless pulses stop after a few beats: the daily list's big button (it repainted its glow 60 times a second), the suggested rating and its sheen, Start glow, the result mark, her end-of-text dots, a new friend's glow, the book cover.
+- Measured idle cost (Playwright, CPU ms per second): daily list 80 -> 17, word page 27 -> 3.
+
 ## v192
 
 - Rereading: lines read this month show their ticks at once (they raced in after a touch); her note is kinder ("Rereading is great practice. Words count once a month, so these lines keep their ticks.").

@@ -741,7 +741,7 @@ g.strokes path{stroke-width:var(--sw,0px);stroke-linejoin:round}
 .acctdel{margin-top:14px;color:var(--muted)}
 .resmark{position:absolute;top:-10px;left:-8px;z-index:2;pointer-events:none;font-family:var(--font-zh);font-weight:700;font-size:2rem;line-height:1;color:var(--on);text-shadow:0 0 14px currentColor;animation:resglow 2.6s ease-in-out infinite}
 .resmark.part{color:var(--part,#E2B33C)}.resmark.no{color:var(--no,#E5533D)}
-.resmark.late{opacity:0;animation:resin .6s 1.7s ease-out forwards,resglow 2.6s 2.3s ease-in-out infinite}
+.resmark.late{opacity:0;animation:resin .6s 1.7s ease-out forwards,resglow 2.6s 2.3s ease-in-out 2}
 @keyframes resin{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
 @keyframes resglow{0%,100%{opacity:1;text-shadow:0 0 10px currentColor}50%{opacity:.85;text-shadow:0 0 22px currentColor}}
 @media (prefers-reduced-motion:reduce){.resmark,.resmark.late{animation:none;opacity:1}}
@@ -797,7 +797,7 @@ g.strokes path{stroke-width:var(--sw,0px);stroke-linejoin:round}
 .noticedeck{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:60%}
 .wtoday{margin:0 0 6px}.wtdate{color:var(--muted);font-weight:500;margin-left:6px}.wty{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;margin-right:2px}.wtoday .wev{font-weight:600;font-family:var(--font-zh)}.wtoday .wt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wtoday .wen{color:var(--fg)}
 .frrow{border-bottom:1px solid color-mix(in srgb,var(--line) 85%,var(--fg))}
-.frrow.frnew{border-radius:12px;padding:0 10px;margin:4px -10px;border-bottom-color:transparent;background:color-mix(in srgb,var(--gold2) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold2) 55%,transparent),0 0 16px color-mix(in srgb,var(--gold2) 35%,transparent);animation:frglow 2.8s ease-in-out infinite}
+.frrow.frnew{border-radius:12px;padding:0 10px;margin:4px -10px;border-bottom-color:transparent;background:color-mix(in srgb,var(--gold2) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold2) 55%,transparent),0 0 16px color-mix(in srgb,var(--gold2) 35%,transparent);animation:frglow 2.8s ease-in-out 3}
 @keyframes frglow{50%{box-shadow:0 0 0 1px var(--gold2),0 0 24px color-mix(in srgb,var(--gold2) 55%,transparent)}}
 @media (prefers-reduced-motion:reduce){.frrow.frnew{animation:none}}
 .frhead{font:inherit;width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;color:var(--fg);padding:10px 0;cursor:pointer}
@@ -1014,7 +1014,7 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 /* v113: Starter decks */
 .setchip.starterchip{display:grid;line-height:1.2;padding:8px 10px;border-radius:14px}.setchip.starterchip small{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .pills.hows button::before{content:"○ ";opacity:.6}.pills.hows button[aria-pressed="true"]::before{content:"✓ ";opacity:1}
-.revgo.startglow{animation:startglow 2.4s ease-in-out infinite}
+.revgo.startglow{animation:startglow 2.4s ease-in-out 3}
 @keyframes startglow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold2) 0%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold2) 35%,transparent),0 0 22px color-mix(in srgb,var(--gold2) 45%,transparent)}}
 @media (prefers-reduced-motion:reduce){.revgo.startglow{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold2) 45%,transparent)}}
 /* v136: Guided study */
@@ -1025,7 +1025,7 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 .pathsteps span+span::before{content:"·";margin-right:6px;color:var(--muted);text-decoration:none;display:inline-block}
 .pathsteps .now{color:var(--accent);font-weight:700}.pathsteps .done{opacity:.6}.pathsteps .done::after{content:" ✓"}
 .pathgo{font-weight:700;min-height:50px}.pathpick{justify-self:center}.pathdone{margin:0;text-align:center;font-weight:600}
-.pathgo.startglow{animation:startglow 2.4s ease-in-out infinite}
+.pathgo.startglow{animation:startglow 2.4s ease-in-out 3}
 #wordsScreen.pathonly #revStrip,#wordsScreen.pathonly #wordAddPanel,#wordsScreen.pathonly #listHead,#wordsScreen.pathonly .lookrow,#wordsScreen.pathonly #wordList,#wordsScreen.pathonly .exportrow{display:none}
 .pathcard{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}
 .pathcard .revchars{width:100%}
@@ -1277,8 +1277,8 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
    settles back, leaving a faint glowing edge; the suggested rating keeps a slow pulse while the answer is up. With
    reduced motion, just the steady glow. */
 .revbar.glow{animation:barglow 2.6s ease-out forwards}
-.revbar.glow .suggest{animation:pulse 2.8s ease-in-out infinite;position:relative;overflow:hidden}
-.revbar.glow .suggest::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.15) 56%,transparent 70%);transform:translateX(-120%);animation:sheen 2.8s ease-in-out infinite}
+.revbar.glow .suggest{animation:pulse 2.8s ease-in-out 3;position:relative;overflow:hidden}
+.revbar.glow .suggest::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.15) 56%,transparent 70%);transform:translateX(-120%);animation:sheen 2.8s ease-in-out 3}
 @keyframes sheen{0%,30%{transform:translateX(-120%)}62%,100%{transform:translateX(120%)}}  /* v151 (David): a light sweeps across the suggested rating with each pulse */
 @media (prefers-reduced-motion:reduce){.revbar.glow .suggest::after{display:none}}
 @keyframes barglow{0%{padding-top:10px;box-shadow:inset 0 0 0 0 transparent}35%{padding-top:26px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 80%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 26px color-mix(in srgb,var(--accent) 30%,transparent),0 -6px 24px color-mix(in srgb,var(--accent) 28%,transparent)}100%{padding-top:10px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent),inset 0 0 16px color-mix(in srgb,var(--accent) 14%,transparent),0 -4px 16px color-mix(in srgb,var(--accent) 14%,transparent)}}
@@ -1603,7 +1603,7 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 .gface g.geye{transform-box:fill-box;transform-origin:50% 55%}
 .gface.blinking g.geye{animation:gblinkeye .16s ease-in-out}
 @keyframes gblinkeye{0%,100%{transform:scaleY(1)}45%,55%{transform:scaleY(.08)}}
-.bigbtn.pulse{animation:bigpulse 3s ease-in-out infinite}
+.bigbtn.pulse{animation:bigpulse 3s ease-in-out 3}
 @keyframes bigpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--on,#4fd1a5) 0%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--on,#4fd1a5) 22%,transparent),0 0 24px 6px color-mix(in srgb,var(--on,#4fd1a5) 30%,transparent)}}
 .gdock.wiggle .gface{animation:gwig2 .6s ease-in-out 3}@keyframes gwig2{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 .easyprac{display:flex;flex-direction:column;gap:12px}.easyhead{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -1670,7 +1670,7 @@ svg.inkmark g.strokes path{fill:currentColor!important;stroke:currentColor!impor
 .rdmark{width:110px;height:110px;margin:10px auto 0}.rdmark svg{width:100%;height:100%}
 .endcard{margin:26px 0 10px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 .endcard .glrow{margin-bottom:10px}.endacts{display:grid;gap:9px}
-.lead>.bcover{margin:20px auto 6px;width:150px;min-height:200px;border-radius:8px 14px 14px 8px;border:2px solid var(--on);display:grid;place-content:center;gap:10px;text-align:center;padding:16px;box-shadow:0 0 26px color-mix(in srgb,var(--on) 45%,transparent),inset 8px 0 0 color-mix(in srgb,var(--on) 25%,transparent);animation:coverglow 2.4s ease-in-out infinite alternate}
+.lead>.bcover{margin:20px auto 6px;width:150px;min-height:200px;border-radius:8px 14px 14px 8px;border:2px solid var(--on);display:grid;place-content:center;gap:10px;text-align:center;padding:16px;box-shadow:0 0 26px color-mix(in srgb,var(--on) 45%,transparent),inset 8px 0 0 color-mix(in srgb,var(--on) 25%,transparent);animation:coverglow 2.4s ease-in-out 4 alternate}
 .bcover .bcz{font-size:1.6rem;font-weight:700;color:var(--fg);line-height:1.3}.bcover small{color:var(--on);font-style:italic;font-family:Fraunces,Georgia,serif;font-size:1.05rem}
 @keyframes coverglow{to{box-shadow:0 0 40px color-mix(in srgb,var(--on) 65%,transparent),inset 8px 0 0 color-mix(in srgb,var(--on) 25%,transparent)}}
 .confl{position:fixed;z-index:70;width:0;height:0;pointer-events:none}
@@ -1715,7 +1715,7 @@ body.marking #reader .cell{cursor:crosshair}body.marking #reader{outline:2px das
 .gsays{position:fixed;right:12px;bottom:calc(var(--tabh) + var(--bot) + 74px);z-index:58;max-width:min(320px,calc(100vw - 24px));display:flex;gap:8px;align-items:flex-end;animation:gsin .28s ease both}
 .gsays.solo{bottom:calc(var(--tabh) + var(--bot) + 14px)}
 .gdock .gcue{display:none}.gdock.cue{filter:drop-shadow(0 0 10px var(--gold2))}.gdock.cue .gcue{display:inline-flex;position:absolute;left:-30px;top:6px;gap:3px;padding:5px 7px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
-.gdock .gcue i{width:5px;height:5px;border-radius:50%;background:var(--gold2);animation:gdot 1.2s infinite ease-in-out}.gdock .gcue i:nth-child(2){animation-delay:.15s}.gdock .gcue i:nth-child(3){animation-delay:.3s}
+.gdock .gcue i{width:5px;height:5px;border-radius:50%;background:var(--gold2);animation:gdot 1.2s 6 ease-in-out}.gdock .gcue i:nth-child(2){animation-delay:.15s}.gdock .gcue i:nth-child(3){animation-delay:.3s}
 /* v151 */
 #peek .rwglow{outline:2px solid var(--gold2);outline-offset:2px;box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 60%,transparent)}
 .rwglow{}  /* v154: the ring is drawn on #rwlay, one per word (or per row), never a box per character */
@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v192";
+const APP_VERSION = "v193";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3814,7 +3814,7 @@ function addLight(svg, d) {
   const g = svg.querySelector("g.strokes"), wrap = document.createElementNS(NS, "g");
   wrap.setAttribute("filter", `url(#${id})`); wrap.setAttribute("class", "lit3d"); g.replaceWith(wrap); wrap.append(g);
   svg._pt = defs.querySelector("fePointLight"); svg._ph = Math.random() * 6.28; lit.add(svg);
-  if (!lightRunning) requestAnimationFrame(lightTick);
+  if (!lightRunning) { lightRunning = true; requestAnimationFrame(lightTick); }  // v192: one loop only (several ran at once: 240 frames a second)
 }
 // ---- light on the reading text. Each character gets a lacquer finish (lit from the top left, a touch darker at
 // the bottom right) and a soft spark that drifts over its strokes. CSS animations clipped to the strokes, all local
@@ -3868,6 +3868,8 @@ function lightTick(now) {
       if (!svg.isConnected) { lit.delete(svg); continue; }
       if (!svg._pt) continue;
       const r = svg.getBoundingClientRect();
+      // v192 battery (David, 100% to 56% in a morning): the light drifts for 3 seconds after a character shows, then holds still
+      if (!svg._t0) svg._t0 = now; else if (now - svg._t0 > 3000) { lit.delete(svg); continue; }
       if (!r.width || r.width < 60 || r.bottom < 0 || r.top > innerHeight) continue;
       // The point light wanders on a slow loop. Picture space: 0..1024, y down.
       const t = now / 1000 + svg._ph;
