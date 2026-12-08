@@ -1,5 +1,26 @@
 # Changelog
 
+## v156
+
+- Her face lesson is now the first thing in setup, right after you pick her: she says where she'll be, a real corner face glows, you tap it ("Here I am."), tap again to put her away, and setup carries on. Every other face-lesson trigger is gone. Existing users who never had it get it on setup's last screen.
+- Plurals: "1 daily word", "1 card", "1 story" and so on in every line she says.
+- Setup's name box is required (Next waits for a name). Settings, Account has a "Your name" row.
+- Card boxes never open the keyboard by themselves; it opens when you tap a box.
+- The first rating explains all four buttons: Again (back later this session), Hard (tomorrow), Good (2 days), Easy (4 days).
+- Card screen: her chips wrap, nothing is wider than the phone, and ↻ Replay sits under her bubble.
+- The "save your progress" ask waits until the finish screen has scrolled her big face away, so two faces never show.
+- Reading tour: its own short text (never saved, never counted; what you had open comes back after), and it works from the menu with nothing open. The whole input is locked (a comma can't open a sentence box; a box's ✕ always closes it). A step's ring goes once it's done, and her box is never dimmed. Cancel is "End tour", small, bottom right. Tap her face to tuck her box away and look around, tap again to come back. The whole-story Listen step is gone: the speaker reads one sentence, then Listen at the top glows with Next. It ends with "That's the end of the reading tour..." and Done, then "Tap my face if you need me."
+- No tour gives reading credit, so ticks, I'm done and today's reading can't be set off by a tour. Tap-to-fill works right after a tour.
+- Her reading row: a story joins her list only when you know about 80% of its words; a beginner never gets a Wikipedia pick. No reading row then (the list is the cards). The "Read N more words" row only reopens the text you were on.
+- Every text ends with "I'm done ›", and on Read her face offers it while her reading row is open.
+- The end of a story no longer offers the next story. Reading done shows the small list, Next, and a small "Read more".
+- Card tours (Read, Write, Listen): locked and step by step, one gold ring at a time (Pinyin, Meaning, Check, then the rating with what each button means). Quit, Previous and the menu do nothing during a tour; End tour is in her box. No grading at all: no 對半錯, no score, no pad colors, no sounds. Write is one tour: watch and trace, then write it from memory (Hint, Next character, the second character). Listen: Play, the speeds, then type.
+- Track tour: Recognized, Mastered, Read, the calendar (today, full and part days), rest days, and Friends (sign in when signed out; your code, adding, friends and requests when signed in). Word decks tour: your decks, Basecamp, ticking to study together, New deck, Starter, exam lists, topics. Info steps have Next ›.
+- Show me around is Reading, Read cards, Write cards, Listen cards, Track, Word decks. The tones drill moved to Mandarin basics' Tones tab ("Try the tones drill ›") and goes back there when done.
+- Third tone everywhere: "Dips low, then rises."
+- Mandarin basics: each stroke-order example shows its pinyin and meaning. Switching tabs closes her line; each tab has its own.
+- Sandbox: Skip to day 2, End my trial and Clear my plan reopen the app in that state, so you see what a real user sees (the gates now work in the Sandbox on the web too). Her limit lines say what happened and what to do, with "See plans ›", and never show over the start screen.
+
 ## v155
 
 - Tours wait for the start screen. The reading tour used to pick up its saved step under "Tap to begin", ring an empty box and block the tap. Now nothing runs or locks until the start screen, setup and her daily list are gone, and no ring is drawn around anything hidden.
