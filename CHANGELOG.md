@@ -1,6 +1,15 @@
 # Changelog
 
 
+## v208
+
+- Her reread line now says "An additional read gets easier every time."
+- Finishing the last item of a round with I'm done (end row or her pop-up) shows that round, all ticked, instead of day one's list.
+
+## v207
+
+- Finishing something in round 二 (I'm done, cards): the end screen shows the round's list (Round 二, 1/3) and its button goes to the round's next item, not day one's finished list.
+
 ## v206
 
 - Every crossed-off title on her list uses the same gold strike line (text and drawn characters alike).

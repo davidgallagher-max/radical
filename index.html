@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v206";
+const APP_VERSION = "v208";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15212,7 +15212,7 @@ function readStarted(h) {
     if (!inReader() || !guideOn()) return;
     if (!store.get("radical-walk-reader", false) || readerWalk.on || readWalk2.on) return;  // v152: walk 1 starts from render (walkCheck)
     const n = store.get("radical-read-tips2", 0), cur = curHist();
-    if (roundReading && roundReading.id === "review" && !roundReading.said) { roundReading.said = true; gsay(esc("Let's read this one again. A second read gets easier every time."), { key: "rtip" }); return; }  // v190 (David)
+    if (roundReading && roundReading.id === "review" && !roundReading.said) { roundReading.said = true; gsay(esc("Let's read this one again. An additional read gets easier every time."), { key: "rtip" }); return; }  // v190 (David)
     { const dr = dataSay(dataRead(cur, readStarted.restored)); if (dr) { gsay(esc(dr), { key: "rtip" }); return; } }  // v153: a real fact about this text
     if (cur && cur.bn) { gsay(esc(`Page ${cur.bn}. Enjoy!`), { key: "rtip" }); return; }
     if ((() => { const rt = readTarget(); return rt.short && rt.left > 0 && !(cur && cur.fin) && !roundReading; })() && !store.get("radical-short-said", false)) { store.set("radical-short-said", true); gsay(esc(gLine("short")), { key: "rtip" }); return; }  // v151 (David), once ever
@@ -15484,7 +15484,7 @@ async function doRoundItem(x) {
     if (x.row) { doRow(x.row); return; }
     const h = textHistory.find(y => y.id === x.hid); if (!h) { pickElse(); return; }
     if (x.next) nextAfter(h); else { openHistory(h);  // v199 (David: she said nothing about the reread): she says it's a second read
-      setTimeout(() => { if (roundReading && roundReading.id === "review" && !roundReading.said && inReader()) { roundReading.said = true; gsay(esc("Let's read this one again. A second read gets easier every time."), { key: "rtip" }); } }, 1500); }
+      setTimeout(() => { if (roundReading && roundReading.id === "review" && !roundReading.said && inReader()) { roundReading.said = true; gsay(esc("Let's read this one again. An additional read gets easier every time."), { key: "rtip" }); } }, 1500); }
     return;
   }
   if (x.id === "next") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const h = textHistory.find(y => y.id === x.hid); if (h) nextAfter(h); else pickElse(); return; }
@@ -15520,6 +15520,14 @@ function taskEnd(k, leave) {
   const go = nx ? btn("Next", "btn wide tnext", () => leave(direct ? async () => { const h = nx.hid ? textHistory.find(y => y.id === nx.hid) : null; await doRow(nx, "lead"); readStarted(h); readPlanWalk(); } : () => doRow(nx))) : btn("Back to home", "btn wide tnext", () => leave(() => { todayJust = k; openToday(); }));
   if (nx) go.innerHTML = `Next: ${esc(nx.t)}${nx.en && !String(nx.t).includes(nx.en) ? ` <span class="tnen">${esc(nx.en)}</span>` : ""} ›`;  // v157: the English title was showing as raw markup
   go.insertAdjacentHTML("beforeend", `<small>${esc(nx ? nx.s || "" : "Day done")}</small>`);
+  // v207 (David: "I'm done" on round 2 kept showing day one's list): once her list is done and a round is going,
+  // the small list is that round, and the button goes to the round's next item
+  { const rs = roundState(), c0 = Math.min(rs.cur || 0, 2), rk = rs.r && rs.r[c0] ? c0 : c0 - 1;  // a round just finished: show it, all ticked
+    if (!nx && rk >= 0 && rk < 2 && rs.r && rs.r[rk]) { const its = roundItems(rk), left = its.find(x => !(rs.done || []).includes(x.id)), rl = roundRows(its, rs);
+      rl.querySelectorAll("button").forEach(b => { b.tabIndex = -1; b.onclick = null; }); if (left) { const j = its.indexOf(left); if (rl.children[j]) rl.children[j].classList.add("nx"); }
+      mini.replaceChildren(el("div", "tmhead", `<span>Round ${ROUNDS[rk]}</span><b>${its.filter(x => (rs.done || []).includes(x.id)).length}/${its.length}</b>`), rl);
+      if (left) { const g2 = btn(`Next: ${esc(left.t)} ›`, "btn wide tnext", () => leave(() => doRoundItem(left))); g2.insertAdjacentHTML("beforeend", `<small>${left.s ? left.s : `Round ${ROUNDS[rk]}`}</small>`); go.replaceWith(g2); wrap.append(mini, g2); inkify(wrap); return wrap; }
+    } }
   wrap.append(mini, go); inkify(wrap);
   // v187 (David: a face tap on "Lesson words done" still said "Both parts right. 我, wǒ."): drop any queued plain line
   // too, and a face tap here says what's next
