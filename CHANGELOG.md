@@ -1,5 +1,10 @@
 # Changelog
 
+## v175
+
+- Practice and Word decks tours: every tap shows what it opens, then the loop starts over. Start opens a flash card, a deck name or Study together opens Practice on that deck, and a Ready-made deck opens its words.
+- Your own text tour: the paste step names the text box and says what Chinese and English typed there do.
+
 ## v174
 
 - Tours: when her finger does a step, her line no longer tells you to tap ("Tapping a deck's name practices it. Like this.").
