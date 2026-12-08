@@ -1763,7 +1763,8 @@ body.rwtucked .gsays,body.rwtucked #peek.gpeek,body.rwtucked #guideDock{display:
 .rwnextrow{display:flex;justify-content:flex-end;clear:both;margin-top:8px}
 .gchip.rwnext{font-weight:700;background:linear-gradient(var(--gold1,#e2c06a),var(--gold3,#b8913a));color:#1a1408;border-color:transparent;outline:2px solid var(--gold2);outline-offset:2px}
 .gsays.rwplaced{transition:top .25s ease}
-.tourfinger{position:fixed;z-index:60;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.7);box-shadow:0 0 14px rgba(255,255,255,.35);pointer-events:none;opacity:0;transition:left .7s ease,top .7s ease,opacity .3s,transform .15s,background .15s}
+.tourfinger{position:fixed;z-index:60;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);box-shadow:0 0 10px rgba(255,255,255,.25);pointer-events:none;opacity:0;transition:left .7s ease,top .7s ease,opacity .3s,transform .15s,background .15s}
+.tourfinger,.tfinger{overflow:visible}.tourfinger::before,.tfinger::before{content:"";position:absolute;width:46px;height:70px;left:50%;top:50%;margin:-3px 0 0 -20px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 92'><path d='M26 2c-5 0-8 4-8 9v38l-5-6c-3-4-8-4-11-1s-3 7 0 11l16 22c4 6 9 13 20 13h6c11 0 16-8 16-19V41c0-4-3-7-7-7s-6 3-6 6v-3c0-4-3-7-7-7s-7 3-7 7v-2c0-4-3-7-7-7-1 0-1 0-1 0V11c0-5-3-9-8-9z' fill='%23F6E7D8' stroke='%23332A24' stroke-width='3' stroke-linejoin='round'/><path d='M34 37v14M47 40v12' stroke='%23332A24' stroke-width='2.5' stroke-linecap='round' fill='none'/></svg>") no-repeat center/contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));transform-origin:20px 3px;transform:rotate(-12deg);transition:transform .15s}.tourfinger.press::before,.tfinger.tap::before{transform:rotate(-12deg) scale(.92) translateY(2px)}/* v165 (David: just a dot): a real finger, its tip on the spot */
 .tourfinger.on{opacity:1}.tourfinger.press{transform:scale(.8);background:rgba(120,120,120,.45)}
 .tourfinger.press::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.6);animation:tfrip .4s ease-out}
 .tourtrace{position:absolute;left:12px;top:12px;right:12px;bottom:12px;pointer-events:none;z-index:4}.tourtrace svg{position:absolute;inset:0;width:100%;height:100%}.tourtrace svg:first-child{opacity:.6}
@@ -2574,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v164";
+const APP_VERSION = "v165";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -12209,6 +12210,7 @@ function bubLift(b) {
     // v155 (David: Settings and Read scrolled to the bottom): only a lesson or a card makes room for her, and only once a line
     if (lifted === (b._html || "") || !(document.querySelector(".lead") || !$("pathScreen").hidden || !$("reviewScreen").hidden)) return;
     if (Date.now() - (bubLift.touched || 0) < 1500) return;  // never fight your own scrolling
+    if (rwLock.on) return;  // v165 (David: the Write tour pushed the pad under the header): a tour places her box itself
     const lead = [...document.querySelectorAll(".lead")].filter(n => n.isConnected && !n.hidden && n.getClientRects().length).pop();
     const sc = lead || curScreen(); if (!sc) return;
     const br = b.querySelector(".gbub") ? b.querySelector(".gbub").getBoundingClientRect() : b.getBoundingClientRect(); if (!br.height) return;
@@ -13469,10 +13471,10 @@ Object.assign(LINES.classic, {
   tour_end: ["That's the end of the {what}. See it again any time in the menu, under Show me around."],
   tc_py: ["Type the pinyin here. Pick the tone with these buttons, or type its number after the syllable (ni3)."], tc_pyl: ["Type what you heard, in pinyin."],
   tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then tap Check."],
-  tc_rate: ["Now rate it. Your rating sets when this card comes back. In this case, let's press Good."],
-  tc_insent: ["In a sentence plays the word inside a sentence, for context."],
-  tc_later: ["On later cards, you'll write it from memory, without the outline."],
-  tc_play: ["Tap Play to hear the word."], tc_speed: ["Too fast? Try a slower speed. Tap Next when you're ready."],
+  tc_rate: ["Now rate it. Your rating sets when this card comes back. Watch me press Good."],
+  tc_insent: ["In a sentence plays it inside a sentence, for context."],
+  tc_later: ["On later cards, you'll write it from memory, without the outline. Like this."],
+  tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Type what you heard: the pinyin, or the characters if you know them."], tc_lcheck: ["Then Check, and rate it like any card. That's it."], tc_speed: ["Too fast? Pick a slower speed."],
   tc_trace: ["Your first Write card for a word looks like this: trace over the grey shape, stroke by stroke. Watch my finger."],
   tc_traced: ["That's tracing. Tap Next card, and write it again from memory."],
   tc_w1: ["Write the first character here, stroke by stroke."],
@@ -14299,7 +14301,7 @@ setInterval(() => { if (rwLock.on && !document.hidden) try { tourPlace(); } catc
 const rwUnpad = () => { tourPlace.key = null; document.querySelectorAll(".screen").forEach(n => { if (n._rwPad) { n._rwPad = false; n.style.paddingBottom = ""; } }); };
 function tourPlace() {
   const b = sayNow && !sayNow._gone && (sayNow._key === "rwalk" || sayNow._key === "tourend") ? sayNow : null;
-  if (!b || !rwLock.on || rwLock.tucked) { if (b && b.classList.contains("rwplaced")) { b.classList.remove("rwplaced"); b.style.top = ""; } return; }
+  if (!b || !rwLock.on || rwLock.tucked) { if (b && b.classList.contains("rwplaced")) { b.classList.remove("rwplaced"); b.style.top = ""; b.style.bottom = ""; } return; }
   const vis = n => n && n.getClientRects().length && getComputedStyle(n).visibility !== "hidden";
   let seeEls = []; try { const sv = rwLock.see && rwLock.see(); seeEls = (Array.isArray(sv) ? sv : [sv]).filter(n => n && n.nodeType === 1); } catch (e) {}
   const tg = [...document.querySelectorAll(".rwglow, .rwwbox"), ...seeEls].filter(n => vis(n) && !b.contains(n) && !n.closest(".gsays")).map(n => n.getBoundingClientRect()).filter(r => r.width || r.height);
@@ -14314,8 +14316,10 @@ function tourPlace() {
   else {
     const U = tg.reduce((a, r) => ({ t: Math.min(a.t, r.top), b: Math.max(a.b, r.bottom) }), { t: 1e9, b: -1e9 });
     const ok = y => y >= top0 && y + h <= bot && !tg.some(r => y < r.bottom + 6 && y + h > r.top - 6);
-    const cand = [U.b + 14, U.t - 14 - h, bot - h, top0];
-    y = cand.find(ok);
+    // v165 (David: "she should just stay at the bottom", she bounced up and down): bottom first; she moves only when the
+    // bottom would cover what she's showing, and once placed for a line she stays put while that spot still works
+    const cur = parseFloat(b.style.top), cand = [bot - h, U.b + 14, U.t - 14 - h, top0];
+    y = b.style.top === "auto" && ok(bot - h) ? bot - h : b._placeKey === b.textContent && !isNaN(cur) && ok(cur) ? cur : cand.find(ok);
     // v163 (David: "she's in the way" on the last steps): no room for her box clear of the targets? Scroll the page up once
     // per line, so the bar stays pinned at the top, the text slides up under it and her box fits below.
     const sn = [...document.querySelectorAll(".rwglow, .rwwbox"), ...seeEls].map(n => n.closest("#readScreen")).find(Boolean), key = b.textContent;  // v164: Read only (on a card it pushed the pad under the header)
@@ -14326,6 +14330,9 @@ function tourPlace() {
     if (y === undefined) y = U.t - top0 > bot - U.b ? top0 : bot - h;
   }
   y = Math.round(Math.max(top0, Math.min(y, bot - h)));
+  b._placeKey = b.textContent;
+  // v165: at the bottom she's pinned by her bottom edge, so her box growing while she types never moves her
+  if (y >= bot - h - 2) { const bb = Math.round(innerHeight - bot) + "px"; if (b.style.bottom !== bb || b.style.top !== "auto") { b.classList.add("rwplaced"); b.style.top = "auto"; b.style.bottom = bb; } return; }
   if (Math.abs((parseFloat(b.style.top) || -99) - y) > 2) { b.classList.add("rwplaced"); b.style.top = y + "px"; b.style.bottom = "auto"; }
 }
 // v154 (David): a tour you started from Show me around ends (or is cancelled) back on that list; one she started
@@ -14336,12 +14343,13 @@ function tourEnd(line, from) {
 }
 // v156 (David): a tour's last step says it's over and where to find it again, with one Done chip. Then her box shrinks
 // to her face ("Tap my face if you need me."), or, from Show me around, you're back on that list.
+// v165: Done waits for then's history.back() before opening the list, or the back pops the list and leaves the tour card live
 function tourDone(from, then, line, bye) {
   // v157 (David: he hit Listen on the last message and it played): the lock stays on until Done; her face = Done too
   rwGlowOff(); rwLock.on = true; rwLock.here = true; rwLock.allow = null; rwLock.see = null;
   const fin = () => { if (!rwLock.ending) return; rwLock.ending = null; if (!stepTour.on && !readerWalk.on) { rwLock.on = false; rwLock.here = false; } if (sayNow && sayNow._key === "tourend") sayNow._done(true); rwPaint(); };
   rwLock.ending = () => { const c = sayNow && sayNow._key === "tourend" && sayNow.querySelector(".gchip"); if (c) c.click(); else fin(); };
-  gsay(esc(line || gLine("rw_done")), { key: "tourend", ms: 864e5, list: false, noLast: true, anyScr: true, chips: [["Done", () => { fin(); if (then) then(); if (from === "around") { if (stack[stack.length - 1] !== "aroundScreen") openAround(); } else setTimeout(() => gsay(esc(bye || gLine("rw_bye")), { key: "rwbye", list: false }), 350); }]] });
+  gsay(esc(line || gLine("rw_done")), { key: "tourend", ms: 864e5, list: false, noLast: true, anyScr: true, chips: [["Done", () => { fin(); if (then) then(); if (from === "around") { setTimeout(() => { if (stack[stack.length - 1] !== "aroundScreen") openAround(); }, then ? 300 : 0); } else setTimeout(() => gsay(esc(bye || gLine("rw_bye")), { key: "rwbye", list: false }), 350); }]] });
 }
 // ---- v156 (David): one tour engine for the card, Track and Word decks tours. Each step rings one thing (or a few) and
 // dims the rest; only the ringed thing (and her box) takes a tap. An action step waits for that tap; an info step
@@ -14376,7 +14384,7 @@ function stepTour(o) {
     if (said !== i) {
       said = i;
       const g0 = rwList(s.glow && s.glow())[0];
-      if (g0 && s.scroll !== false && g0.scrollIntoView) { const r = g0.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 260) g0.scrollIntoView({ block: "center", behavior: gCalm() ? "auto" : "smooth" }); }
+      if (g0 && s.scroll !== false && g0.scrollIntoView) { const r = g0.getBoundingClientRect(); if (r.top < 90 && r.height < innerHeight / 2 || r.top >= 90 && r.bottom > innerHeight - 260 && r.height < innerHeight / 2 || r.top > innerHeight - 120) g0.scrollIntoView({ block: "center", behavior: gCalm() ? "auto" : "smooth" }); }  // v165 (David): a tall target (the write pad) is never centered up under the header
       walkSay((typeof s.line === "function" ? s.line() : esc(s.line)), meta());
       if (s.play) { const at = Date.now(); s._run = { on: true }; const r = s._run; setTimeout(() => { if (r.on && cur() === s) s.play(r, at); }, s.wait != null ? s.wait : 400); }
     }
@@ -14431,19 +14439,28 @@ function cardTourSteps(mode) {
     { glow: () => tBtn("#revBar .guessacts .btn", /^Check/), line: gLine("tc_check"), start: () => { noKb(); const p = $("gPy"), m = $("gMean"); if (p) p.value = "nǐ hǎo"; if (m) m.value = "hello"; },
       allow: x => rwIn(x, "#revBar .guessacts .btn") && /^Check/.test(x.closest(".btn").textContent), act: () => rwClick(tBtn("#revBar .guessacts .btn", /^Check/)), done: () => onRev() && !!revSide },
     // v157 (David): the rating, once: her short list, gold box on Good. It saves nothing (a tour word never schedules).
-    { glow: () => tBtn("#revBar .grades button", /Good/), line: () => esc(gLine("tc_rate")) + RATE_LIST, start: () => document.body.classList.add("cardrate"),
+    // v165 (David: the tour did everything for me except this): the fingertip presses Good on a loop; Next does it for real
+    { glow: () => tBtn("#revBar .grades button", /Good/), line: () => esc(gLine("tc_rate")) + RATE_LIST, start: () => document.body.classList.add("cardrate"), wait: 1500,
+      play: async r => { try { for (;;) { const g = tBtn("#revBar .grades button", /Good/); if (!g) { await tWait(300, r); continue; } await fingerTap(g, r, null); await tWait(700, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} },
       allow: x => rwIn(x, "#revBar .grades button") && /Good/.test(x.closest("button").textContent), act: () => rwClick(tBtn("#revBar .grades button", /Good/)), done: () => !onRev() || rDone >= 1 }];
-  if (mode === "listen") return [  // v157 (David): only what Listen adds: Play, the speeds, In a sentence
-    { glow: () => tq("#revCard .listenbig"), line: gLine("tc_play"), allow: x => rwIn(x, "#revCard .listenbig"), act: () => {}, start: function () { this._hit = false; const st = this; setTimeout(() => { const b = tq("#revCard .listenbig"); if (b) b.addEventListener("click", () => { st._hit = true; }, { once: true }); }, 400); }, done: function () { return !!this._hit && !voiceBusy(); } },
-    { glow: () => tq("#revCard .listenprompt .seg2"), line: gLine("tc_speed"), allow: x => rwIn(x, "#revCard .listenprompt .seg2 button, #revCard .listenbig") },
-    { glow: () => tq("#revCard .insent"), line: gLine("tc_insent"), allow: x => rwIn(x, "#revCard .insent, #revCard .listenbig"), skip: () => !tq("#revCard .insent") }];
+  // v165 (David: the tour did it for me everywhere but here; and listening should show how to fill it in): the fingertip
+  // does every step on a loop until Next; nothing is checked or graded. Play sounds once, the rest is shown, not done.
+  const loopTap = (q, first) => async r => { let n0 = 0; try { for (;;) { const b = tq(q); if (!b) { await tWait(300, r); continue; } await fingerTap(b, r, n0++ === 0 && first ? () => first(b) : null); await tWait(900, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} };
+  if (mode === "listen") return [
+    { glow: () => tq("#revCard .listenbig"), line: gLine("tc_play"), wait: 1200, play: loopTap("#revCard .listenbig", b => b.click()) },
+    { glow: () => tq("#revCard .listenprompt .seg2"), line: gLine("tc_speed"), wait: 1200, play: async r => { try { for (;;) { const bs = [...document.querySelectorAll("#revCard .listenprompt .seg2 button")]; if (!bs.length) { await tWait(300, r); continue; } for (const b of bs) { await fingerTap(b, r, null); await tWait(700, r); } tourFingerOff(); await tWait(1600, r); } } catch (e) {} } },
+    { glow: () => $("gPy"), line: gLine("tc_lpy"), start: noKb, wait: 1000, play: loopType("gPy", "ni hao"), end: () => { const n = $("gPy"); if (n) n.value = ""; } },
+    { glow: () => $("gMean"), line: gLine("tc_mean"), start: noKb, wait: 1000, play: loopType("gMean", "hello"), end: () => { const n = $("gMean"); if (n) n.value = ""; } },
+    { glow: () => tq("#revCard .insent"), line: gLine("tc_insent"), wait: 1200, play: loopTap("#revCard .insent"), skip: () => !tq("#revCard .insent") },
+    { glow: () => tBtn("#revBar .guessacts .btn", /^Check/), line: gLine("tc_lcheck"), start: noKb, wait: 1200, play: loopTap("#revBar .guessacts .btn:not(.replay)") }];
   // write: one card; the fingertip traces it, slowly, on a loop, starting once her line is read
   return [
     { glow: () => tq("#revCard .pad"), line: gLine("tc_trace"), wait: 3500, play: r => traceDemo(r), end: () => { document.querySelectorAll(".tourtrace").forEach(n => n.remove()); } },
-    { line: gLine("tc_later") }];
+    // v165 (David: a blank pad you can't write on reads as your turn): the fingertip writes it again, no grey shape
+    { glow: () => tq("#revCard .pad"), line: gLine("tc_later"), wait: 1500, play: r => traceDemo(r, true), end: () => { tourFingerOff(); document.querySelectorAll(".tourtrace svg:last-child g.strokes path").forEach(p => { p.style.opacity = 1; }); } }];
 }
 // v157 (David): the fingertip traces each character of the word over its grey shape, stroke by stroke, then again
-async function traceDemo(r) {
+async function traceDemo(r, memory) {
   const chars = [...conv("你好")];
   try {
     for (;;) {
@@ -14452,7 +14469,7 @@ async function traceDemo(r) {
         await ensure(ch); const d = cache[ch]; if (!d) continue;
         pad.querySelectorAll(".tourtrace").forEach(n => n.remove());
         const lay = el("div", "tourtrace"), ghost = svgFor(ch, false, true), ink = svgFor(ch, false, true); lay.append(ghost, ink); pad.append(lay);
-        ghost.querySelectorAll("g.strokes path").forEach(p => { p.style.fill = "var(--grid)"; p.setAttribute("fill", "var(--grid)"); });
+        ghost.querySelectorAll("g.strokes path").forEach(p => { p.style.fill = "var(--grid)"; p.setAttribute("fill", "var(--grid)"); }); if (memory) ghost.style.visibility = "hidden";
         const ps = [...ink.querySelectorAll("g.strokes path")]; ps.forEach(p => { p.style.opacity = 0; });
         await tWait(500, r);
         const f = tourFinger();

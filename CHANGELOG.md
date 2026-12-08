@@ -1,5 +1,14 @@
 # Changelog
 
+## v165
+
+- Tours: the fingertip is a drawn finger (tip on the spot), not a dot.
+- Tours: her box sits at the bottom, pinned by its bottom edge, and moves only if the bottom would cover what she's showing. No more bouncing while she types.
+- Reading flash cards tour: the fingertip presses Good on a loop ("Watch me press Good"); Next does it.
+- Writing flash cards tour: the second step writes the word from memory (no outline) on a loop, instead of a blank pad. The pad is never pushed up under the header (her bubble's page lift is off during tours).
+- Listening flash cards tour rebuilt with the fingertip on every step: Play, the speeds, typing the pinyin, typing the meaning, In a sentence, Check. Nothing is checked or graded.
+- Card tours' Done now really leaves the tour card (it used to pop the list instead and leave a live card you could grade).
+
 ## v164
 
 - Fix: v163's tour scroll only runs on the Read page. On flash card tours it pushed the writing pad up under the header.
