@@ -6,6 +6,11 @@
 
 
 
+## v186
+
+- Reading tour: the fingertip does every step (taps the word, presses Open ›, ‹ Reading, the sentence mark, the speaker, 解, ENG, ✕, the comma, Pinyin on and off, 字字), and her lines say what it does ("Watch me...") in all four voices. You can still tap things yourself.
+- Track tour: the fingertip opens the Recognized box and presses Close; the sign-in line no longer says "Tap".
+
 ## v185
 
 David's 13 notes from field testing, built as one batch.

@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v185";
+const APP_VERSION = "v186";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13527,13 +13527,13 @@ Object.assign(LINES.classic, {
   tc_w1end: ["Keep going and finish the character."],
   tc_next: ["This word has two characters. Tap Next character to move on."],
   tc_w2: ["Now the second one."],
-  tt_rec: ["Recognized: words you've got right on two different days. Tap the box to see them."],
+  tt_rec: ["Recognized: words you've got right on two different days. Watch me open the box to see them."],
   tt_mast: ["Mastered: words you know cold. They come back about once a month."],
   tt_read: ["Read: words you've read in real text."],
   tt_bar: ["Every word you've saved, from new to mastered."],
   tt_cal: ["Each day fills in as you do my list. A full circle means the whole list is done, part filled means part of it. Today has a ring."],
   tt_rest: ["Up to 3 rest days in any 14 keep your streak going."],
-  tt_signin: ["Sign in to follow your friends here. Tap Sign in, and I'll bring you right back."],
+  tt_signin: ["Sign in to follow your friends here. I'll bring you right back after."],
   tt_me: ["Your name and your code. A friend adds you with this code."],
   tt_add: ["Type a friend's code here to add them."],
   tt_friend: ["Tap a friend to see how they're doing."],
@@ -13546,6 +13546,23 @@ Object.assign(LINES.classic, {
   td_levels: ["Exam word lists, by level."],
   td_topics: ["Themes, like food or travel."]
 });
+// v186 (David: the reading tour should have the finger too): the fingertip does every step; lines say what it does.
+// One wording for all four voices, like the other tours.
+{ const RW186 = {
+  rw_peek: ["Let me show you around your story. Watch me tap a word, like {w}."],
+  rw_open: ["That's a peek: the sound and meaning. Watch me press Open › to see the word's own page."],
+  rw_word: ["This is the word's own page: its sound, meaning and sentences. Watch me press ‹ Reading at the top left to go back to your story."],
+  rw_sent: ["Now watch me tap the punctuation mark at the end of a sentence, like this {m}."],
+  rw_say: ["That's one sentence. Watch me press the speaker to hear it."],
+  rw_ex: ["Watch me press 解: I explain the sentence, its grammar and what each word does."],
+  rw_exhide: ["That's my explanation. Watch me press Hide 解 to close it."],
+  rw_eng: ["Watch me press ENG to see this sentence in English."],
+  rw_close: ["Watch me press Hide ENG, then ✕ to close the sentence."],
+  rw_comma: ["Now watch me tap the ， after {w}."],
+  rw_py: ["Watch me turn on Pinyin: the ABCs show over each character."],
+  rw_pyoff: ["See the ABCs over each word? That's pinyin. Watch me turn it off again."],
+  rw_size: ["Watch me press 字字: there you make the characters bigger or smaller."] };
+  Object.keys(LINES).forEach(v => Object.assign(LINES[v], RW186)); }
 // v157: tour lines (David approved the mocks: Word decks, Practice, Your own text)
 Object.assign(LINES.classic, {
   td_row: ["These are all the decks you're studying. The number is how many words it has, the date is when you last studied it."],
@@ -13570,7 +13587,7 @@ Object.assign(LINES.classic, {
   to_pages: ["The next page you add goes into the same binder. Binder ▾ under the name shows its pages in order, so you can move one. Like this."], to_story: ["Story so far catches you up on who's who and what's happened, from the pages you've read. Like this."],
   to_hist: ["Everything you've read is in History, with each binder as one row."],
   tt_cal: ["Each day fills in as you do the daily list. A full square means that day's daily list was done. Half means one part: top-left is reading, bottom-right is flash cards. Today has an outline."],
-  tt_recopen: ["These are all the words you recognize. Tap Close to go back."],
+  tt_recopen: ["These are all the words you recognize. Watch me press Close to go back."],
   wc_next: ["That's {c}. This word has {n} characters, so {c2} is next. Tap Next character › below."],
   wc_now: ["Now {c}, the {nth} character. Draw it stroke by stroke on the pad."],
   wc_one: ["Draw it stroke by stroke on the pad. Stuck? Tap Hint on the pad for the next stroke."],
@@ -14181,30 +14198,30 @@ const rwIn = (t, sel) => !!(t.closest && t.closest(sel));
 // v163 (David: "she is in the way"): the pinyin steps keep the first lines of text in view and undimmed, so her box sits clear of them
 const rwPyLines = () => [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l.textContent)).slice(0, 2);
 const RW_STEPS = [
-  { k: "rw_peek", act: () => rwClick(rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord()), glow: () => rwWord(), vars: () => ({ w: rwChars(rwWord()) }), done: () => peekOn(), see: () => $("reader"), allow: t => rwIn(t, "#reader .cell, #reader .glyph:not(.sentend):not(.phrase):not(.num)") },
+  { k: "rw_peek", press: () => rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord(), act: () => rwClick(rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord()), glow: () => rwWord(), vars: () => ({ w: rwChars(rwWord()) }), done: () => peekOn(), see: () => $("reader"), allow: t => rwIn(t, "#reader .cell, #reader .glyph:not(.sentend):not(.phrase):not(.num)") },
   // v154 (David: she said tap any word): the word you tapped glows, whichever it is
   // v156 (David): once a step is done its ring goes: the word you peeked loses its ring, only Open › glows
   // v185 (David: the line should say what the finger does): the fingertip presses Open › and the word's page opens
   { k: "rw_open", wait: 2600, play: async r => { try { const b = rwBtn("#peek .gchips button", /Open/); if (b) await fingerTap(b, r, () => rwClick(b)); } catch (e) {} tourFingerOff(); }, act: () => rwClick(rwBtn("#peek .gchips button", /Open/)), glow: () => rwBtn("#peek .gchips button", /Open/), see: () => $("peek"), allow: t => rwIn(t, "#peek .gchips button") && /Open/.test(t.closest("button").textContent), done: () => !$("wordScreen").hidden, reset: () => !peekOn() && $("wordScreen").hidden },
-  { k: "rw_word", act: () => { if (!$("wordScreen").hidden) back(); }, on: "word", glow: () => $("wordBack"), see: () => $("wordScreen"), done: () => $("wordScreen").hidden },
-  { k: "rw_sent", act: () => rwClick(rwSent()), glow: () => rwSent(), vars: () => ({ m: ((rwSent() || {}).textContent || "。").trim() }), allow: t => rwIn(t, "#reader .sentend"), done: () => !!rwPop(), skip: () => !document.querySelector("#reader .sentend") },
+  { k: "rw_word", press: () => $("wordBack"), act: () => { if (!$("wordScreen").hidden) back(); }, on: "word", glow: () => $("wordBack"), see: () => $("wordScreen"), done: () => $("wordScreen").hidden },
+  { k: "rw_sent", press: () => rwSent(), act: () => rwClick(rwSent()), glow: () => rwSent(), vars: () => ({ m: ((rwSent() || {}).textContent || "。").trim() }), allow: t => rwIn(t, "#reader .sentend"), done: () => !!rwPop(), skip: () => !document.querySelector("#reader .sentend") },
   // v156 (David): the speaker reads this one sentence; the next step waits for it to end. Then Listen at the top
   // glows for a moment (not tapped: in the tour it would read the whole text) and Next › moves on.
-  { k: "rw_say", glow: () => rwBtn(".sentpop .saybtn"), see: rwPop, click: ".sentpop .saybtn", waitVoice: true, skip: () => !rwPop() },
+  { k: "rw_say", press: () => rwBtn(".sentpop .saybtn"), glow: () => rwBtn(".sentpop .saybtn"), see: rwPop, click: ".sentpop .saybtn", waitVoice: true, skip: () => !rwPop() },
   // v157 (David): Listen isn't boxed or tapped in the tour (it read the whole text and Next didn't stop it): an FYI, Listen stays dim
   // v162 (David): Listen not boxed (you can't tap it here) but undimmed, so it stands out
   { k: "rw_listen", see: () => [rwPop(), $("listenBtn")].filter(Boolean), bright: () => $("listenBtn"), info: true },
-  { k: "rw_ex", act: () => rwClick(rwBtn(".sentpop .exbtn")), glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
-  { k: "rw_exhide", act: () => { if (document.querySelector(".sentpop .exbtn.on")) rwClick(rwBtn(".sentpop .exbtn")); }, glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
-  { k: "rw_eng", act: () => rwClick(rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)")), glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), see: rwPop, click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
-  { k: "rw_close", act: () => rwClick(rwBtn(".sentpop .sentx")), glow: () => rwBtn(".sentpop .sentx"), see: rwPop, allow: t => rwIn(t, ".sentpop .enbtn"), done: () => !rwPop() },
+  { k: "rw_ex", press: () => rwBtn(".sentpop .exbtn"), act: () => rwClick(rwBtn(".sentpop .exbtn")), glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
+  { k: "rw_exhide", press: () => rwBtn(".sentpop .exbtn"), act: () => { if (document.querySelector(".sentpop .exbtn.on")) rwClick(rwBtn(".sentpop .exbtn")); }, glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
+  { k: "rw_eng", press: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), act: () => rwClick(rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)")), glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), see: rwPop, click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
+  { k: "rw_close", press: () => [document.querySelector(".sentpop .enbtn.on:not(.exbtn):not(.sentx)"), rwBtn(".sentpop .sentx")].filter(Boolean), act: () => rwClick(rwBtn(".sentpop .sentx")), glow: () => rwBtn(".sentpop .sentx"), see: rwPop, allow: t => rwIn(t, ".sentpop .enbtn"), done: () => !rwPop() },
   // v157 (David): every punctuation mark opens its piece: a comma gives just that phrase
-  { k: "rw_comma", vars: () => ({ w: conv("朋友") }), act: () => rwClick(rwComma()), glow: () => rwComma(), allow: t => rwIn(t, "#reader .glyph.phrase"), done: () => !!rwPop() && !!document.querySelector("#reader .glyph.phrase.on"), skip: () => !rwComma() },
+  { k: "rw_comma", press: () => rwComma(), vars: () => ({ w: conv("朋友") }), act: () => rwClick(rwComma()), glow: () => rwComma(), allow: t => rwIn(t, "#reader .glyph.phrase"), done: () => !!rwPop() && !!document.querySelector("#reader .glyph.phrase.on"), skip: () => !rwComma() },
   { k: "rw_phrase", glow: () => document.querySelector(".sentpop .sentseg"), see: () => { const g = document.querySelector("#reader .glyph.phrase.on"), r = g && g.closest(".line"); return [rwPop(), ...(r ? [r] : [])].filter(Boolean); }, info: true, allow: t => rwIn(t, ".sentpop .sentseg button"), skip: () => !rwPop() },
-  { k: "rw_py", see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
-  { k: "rw_pyoff", see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
+  { k: "rw_py", press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
+  { k: "rw_pyoff", press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
   // v157 (David: it moved on at his first tap): a try-it step waits for Next
-  { k: "rw_size", glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
+  { k: "rw_size", press: () => $("sizeBtn"), loop: 5000, glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
 const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
 const rwGlowOff = () => { document.querySelectorAll(".rwglow,.rwbright").forEach(x => x.classList.remove("rwglow", "rwbright")); document.querySelectorAll(".rwwbox").forEach(x => x.remove()); rwPaint(); };
@@ -14614,8 +14631,8 @@ function trackTour(from) {
   const fr = () => tq("#trackScreen .trfriends");
   const steps = [
     // v157 (David: the list opened and she vanished): open the box, she stays on top with Close boxed; Close ends the step
-    { glow: () => tile("familiar"), line: gLine("tt_rec"), allow: x => !!tile("familiar") && tile("familiar").contains(x), act: () => rwClick(tile("familiar")), done: () => !!tq(".sheet.tilelist"), skip: () => !tile("familiar") },
-    { sheet: true, glow: () => tBtn(".sheet.tilelist .tlhead .btn", /Close/), start: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.classList.add("rwabove"); }, line: gLine("tt_recopen"), allow: x => rwIn(x, ".sheet.tilelist .tlhead .btn"), act: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.remove(); }, done: () => !tq(".sheet.tilelist"), skip: () => !tq(".sheet.tilelist") },
+    { glow: () => tile("familiar"), line: gLine("tt_rec"), wait: 2600, play: async r => { try { const t = tile("familiar"); if (t) await fingerTap(t, r, () => rwClick(t)); } catch (e) {} tourFingerOff(); }, allow: x => !!tile("familiar") && tile("familiar").contains(x), act: () => rwClick(tile("familiar")), done: () => !!tq(".sheet.tilelist"), skip: () => !tile("familiar") },
+    { sheet: true, glow: () => tBtn(".sheet.tilelist .tlhead .btn", /Close/), start: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.classList.add("rwabove"); }, line: gLine("tt_recopen"), wait: 2400, play: async r => { try { const b = tBtn(".sheet.tilelist .tlhead .btn", /Close/); if (b) await fingerTap(b, r, () => { rwClick(b); const sh = tq(".sheet.tilelist"); if (sh) setTimeout(() => { if (sh.isConnected) sh.remove(); }, 400); }); } catch (e) {} tourFingerOff(); }, allow: x => rwIn(x, ".sheet.tilelist .tlhead .btn"), act: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.remove(); }, done: () => !tq(".sheet.tilelist"), skip: () => !tq(".sheet.tilelist") },
     { glow: () => tile("learned"), line: gLine("tt_mast"), info: true, skip: () => !tile("learned") },
     { glow: () => tile("read"), line: gLine("tt_read"), info: true, skip: () => !tile("read") },
     { glow: () => tq("#trackScreen .stagebar"), line: gLine("tt_bar"), info: true, skip: () => !tq("#trackScreen .stagebar") },
@@ -14814,6 +14831,10 @@ function tourTextOff() {
   if (reading) stopReading();
   showDocBar(); render().then(() => setTimeout(() => { $("readScreen").scrollTop = top || 0; }, 60));
 }
+// v186 (David): every reading-tour step is acted out by the fingertip: it presses each of st.press() in turn (for real),
+// then the step's own finish moves the tour on. A step with no finish (字字) loops until Next.
+const rwPress = st => async r => { try { for (;;) { const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; const t = n.isConnected ? n : null; if (!t) continue;
+  await fingerTap(t, r, () => rwClick(t)); await tWait(700, r); } tourFingerOff(); if (!st.loop) return; await tWait(st.loop, r); } } catch (e) {} };
 // v185: a reading-tour step the fingertip acts out (one run at a time)
 function rwRunOff() { if (rwRunOff.r) { rwRunOff.r.on = false; rwRunOff.r = null; tourFingerOff(); } }
 function readerWalk(again, from) {
@@ -14892,7 +14913,8 @@ function readerWalk(again, from) {
     if (said === i && peekOn() && $("peek").classList.contains("gpeek") && !document.querySelector("#peek .rwsaid")) { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); said = -1; }
     if (said === i && !peekOn() && !document.querySelector(".gsays") && !document.querySelector(".rwsaid")) said = -1;  // her line went (a face tap, a handoff): say it again
     if (said !== i) { if (!heard) { strays(st); said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {})), meta());
-      if (st.play) { rwRunOff(); const r = rwRunOff.r = { on: true }, s0 = st; setTimeout(() => { if (r.on && RW_STEPS[i] === s0) s0.play(r); }, st.wait || 400); } } }
+      const pl = st.play || (st.press ? rwPress(st) : null);
+      if (pl) { rwRunOff(); const r = rwRunOff.r = { on: true }, s0 = st, ln = (gLine(st.k, st.vars ? st.vars() : {}) || "").length; setTimeout(() => { if (r.on && RW_STEPS[i] === s0) pl(r); }, st.wait || Math.min(5200, 1400 + ln * 28)); } } }
     const g = st.glow && st.glow(); if (g && rwList(g).length && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }
     rwPaint();
   };
