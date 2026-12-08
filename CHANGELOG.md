@@ -2,6 +2,21 @@
 
 
 
+## v221
+
+- Round "10 more flash cards" picks the 10 words you'd see soonest from every deck (else today's words), never "Nothing to review".
+
+## v220
+
+- Her first reading line is just "加油! You've got this." and no longer scrolls the page (you missed the first line).
+- A reread (or a finished text) opens at the top, not where you left it.
+- The "Rereading is great practice..." note is gone; on a full reread only her reread line speaks.
+
+## v219
+
+- Round 二 reread: a short story no longer ticks the moment it opens (the end card waits for time to reread it), so her reread line shows.
+- Next story from a round opens the story straight away (no extra screen).
+
 ## v218
 
 - Round 三 never leaves a beginner to pick their own reading: a split lesson offers its next words, a beginner gets a named short story (or no reading row), others get her suggestions instead of a blank text box.

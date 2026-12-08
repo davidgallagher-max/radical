@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v218";
+const APP_VERSION = "v221";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3013,7 +3013,7 @@ setInterval(() => {
     const k = lineKey((document.querySelector("#reader .line") || {})._text || "");
     if (!readNoted.has(k)) { readNoted.add(k);  // v155 (David): say "all" only when it's all
       const ls = [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l._text || "")), all = ls.length && ls.every(l => readBefore(l));
-      gsay(all ? "Rereading is great practice. Words count once a month, so these lines keep their ticks." : "The ticked lines are ones you've read this month. The new lines add to your count.", { ms: 6000 }); }
+      if (!all && !roundReading) gsay("The ticked lines are ones you've read this month. The new lines add to your count.", { ms: 6000 }); }  // v220: a full reread says nothing here (her reread line covers it)
   }
   if (!readArm.on) { readBank = 0; readTop = null; return; }
   const band = readBand(), st = $("readScreen").scrollTop, moved = readTop == null ? 0 : Math.abs(st - readTop); readTop = st;
@@ -12511,7 +12511,7 @@ const LINES = {
       cardssum: ["Today I've prepared {cards} flash cards for your {words} words."],
       signask: ["Great work! Want me to save your progress? Just your email, no password."],
       signsaved: ["All saved! Your words are safe now, {name}."],
-      readplan: ["There are lots of options here. Don't worry, I've already picked for you. Your reading is just below."],
+      readplan: ["加油! You've got this."],
       tonesintro: ["First, let's meet the four tones. Chinese uses the pitch of your voice to tell words apart."],
       tonesdone: ["Lovely! You've met all four tones. Now let's practice hearing them."],
       tonedrill: ["Listen, then tap the tone you heard."],
@@ -12530,7 +12530,7 @@ const LINES = {
       cardssum: ["I have {cards} flash cards ready for your {words} words today."],
       signask: ["Well done today. Shall I save your progress? It only takes your email, no password."],
       signsaved: ["Your progress is saved, {name}. Well done."],
-      readplan: ["There are many options here. I've already chosen for you. Your reading is just below."],
+      readplan: ["加油! You've got this."],
       tonesintro: ["First, let us meet the four tones. In Chinese, the pitch of your voice changes the word."],
       tonesdone: ["Well done. You have met all four tones. Now let us practice hearing them."],
       tonedrill: ["Listen, then tap the tone you heard."],
@@ -12549,7 +12549,7 @@ const LINES = {
       cardssum: ["{cards} cards today for your {words} words."],
       signask: ["Nice! Want me to save your progress? Just your email. No password, I promise."],
       signsaved: ["Saved! Your words are safe with me."],
-      readplan: ["Lots of buttons here, I know. Relax, I already picked for you. Your reading's right below."],
+      readplan: ["加油! You've got this."],
       tonesintro: ["First, the four tones. Same sound, different pitch, totally different word. Fun, right?"],
       tonesdone: ["That's all four! Now let's see if your ears agree."],
       tonedrill: ["Listen, then tap the tone you heard."],
@@ -12568,7 +12568,7 @@ const LINES = {
       cardssum: ["{cards} cards for your {words} words today."],
       signask: ["You crushed it! Want me to save your progress? Just your email, no password!"],
       signsaved: ["Saved! Your words are locked in!"],
-      readplan: ["Tons of options here! I already picked for you. Your reading's right below!"],
+      readplan: ["加油! You've got this."],
       tonesintro: ["First up, the four tones! Your voice goes up, down, flat or dips, and the word changes!"],
       tonesdone: ["All four tones, met! Now let's train those ears!"],
       tonedrill: ["Listen, then tap the tone you heard!"],
@@ -15176,7 +15176,7 @@ function readAlts(x) {
 function readPlanWalk() {
   if (!guideOn() || store.get("radical-walk-readplan", false)) return;
   setTimeout(() => { if (tab !== "readScreen" || readerWalk.on || !store.get("radical-walk-reader", false)) return; store.set("radical-walk-readplan", true); gsay(esc(gLine("readplan")), { key: "intro" });
-    const r = $("reader"), sc = $("readScreen"); if (r && sc) setTimeout(() => sc.scrollTo({ top: Math.max(0, r.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 110), behavior: gCalm() ? "auto" : "smooth" }), 1600); }, 500);
+    /* v220 (David: "every time she pops up, it scrolls down so you miss the first line"): no scroll */ }, 500);
 }
 async function readLead(x) {
   let h = x.hid ? textHistory.find(y => y.id === x.hid) : null, text = "", title = x.k === "more" && !h ? "" : x.title || x.t || "", en = x.en || "", sc = null;
@@ -15221,7 +15221,7 @@ function pickElse() {
 function readStarted(h) {
   readOpenAt = Date.now(); readStarted.restored = false;
   if (h && h.book) { const bo = store.get("radical-book-open", {}) || {}; bo[h.book] = localDay(); store.set("radical-book-open", bo); }  // v153: when you last opened each binder
-  setTimeout(() => { const hid = h && h.id, sp = hid && (store.get("radical-scroll", {}) || {})[hid]; if (hid && !ribbonOf(hid) && sp) { $("readScreen").scrollTop = sp; readStarted.restored = sp > 300; } else if (hid && ribbonOf(hid)) { const r = document.querySelector("#reader .ribbon"); if (r) { r.scrollIntoView({ block: "center" }); readStarted.restored = true; } } }, 500);
+  setTimeout(() => { const hid = h && h.id, sp = hid && (store.get("radical-scroll", {}) || {})[hid]; if (hid && !ribbonOf(hid) && sp && !(h.fin || (roundReading && roundReading.id === "review"))) { $("readScreen").scrollTop = sp; readStarted.restored = sp > 300; } else if (hid && ribbonOf(hid)) { const r = document.querySelector("#reader .ribbon"); if (r) { r.scrollIntoView({ block: "center" }); readStarted.restored = true; } } }, 500);
   setTimeout(() => {
     if (!inReader() || !guideOn()) return;
     if (!store.get("radical-walk-reader", false) || readerWalk.on || readWalk2.on) return;  // v152: walk 1 starts from render (walkCheck)
@@ -15245,7 +15245,10 @@ function goalSay() {
 function endCard(kind, next) {
   const c = endCard0(kind, next);
   if (c && roundReading && roundReading.id === "review") {  // v141: Round 二's reading ticks when you reach an end card
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && roundReading && roundReading.id === "review") { io.disconnect(); roundReading = null; roundMark("review"); } });
+    // v219 (David: no reread line, and a short story ticked at once): the end card ticks only after time to reread it
+    const need = () => Math.max(12e3, [...document.querySelectorAll("#reader .line")].reduce((a, l) => a + (l._text || "").length, 0) / (2 * readPace()) * 1e3), at = roundReading.at || Date.now();
+    const io = new IntersectionObserver(es => { if (!(es.some(e => e.isIntersecting) && roundReading && roundReading.id === "review")) return; const left = at + need() - Date.now();
+      if (left > 0) { io.disconnect(); setTimeout(() => { if (c.isConnected) io.observe(c); }, left); return; } io.disconnect(); roundReading = null; roundMark("review"); });
     setTimeout(() => io.observe(c), 600);
   }
   return c;
@@ -15496,9 +15499,9 @@ function todayText() {
 }
 // The page after today's: the binder's next page, else the next story, else her choices
 function nextAfter(h) {
-  if (h.book) { const nx = textHistory.find(x => x.book === h.book && x.bn === h.bn + 1); if (nx) { openHistory(nx); return; } doRow({ k: "addpage", book: h.book, n: (books.list[h.book] || {}).pages + 1 }); return; }
-  const st = storyOf(h), ns = st && nextStory(st); if (ns) { doRow({ k: "nextstory", st: ns.st, title: ns.title }); return; }
-  pickElse();
+  if (h.book) { const nx = textHistory.find(x => x.book === h.book && x.bn === h.bn + 1); if (nx) { openHistory(nx); return; } doRow({ k: "addpage", book: h.book, n: (books.list[h.book] || {}).pages + 1 }, "lead"); return; }
+  const st = storyOf(h), ns = st && nextStory(st); if (ns) { doRow({ k: "nextstory", st: ns.st, title: ns.title }, "lead"); return; }
+  pickElse();  // v219 (David: "it should skip"): a picked next story opens straight away, no extra screen
 }
 function roundMark(id) {
   const s = roundState(); s.done = [...new Set([...(s.done || []), id])]; store.set("radical-rounds", s);
@@ -15508,7 +15511,7 @@ function roundMark(id) {
 async function doRoundItem(x) {
   todayFrom = "round"; const ws = (x.ws || []).map(findWord).filter(Boolean);
   if (x.id === "review") {  // ticks when you reach the end card of either (rereads don't add words, so not by words)
-    roundReading = { id: x.id, hid: x.hid || "" };
+    roundReading = { id: x.id, hid: x.hid || "", at: Date.now() };
     if (x.row) { doRow(x.row); return; }
     const h = textHistory.find(y => y.id === x.hid); if (!h) { pickElse(); return; }
     if (x.next) nextAfter(h); else { openHistory(h);  // v199 (David: she said nothing about the reread): she says it's a second read
@@ -15526,7 +15529,12 @@ async function doRoundItem(x) {
     if (x.id === "les2") { roundLesson = "les2"; courseWords(); return; }
     roundReading = { id: "les2s" }; await courseStoryOpen(c); return;
   }
-  if (x.id === "more10" || x.id === "more10b") { todayRun = "r:" + x.id; await openReview("learning", 10); return; }
+  if (x.id === "more10" || x.id === "more10b") {  // v221 (David: "Nothing to review right now"): the 10 words you'll see soonest, from every deck
+    const ms = modesOf(howKey(goal)), soon = w => Math.min(...ms.map(m => (w[KEYS[m]] || {}).due || Infinity));
+    let ws = myWords.filter(w => !w.skip && !w._tour && ms.some(m => w[KEYS[m]])).sort((a, b) => soon(a) - soon(b)).slice(0, 10);
+    if (!ws.length) ws = [...doneToday()].map(findWord).filter(Boolean).slice(0, 10);
+    if (!ws.length) { await openReview("learning", 10); return; }
+    const was = revHow; revHow = howKey(goal); todayRun = "r:" + x.id; try { await openReviewWith(ws, null); } finally { revHow = was; } return; }
   const was = revHow; revHow = x.id === "listen" ? "listen" : "write"; todayRun = "r:" + x.id;
   try { await openReviewWith(ws, null); } finally { revHow = was; }
 }
