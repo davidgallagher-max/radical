@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v211";
+const APP_VERSION = "v212";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15307,6 +15307,9 @@ function readDone(fromEnd) {
   go.append(taskEnd(rk, f => { o._close(); f(); }));  // v155: the small list and Next
   go.append(btn("Read more", "linkbtn rdmore", () => { o._close(); newText(); }));  // v156 (David): a small way to keep reading
   o.append(go); inkify(o);
+  // v212 (David: "We always want confetti and harps when we finish an article. Not a page, but an article."): every text
+  // finished to its end bursts, unless the day's or part's burst just did (binder pages don't; a document only on its last page)
+  if (fromEnd && h && !h.bn && !(h.doc && h.doc.pages && (h.doc.i || 0) < h.doc.pages.length - 1)) setTimeout(() => { if (gExcited < Date.now() && o.isConnected) goalCelebrate("Finished!"); }, 900);
 }
 // The whole book, finished: lots of praise
 function bookDone(h) {

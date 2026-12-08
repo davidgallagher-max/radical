@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v212
+
+- Finishing any story or article (to its end) always gets confetti and the harp, rounds included; binder and document pages don't, and it never doubles a goal burst.
+
 ## v211
 
 - After picking a plan, Done on the thank-you opens the sign-in sheet right away when signed out (day one too).
