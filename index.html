@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v221";
+const APP_VERSION = "v223";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4921,7 +4921,8 @@ function record(entry) {
   // v90: opening it again keeps its name, its English title and when it was first added
   const was = textHistory.find(x => histKey(x) === key);
   // v199 (David: the story's cross-out went away after a reread): reopening keeps the same id (and fin), so her list still knows it
-  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one histGone(textHistory.filter(x => histKey(x) === key).map(x => x.id));
+  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
+  histGone(textHistory.filter(x => histKey(x) === key && x.id !== h.id).map(x => x.id));  // v223: this call had ended up inside the comment above; never tombstone the id we keep
   textHistory = [h, ...textHistory.filter(x => histKey(x) !== key)].slice(0, 100);
   saveHistory(); scheduleSync(); return h.id;
 }
@@ -5851,7 +5852,7 @@ async function sandNew() {
   clearTimeout(syncTimer); clearTimeout(readSync); syncTimer = readSync = 0;
   const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-") && !SAND_KEEP.includes(k)) kill.push(k); }
   kill.forEach(k => localStorage.removeItem(k));
-  localStorage.setItem("rsandbox-on", "1"); localStorage.setItem("rsandbox-skip", "[]"); localStorage.setItem("rsandbox-pay", "1"); localStorage.removeItem("rsandbox-done"); reloading = true;  // v217 (David: every new Sandbox started past round 1) location.reload();
+  localStorage.setItem("rsandbox-on", "1"); localStorage.setItem("rsandbox-skip", "[]"); localStorage.setItem("rsandbox-pay", "1"); localStorage.removeItem("rsandbox-done"); reloading = true; location.reload();  // v217 (David: every new Sandbox started past round 1); v222: the reload had ended up inside this comment
 }
 function sandPanel() {
   const box = $("sandPanel"); if (!box) return; box.innerHTML = "";
@@ -15469,7 +15470,10 @@ function roundItems(n) {
     if (th) items.push({ id: "review", zh: "讀", t: "Review today's reading", s: esc(histName(th) + (th.bn ? ` · page ${th.bn}` : "")), hid: th.id, two: false /* v204 (David): Read the next story is its own row now */, nx: th.book ? "Next page ›" : storyOf(th) && nextStory(storyOf(th)) ? "Next story ›" : "New text ›" });
     else { const row = (readRows() || []).find(x => READ_ROWS.includes(x.k)); items.push({ id: "review", zh: "讀", t: "A little reading", s: esc(row ? (row.title || row.label || "My pick for you") : "My pick for you"), row: row || null }); }
     // v190 (David: "round 2 should have both"): reread today's text, then read the next one
-    if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
+    // v223 (full run: a lesson story's "next" was the next, unlearned lesson's story, which wouldn't even open signed out):
+    // after a lesson story, the next story is a ready level story, or none (round 三 brings the next lesson)
+    if (th && th.lesson) { const st = nextStarterStory(); if (st) items.push({ id: "next", zh: "新", t: "Read the next story", s: esc(conv(st.t)), row: { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `Starter ${st.deck} story` } }); }
+    else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
     if (today.length >= 3) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
     if (tough.length) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
     items.push({ id: "more10", zh: "十", t: "10 more flash cards", s: "" });
@@ -15509,6 +15513,7 @@ function roundMark(id) {
   planChanged();
 }
 async function doRoundItem(x) {
+  sayClear();  // v223 (full run: the day-0 trial ask stayed up and hid her reread line): starting a round item starts clean
   todayFrom = "round"; const ws = (x.ws || []).map(findWord).filter(Boolean);
   if (x.id === "review") {  // ticks when you reach the end card of either (rereads don't add words, so not by words)
     roundReading = { id: x.id, hid: x.hid || "", at: Date.now() };
@@ -15518,7 +15523,7 @@ async function doRoundItem(x) {
       setTimeout(() => { if (roundReading && roundReading.id === "review" && !roundReading.said && inReader()) { roundReading.said = true; gsay(esc("Let's read this one again. An additional read gets easier every time."), { key: "rtip" }); } }, 1500); }
     return;
   }
-  if (x.id === "next") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const h = textHistory.find(y => y.id === x.hid); if (h) nextAfter(h); else pickElse(); return; }
+  if (x.id === "next") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; if (x.row) { doRow(x.row, "lead"); return; } const h = textHistory.find(y => y.id === x.hid); if (h) nextAfter(h); else pickElse(); return; }
   if (x.id === "reread") { roundReading = { id: x.id, w0: readToday(x.hid), hid: x.hid }; const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
   if (x.id === "read2") { roundReading = { id: x.id, w0: (store.get("radical-days", {})[localDay()] || {}).w || 0 }; const r = readNow(); if (r && r.book) doRow({ k: "addpage", book: r.book, n: (books.list[r.book] || {}).pages + 1 }); else if (x.row) doRow(x.row); else pickElse(); return; }  // v218: her suggestions, never a blank text box
   if (x.id === "lespart") { roundLesson = "lespart"; courseWords(); return; }
@@ -15533,6 +15538,7 @@ async function doRoundItem(x) {
     const ms = modesOf(howKey(goal)), soon = w => Math.min(...ms.map(m => (w[KEYS[m]] || {}).due || Infinity));
     let ws = myWords.filter(w => !w.skip && !w._tour && ms.some(m => w[KEYS[m]])).sort((a, b) => soon(a) - soon(b)).slice(0, 10);
     if (!ws.length) ws = [...doneToday()].map(findWord).filter(Boolean).slice(0, 10);
+    if (!ws.length) ws = myWords.filter(w => !w.skip && !w._tour).slice(-10);  // words met today with no cards yet
     if (!ws.length) { await openReview("learning", 10); return; }
     const was = revHow; revHow = howKey(goal); todayRun = "r:" + x.id; try { await openReviewWith(ws, null); } finally { revHow = was; } return; }
   const was = revHow; revHow = x.id === "listen" ? "listen" : "write"; todayRun = "r:" + x.id;

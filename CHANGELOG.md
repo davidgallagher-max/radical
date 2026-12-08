@@ -2,6 +2,17 @@
 
 
 
+## v223
+
+- Round 二 after a lesson story: "Read the next story" is a level story you're ready for (or no row), never the next lesson's story before you've learned its words.
+- 10 more flash cards falls back to the words you met today.
+- Starting a round item closes her open bubble (the day-one trial ask hid her reread line).
+- Reopening a text keeps its lesson tag (a reread of a lesson story lost it, and its next story reopened the same story).
+
+## v222
+
+- Sandbox switch works again (v217's comment swallowed the reload, so turning it on did nothing).
+
 ## v221
 
 - Round "10 more flash cards" picks the 10 words you'd see soonest from every deck (else today's words), never "Nothing to review".
