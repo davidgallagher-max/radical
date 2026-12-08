@@ -1,5 +1,9 @@
 # Changelog
 
+## v161
+
+- Trace card: the button is always Next › (never Finish), so nothing looks required. After Not now on the Mandarin basics pointer she says "Tap Next when you're ready to go on" (all four voices), and tapping her face brings that line back, not the pointer.
+
 ## v160
 
 - Trace card: her "Now trace over it" line adds "Tap Hint any time to see the next stroke" (all four voices).

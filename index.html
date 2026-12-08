@@ -2573,7 +2573,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v160";
+const APP_VERSION = "v161";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -10092,7 +10092,8 @@ function writeFront(w) {
     if (!w._tour) { if (!w.wsrs) { w.wsrs = freshSrs(); countNew("wsrs"); }
       const s = w.wsrs; s.ivl = 1; s.due = midnight() + DAY; logDay("c"); markDone(w, "wsrs"); chainW.delete(w); saveWords(); }
     revSide = { how: "trace" };
-    const go = btn(rq.length > 1 ? "Next card ›" : "Finish", "btn", () => { rq.shift(); rDone++; showFront(); $("reviewScreen").scrollTop = 0; });
+    const go = btn("Next ›", "btn",  // v161 (David): always Next, so nothing looks required
+      () => { rq.shift(); rDone++; showFront(); $("reviewScreen").scrollTop = 0; });
     revBar("Traced", null, "", null, [go], "grades one");
     if (guideOn()) {
       // v152 (David): the first trace ever: her praise and the stroke-order pointer in one bubble. Later: a fresh praise, or quiet
@@ -10100,7 +10101,10 @@ function writeFront(w) {
       const said = point ? gLine("tracepoint") : gFresh("traced", {}, 9, true), line = esc(said);
       box.querySelectorAll(".cardcoach").forEach(x => x.remove());
       if (rl && said) { let b; const goB = () => { store.set("radical-basics-pointed", true); saveSession(); todayBack = { k: "card", n: rDone + 1 }; openBasics("strokes"); };
-        b = gBubble(guide().key, line, { cls: "gfeed", chips: point ? [["Go there now ›", goB, "gogreen"], ["Not now", () => { store.set("radical-basics-pointed", true); tuck(b); }], [dlChip(), showMeToday]] : [[dlChip(), showMeToday]], done: () => {}, onFace: () => tuck(b) });
+        b = gBubble(guide().key, line, { cls: "gfeed", chips: point ? [["Go there now ›", goB, "gogreen"], ["Not now", () => { store.set("radical-basics-pointed", true);
+            // v161 (David): don't just go quiet. Say what's next; a face tap brings this line back, not the pointer
+            const nx = esc(gLine("tracenext")); b.querySelectorAll(".ptpic").forEach(x => x.remove()); b.querySelectorAll(".gchip").forEach(c => { if (/Go there now|Not now/.test(c.textContent)) c.remove(); });
+            const sy = b.querySelector(".gsay"); if (sy) gType(sy, nx); noteSaid(nx); }], [dlChip(), showMeToday]] : [[dlChip(), showMeToday]], done: () => {}, onFace: () => tuck(b) });
         if (point) b.append(pointPic("basics", goB));
         rl.replaceWith(b); paintDock(); sayHandoff(b); gType(b.querySelector(".gsay"), line); }
     }
@@ -12726,7 +12730,7 @@ const LINES = {
       cheer: ["You've got this.", "Nice and steady.", "Trust your first guess.", "You know more than you think.", "One word at a time.", "Lovely focus."],
       cdata: ["That's {r} right out of {n}.", "Card {n} done, {r} right so far.", "{r} of {n} right. Keep going!"],
       traced: ["Lovely tracing! I'll ask you to write it from memory tomorrow.", "Beautifully traced.", "Traced! Tomorrow it's from memory.", "That's another one traced.", "Neatly done!"],
-      tracepoint: ["Lovely tracing! Chinese has set rules for stroke order. I've put them on a page called “Mandarin basics” in the menu."],
+      tracenext: ["Of course. Tap Next when you're ready to go on."], tracepoint: ["Lovely tracing! Chinese has set rules for stroke order. I've put them on a page called “Mandarin basics” in the menu."],
       trace: ["First, watch how it's drawn. I'll show you twice. Then trace over it."],
       quizdata: ["That's {i} of {n}. You've got {r} right.", "{i} down, {left} to go.", "{r} right so far, out of {i}.", "Question {i} of {n} done.", "You're at {i} of {n}, with {r} right."],
       quizretry: ["Missed ones come back once, so you'll see them again."],
@@ -12775,7 +12779,7 @@ const LINES = {
       cheer: ["Steady and sure.", "You're doing well.", "Take it calmly.", "One at a time.", "Your first guess is often right.", "Good, careful work."],
       cdata: ["That's {r} right out of {n}.", "Card {n} done, {r} right so far.", "{r} of {n} right."],
       traced: ["Well traced. Tomorrow you'll write it from memory.", "Carefully traced.", "Traced. From memory tomorrow.", "Another one traced.", "Good, steady tracing."],
-      tracepoint: ["Well traced. Chinese has set rules for stroke order. I've put them on a page called “Mandarin basics” in the menu."],
+      tracenext: ["Very well. Tap Next when you're ready to go on."], tracepoint: ["Well traced. Chinese has set rules for stroke order. I've put them on a page called “Mandarin basics” in the menu."],
       trace: ["First, watch how it's drawn. I'll show it twice. Then trace over it."],
       quizdata: ["That's {i} of {n}, with {r} right.", "{i} done, {left} to go.", "{r} right out of {i} so far.", "Question {i} of {n} is done.", "{i} of {n}. {r} right."],
       quizretry: ["Missed ones come back once, so you'll see them again."],
@@ -12824,7 +12828,7 @@ const LINES = {
       cheer: ["You've got this. Probably.", "No pressure. Well, a little.", "Go with your gut.", "You know this one. Maybe.", "Easy does it.", "Look at you, focusing."],
       cdata: ["{r} right out of {n}. Not bad at all.", "Card {n} done. {r} right so far.", "{r} of {n}. Keep it up."],
       traced: ["Nice tracing! From memory tomorrow, no pressure.", "Traced. Neat lines, too.", "Done! Tomorrow, no outline.", "Another one traced.", "Tidy work."],
-      tracepoint: ["Nice tracing! Fun fact: Chinese has set rules for stroke order. I put them on a page called “Mandarin basics” in the menu."],
+      tracenext: ["No worries. Tap Next when you're ready."], tracepoint: ["Nice tracing! Fun fact: Chinese has set rules for stroke order. I put them on a page called “Mandarin basics” in the menu."],
       trace: ["First, watch it drawn. I'll show you twice. Then trace over it."],
       quizdata: ["{i} of {n}. {r} right. Not bad.", "{i} down, {left} to go.", "{r} right out of {i}. Keep it up.", "Question {i} of {n}: done.", "{i} of {n}, {r} right."],
       quizretry: ["Missed ones come back once. Sneaky, I know."],
@@ -12873,7 +12877,7 @@ const LINES = {
       cheer: ["You've got this!", "Keep it rolling!", "Trust your gut!", "Let's go!", "Locked in!", "Big focus!"],
       cdata: ["{r} right out of {n}!", "Card {n} done, {r} right so far!", "{r} of {n}! Keep going!"],
       traced: ["Great tracing! From memory tomorrow!", "Traced! Clean!", "Done! Tomorrow, no outline!", "Another one traced!", "Smooth lines!"],
-      tracepoint: ["Great tracing! Chinese has set rules for stroke order! I put them on a page called “Mandarin basics” in the menu!"],
+      tracenext: ["All good! Tap Next when you're ready!"], tracepoint: ["Great tracing! Chinese has set rules for stroke order! I put them on a page called “Mandarin basics” in the menu!"],
       trace: ["First, watch it drawn! I'll show you twice! Then trace over it!"],
       quizdata: ["{i} of {n}! {r} right!", "{i} down, {left} to go!", "{r} right out of {i}! Let's go!", "Question {i} of {n}, done!", "{i} of {n}, {r} right!"],
       quizretry: ["Missed ones come back once, so you'll see them again!"],
