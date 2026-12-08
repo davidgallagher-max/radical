@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v214
+
+- Rounds 二 and 三 say "Extra credit" (the daily list's round box and the round list on a task's end screen).
+
 ## v213
 
 - Each finished round gets its own framed done bar under the daily list's, tap to open its list.

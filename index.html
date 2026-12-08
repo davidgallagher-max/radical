@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v213";
+const APP_VERSION = "v214";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15531,7 +15531,7 @@ function taskEnd(k, leave) {
   { const rs = roundState(), c0 = Math.min(rs.cur || 0, 2), rk = rs.r && rs.r[c0] ? c0 : c0 - 1;  // a round just finished: show it, all ticked
     if (!nx && rk >= 0 && rk < 2 && rs.r && rs.r[rk]) { const its = roundItems(rk), left = its.find(x => !(rs.done || []).includes(x.id)), rl = roundRows(its, rs);
       rl.querySelectorAll("button").forEach(b => { b.tabIndex = -1; b.onclick = null; }); if (left) { const j = its.indexOf(left); if (rl.children[j]) rl.children[j].classList.add("nx"); }
-      mini.replaceChildren(el("div", "tmhead", `<span>Round ${ROUNDS[rk]}</span><b>${its.filter(x => (rs.done || []).includes(x.id)).length}/${its.length}</b>`), rl);
+      mini.replaceChildren(el("div", "tmhead", `<span>Extra credit · Round ${ROUNDS[rk]}</span><b>${its.filter(x => (rs.done || []).includes(x.id)).length}/${its.length}</b>`), rl);
       if (left) { const g2 = btn(`Next: ${esc(left.t)} ›`, "btn wide tnext", () => leave(() => doRoundItem(left))); g2.insertAdjacentHTML("beforeend", `<small>${left.s ? left.s : `Round ${ROUNDS[rk]}`}</small>`); go.replaceWith(g2); wrap.append(mini, g2); inkify(wrap); return wrap; }
     } }
   wrap.append(mini, go); inkify(wrap);
@@ -15741,7 +15741,7 @@ function roundsBox(rs, via = f => f()) {
   const seals = el("div", "seals noink"); ["一", ...ROUNDS].forEach((z, i) => seals.append(el("i", "seal " + (i === 0 || i <= (rs.sealed || []).length ? "fin" : i === k + 1 ? "cur" : "fut"), z)));
   if (k >= 2) { hero.append(el("div", "thhead noink", `<span class="eyebrow">Three rounds today</span>`), seals); return hero; }
   const items = roundItems(k); if (!rs.r[k] || rs.r[k].some(id => !items.find(x => x.id === id))) rs.r[k] = items.map(x => x.id); store.set("radical-rounds", rs);
-  const head = el("div", "thhead noink"); head.append(el("span", "eyebrow", `Round ${ROUNDS[k]}`), seals); hero.append(head);  // v141: one line (the minutes are on the button)
+  const head = el("div", "thhead noink"); head.append(el("span", "eyebrow", `Extra credit · Round ${ROUNDS[k]}`), seals); hero.append(head);  // v141: one line (the minutes are on the button)
   hero.append(roundRows(items, rs, via));
   const nx = items.find(x => !(rs.done || []).includes(x.id)), go = el("button", "bigbtn gold noink"); go.type = "button";
   const did = items.filter(x => (rs.done || []).includes(x.id)).length;  // v191 (David: it still said Start after a reading)
