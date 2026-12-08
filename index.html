@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v208";
+const APP_VERSION = "v209";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -12268,7 +12268,7 @@ function bubLift(b) {
     if (Date.now() - (bubLift.touched || 0) < 1500) return;  // never fight your own scrolling
     if (rwLock.on) return;  // v165 (David: the Write tour pushed the pad under the header): a tour places her box itself
     const lead = [...document.querySelectorAll(".lead")].filter(n => n.isConnected && !n.hidden && n.getClientRects().length).pop();
-    const sc = lead || curScreen(); if (!sc) return;
+    const sc = lead || curScreen(); if (!sc || sc.id === "readScreen") return;  // v209 (David: a new story opened a little scrolled down, a line missed): never lift the reader
     const br = b.querySelector(".gbub") ? b.querySelector(".gbub").getBoundingClientRect() : b.getBoundingClientRect(); if (!br.height) return;
     let low = 0;
     sc.querySelectorAll("button, input, textarea, select, [role=button], .pad, .tonebox").forEach(n => {

@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v209
+
+- A new story no longer opens slightly scrolled down when she speaks: her bubble never scrolls the reader (a leftover lesson/reading card in the page let it).
+
 ## v208
 
 - Her reread line now says "An additional read gets easier every time."
