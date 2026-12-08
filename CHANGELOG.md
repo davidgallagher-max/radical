@@ -1,5 +1,12 @@
 # Changelog
 
+## v170
+
+- Writing flash cards tour: the card's own grey outline (stuck on the first character, and offset) no longer shows under her demo, so the finger traces exactly over the grey shape and nothing shows in the from-memory step.
+- She says "one character at a time", and the little box above the pad lights up for the character she's on.
+- The from-memory step shows the Strokes switch, off, like a real later card.
+- In the tour the pad is a bit smaller so her box sits at the bottom instead of over the card's top.
+
 ## v169
 
 - Tour gold box on a top-bar button (‹ Reading on the word page) is drawn just inside the button, so the status bar no longer cuts off its top edge.

@@ -1774,7 +1774,7 @@ body.cardtour .padreplay{display:none}
 .tourstage .tourcard{max-width:560px;margin:0 auto;border-radius:22px}
 .tourstage .tourhd{margin:0 0 12px}
 .tourstage button{pointer-events:none}
-.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.topbar .rwglow:not(.cell){outline-offset:-3px!important;border-radius:10px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
+.tourstage .tready{display:flex;flex-wrap:wrap;gap:6px}.pad:has(>.tourtrace)>svg:not(.gridlay){visibility:hidden}.topbar .rwglow:not(.cell){outline-offset:-3px!important;border-radius:10px}.tourstage .decktable{overflow:visible}.tourstage .decktable.rwglow,.tourstage .deckrow.rwglow{outline-offset:-3px!important;border-radius:12px}.tourstage.sheetish{padding-bottom:70vh}.tourpill.dyn{background:color-mix(in srgb,var(--accent) 18%,var(--bg));top:var(--pilltop);left:20px;right:20px;margin:0 auto;width:fit-content;transform:none;max-width:calc(100vw - 40px);white-space:normal;text-align:center;box-sizing:border-box}
 .tourpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:46;background:color-mix(in srgb,var(--jade,#3DDC97) 18%,var(--surface));border:1px solid var(--accent);color:var(--accent);border-radius:18px;padding:6px 14px;font-size:.92rem;white-space:nowrap;animation:gsin .3s ease both}
 .tourname,.tourmini{position:fixed;left:16px;right:16px;top:30%;z-index:47;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto;animation:gsin .25s ease both}
 .tourmini{top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v169";
+const APP_VERSION = "v170";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -10143,7 +10143,8 @@ function writeFront(w) {
     $("reviewScreen").scrollTop = 0;
     const tb = $("tabbar").getBoundingClientRect(), tabH = !$("tabbar").hidden && tb.top > innerHeight / 2 ? tb.height : 0;  // the tab bar under the cards (v42)
     const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - 102 - (ccl ? ccl.offsetHeight + 10 : 0);  // 102: the Grid/Strokes row, the color line, the coach line and a margin
-    const size = Math.max(150, Math.min(400, box.clientWidth || innerWidth - 32, Math.floor(room)));
+    // v170 (David: her box sat over the card's top): in a tour the pad leaves room for her box at the bottom
+    const size = Math.max(150, Math.min(400, box.clientWidth || innerWidth - 32, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
     const { wrap, pad, hint } = padHolder(padHost, size); curWrap = wrap;
     hint.onclick = () => {
       if (!writer) return; writer.highlightStroke(current); if (!hinted.has(current)) { hinted.add(current); stats.hints++; }
@@ -13482,9 +13483,9 @@ Object.assign(LINES.classic, {
   tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then tap Check."],
   tc_rate: ["Now rate it. Your rating sets when this card comes back. Watch me press Good."],
   tc_insent: ["In a sentence plays it inside a sentence, for context."],
-  tc_later: ["On later cards, you'll write it from memory, without the outline. Like this."],
+  tc_later: ["On later cards, you write it from memory, with Strokes off, so no grey shape. Like this."],
   tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Type what you heard: the pinyin, or the characters if you know them."], tc_lcheck: ["Then Check, and rate it like any card. That's it."], tc_speed: ["Too fast? Pick a slower speed."],
-  tc_trace: ["Your first Write card for a word looks like this: trace over the grey shape, stroke by stroke. Watch my finger."],
+  tc_trace: ["Your first Write card for a word looks like this: trace over the grey shape, stroke by stroke, one character at a time. Watch my finger."],
   tc_traced: ["That's tracing. Tap Next card, and write it again from memory."],
   tc_w1: ["Write the first character here, stroke by stroke."],
   tc_hint: ["Stuck? Tap Hint to see the next stroke."],
@@ -14470,15 +14471,16 @@ function cardTourSteps(mode) {
   return [
     { glow: () => tq("#revCard .pad"), line: gLine("tc_trace"), wait: 3500, play: r => traceDemo(r), end: () => { document.querySelectorAll(".tourtrace").forEach(n => n.remove()); } },
     // v165 (David: a blank pad you can't write on reads as your turn): the fingertip writes it again, no grey shape
-    { glow: () => tq("#revCard .pad"), line: gLine("tc_later"), wait: 1500, play: r => traceDemo(r, true), end: () => { tourFingerOff(); document.querySelectorAll(".tourtrace svg:last-child g.strokes path").forEach(p => { p.style.opacity = 1; }); } }];
+    { glow: () => tq("#revCard .pad"), line: gLine("tc_later"), wait: 1500, start: () => { document.querySelectorAll("#revCard .pg-strokes").forEach(x => { x.hidden = false; x.setAttribute("aria-checked", "false"); }); }, play: r => traceDemo(r, true), end: () => { document.querySelectorAll("#revCard .pg-strokes").forEach(x => { x.hidden = true; }); tourFingerOff(); document.querySelectorAll(".tourtrace svg:last-child g.strokes path").forEach(p => { p.style.opacity = 1; }); } }];
 }
 // v157 (David): the fingertip traces each character of the word over its grey shape, stroke by stroke, then again
 async function traceDemo(r, memory) {
   const chars = [...conv("你好")];
   try {
     for (;;) {
-      for (const ch of chars) {
+      for (const [ci, ch] of chars.entries()) {
         const pad = tq("#revCard .pad"); if (!pad) { await tWait(300, r); continue; }
+        document.querySelectorAll("#revCard .wslot").forEach((x, i) => x.classList.toggle("now", i === ci));  // v170: the slot above shows which character it's on
         await ensure(ch); const d = cache[ch]; if (!d) continue;
         pad.querySelectorAll(".tourtrace").forEach(n => n.remove());
         const lay = el("div", "tourtrace"), ghost = svgFor(ch, false, true), ink = svgFor(ch, false, true); lay.append(ghost, ink); pad.append(lay);
