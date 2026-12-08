@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v197
+
+- Lesson quiz: her line sits above the green button instead of on it, and "Now the sound." is replaced by the result even when it was still typing.
+
 ## v196
 
 - The guzheng sweep on Choose (her face filling the screen) really plays now; v191 listed it but the change never landed.
