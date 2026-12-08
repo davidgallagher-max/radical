@@ -6,6 +6,15 @@
 
 
 
+## v187
+
+- Reading and Track tours: each step the finger acts out loops (press, result, reset) until you press Next; nothing moves on by itself.
+- Reading and Listening flash cards tours: the Check step just shows the press, no flip.
+- Tour step numbers count only the steps you get (Track no longer jumps 7 to 9 when signed in).
+- Track tour: Friends uses pretend friends for everyone (a request, two friends, your code, adding a code), never your real ones.
+- Setup face lesson: she goes small in the corner, one tap brings her back big: "Good, you've learned it. Tap Next to go on with your setup." No "tap again to put me away".
+- Setup name box: the return key says "go" (the blue key on iPhone).
+
 ## v186
 
 - Reading tour: the fingertip does every step (taps the word, presses Open ›, ‹ Reading, the sentence mark, the speaker, 解, ENG, ✕, the comma, Pinyin on and off, 字字), and her lines say what it does ("Watch me...") in all four voices. You can still tap things yourself.

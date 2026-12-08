@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v186";
+const APP_VERSION = "v187";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13397,7 +13397,7 @@ function setupScreen(existing) {
         const g = GUIDES[ans.who], big = el("div", "suchosen"); sp.hidden = true;  // one face at a time: the big one
         big.append(faceEl(ans.who, "huge"), el("div", "ncname", `<b lang="zh">${esc(conv(g.zh))}</b> <i>${esc(g.py)}</i>`), btn("Pick someone else", "linkbtn", () => { ans.chosen = false; paint(); }));
         const lab = el("label", "sulab sunamelab", "What should I call you?");
-        const nm = el("input", "srcname suname"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = "Your first name"; nm.value = ans.name; nm.autocomplete = "given-name"; nm.enterKeyHint = "next"; nm.id = "suName"; lab.htmlFor = "suName";
+        const nm = el("input", "srcname suname"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = "Your first name"; nm.value = ans.name; nm.autocomplete = "given-name"; nm.enterKeyHint = "go"; nm.id = "suName"; lab.htmlFor = "suName";
         nm.oninput = () => { ans.name = nm.value.trim(); const b = S.querySelector(".sugo"); if (b) b.disabled = !ans.name; };  // v156: a name is required
         nm.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); nm.blur(); const b = S.querySelector(".sugo"); if (b && !b.disabled) b.click(); } };
         // v158 (David screenshot): with the keyboard up the sticky Next sat over the box. Keep the box in view above Next.
@@ -13490,8 +13490,8 @@ function setupFaceLesson(S, sp, after) {
   requestAnimationFrame(() => bub.classList.add("on")); gType(bub.querySelector(".gsay"), esc(gLine("fl_intro")));
   let step = 1;
   f.onclick = () => { feel("tap");
-    if (step === 1) { step = 2; f.classList.remove("pulse"); bub.querySelector(".gsay").innerHTML = esc(gLine("fl_here")); bub.querySelector("small").textContent = gLine("fl_again"); f.classList.add("pulse2"); return; }
-    if (step === 2) { step = 3; f.classList.remove("pulse2"); bub.classList.remove("on"); setTimeout(() => bub.remove(), 300);
+    // v187 (David: "tap again to put me away" isn't a thing anywhere): big, then small in the corner; one tap and she's big again
+    if (step === 1) { step = 3; f.classList.remove("pulse"); bub.classList.remove("on"); setTimeout(() => bub.remove(), 300);
       store.set("radical-face-lesson", true); S.classList.remove("fl"); sp.style.visibility = ""; if (say) gType(say, esc(gLine("fl_done")));
       setTimeout(() => { f.classList.add("gone"); setTimeout(() => f.remove(), 400); }, 900);
       setTimeout(() => { if (S.isConnected && after) after(); }, 2600); }
@@ -13509,16 +13509,19 @@ function setupFaceLesson(S, sp, after) {
       fl_here: ["Here I am!"], fl_again: ["Tap my face again to put me away!"], fl_done: ["Perfect! Let's set you up!"], fl_tap: ["Tap my face!"] }
   };
   Object.keys(L).forEach(v => Object.assign(LINES[v], L[v]));
+  // v187: one wording for all four
+  Object.keys(LINES).forEach(v => Object.assign(LINES[v], { fl_intro: ["On every page except your daily list, I'll be small, down in the corner, like this. Tap my face whenever you need me. Try it now."],
+    fl_done: ["Good, you've learned it. Tap Next to go on with your setup."] }));
 })();
 // v156: tour lines (David approved the wording; one voice for all four, since they explain exactly what's on screen)
 Object.assign(LINES.classic, {
   tour_end: ["That's the end of the {what}. See it again any time in the menu, under Show me around."],
   tc_py: ["The pinyin goes here. Pick the tone with these buttons, or type its number after the syllable (ni3). Like this."], tc_pyl: ["Type what you heard, in pinyin."],
-  tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then watch me press Check: the card turns over to show the answer."],
+  tc_mean: ["Then the meaning, in English. Close enough is good enough."], tc_check: ["Then watch me press Check."],
   tc_rate: ["Now rate it. Your rating sets when this card comes back. Watch me press Good."],
   tc_insent: ["In a sentence plays it inside a sentence, for context."],
   tc_later: ["Later cards are from memory: Strokes off, no grey outline. Like this."],
-  tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Here you type what you heard: the pinyin, or the characters if you know them. Like this."], tc_lcheck: ["Then watch me press Check: the characters show, and you rate it like any card. That's it."], tc_speed: ["Too fast? There are slower speeds. Listen."],
+  tc_play: ["Play says the word. You hear it, you don't see it."], tc_lpy: ["Here you type what you heard: the pinyin, or the characters if you know them. Like this."], tc_lcheck: ["Then watch me press Check. Then you rate it like any card. That's it."], tc_speed: ["Too fast? There are slower speeds. Listen."],
   tc_trace: ["Your first Write card for a word looks like this: trace over the grey outline, stroke by stroke, one character at a time. Watch my finger."],
   tc_nextchar: ["That's 你 done. Watch me press Next character › to move on to 好."],
   tc_traced: ["That's tracing. Tap Next card, and write it again from memory."],
@@ -13534,10 +13537,11 @@ Object.assign(LINES.classic, {
   tt_cal: ["Each day fills in as you do my list. A full circle means the whole list is done, part filled means part of it. Today has a ring."],
   tt_rest: ["Up to 3 rest days in any 14 keep your streak going."],
   tt_signin: ["Sign in to follow your friends here. I'll bring you right back after."],
-  tt_me: ["Your name and your code. A friend adds you with this code."],
-  tt_add: ["Type a friend's code here to add them."],
-  tt_friend: ["Tap a friend to see how they're doing."],
-  tt_req: ["Friend requests wait here. Accept or decline."],
+  tt_fr: ["Friends: follow how your friends are doing. These are pretend friends, to show you how it works. Real ones need you signed in."],
+  tt_me: ["Your code. A friend adds you with it."],
+  tt_add: ["To add a friend, type their code and press Add. Like this."],
+  tt_friend: ["Watch me tap a friend to see how they're doing."],
+  tt_req: ["A friend request waits here. Watch me press Accept."],
   td_table: ["Every deck you study. Tap one to practice it."],
   td_base: ["Basecamp: new words camp here until you file them into a deck."],
   td_tick: ["Tick two or more decks to study them together."],
@@ -14198,30 +14202,30 @@ const rwIn = (t, sel) => !!(t.closest && t.closest(sel));
 // v163 (David: "she is in the way"): the pinyin steps keep the first lines of text in view and undimmed, so her box sits clear of them
 const rwPyLines = () => [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l.textContent)).slice(0, 2);
 const RW_STEPS = [
-  { k: "rw_peek", press: () => rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord(), act: () => rwClick(rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord()), glow: () => rwWord(), vars: () => ({ w: rwChars(rwWord()) }), done: () => peekOn(), see: () => $("reader"), allow: t => rwIn(t, "#reader .cell, #reader .glyph:not(.sentend):not(.phrase):not(.num)") },
+  { k: "rw_peek", undo: async () => { if (typeof unpick === "function") unpick(); }, press: () => rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord(), act: () => rwClick(rwList(rwWord()).find(c => c.classList && c.classList.contains("cell")) || rwWord()), glow: () => rwWord(), vars: () => ({ w: rwChars(rwWord()) }), done: () => peekOn(), see: () => $("reader"), allow: t => rwIn(t, "#reader .cell, #reader .glyph:not(.sentend):not(.phrase):not(.num)") },
   // v154 (David: she said tap any word): the word you tapped glows, whichever it is
   // v156 (David): once a step is done its ring goes: the word you peeked loses its ring, only Open › glows
   // v185 (David: the line should say what the finger does): the fingertip presses Open › and the word's page opens
-  { k: "rw_open", wait: 2600, play: async r => { try { const b = rwBtn("#peek .gchips button", /Open/); if (b) await fingerTap(b, r, () => rwClick(b)); } catch (e) {} tourFingerOff(); }, act: () => rwClick(rwBtn("#peek .gchips button", /Open/)), glow: () => rwBtn("#peek .gchips button", /Open/), see: () => $("peek"), allow: t => rwIn(t, "#peek .gchips button") && /Open/.test(t.closest("button").textContent), done: () => !$("wordScreen").hidden, reset: () => !peekOn() && $("wordScreen").hidden },
-  { k: "rw_word", press: () => $("wordBack"), act: () => { if (!$("wordScreen").hidden) back(); }, on: "word", glow: () => $("wordBack"), see: () => $("wordScreen"), done: () => $("wordScreen").hidden },
-  { k: "rw_sent", press: () => rwSent(), act: () => rwClick(rwSent()), glow: () => rwSent(), vars: () => ({ m: ((rwSent() || {}).textContent || "。").trim() }), allow: t => rwIn(t, "#reader .sentend"), done: () => !!rwPop(), skip: () => !document.querySelector("#reader .sentend") },
+  { k: "rw_open", press: () => rwBtn("#peek .gchips button", /Open/), undo: async W => { if (!$("wordScreen").hidden) back(); await W(600); if (!peekOn()) rwPeekOpen(); }, act: () => rwClick(rwBtn("#peek .gchips button", /Open/)), glow: () => rwBtn("#peek .gchips button", /Open/), see: () => $("peek"), allow: t => rwIn(t, "#peek .gchips button") && /Open/.test(t.closest("button").textContent), done: () => !$("wordScreen").hidden, reset: () => !peekOn() && $("wordScreen").hidden },
+  { k: "rw_word", undo: async W => { rwPeekOpen(); await W(700); const b = rwBtn("#peek .gchips button", /Open/); if (b) b.click(); }, hold: 2000, press: () => $("wordBack"), act: () => { if (!$("wordScreen").hidden) back(); }, on: "word", glow: () => $("wordBack"), see: () => $("wordScreen"), done: () => $("wordScreen").hidden },
+  { k: "rw_sent", undo: async () => rwPopClose(), press: () => rwSent(), act: () => rwClick(rwSent()), glow: () => rwSent(), vars: () => ({ m: ((rwSent() || {}).textContent || "。").trim() }), allow: t => rwIn(t, "#reader .sentend"), done: () => !!rwPop(), skip: () => !document.querySelector("#reader .sentend") },
   // v156 (David): the speaker reads this one sentence; the next step waits for it to end. Then Listen at the top
   // glows for a moment (not tapped: in the tour it would read the whole text) and Next › moves on.
-  { k: "rw_say", press: () => rwBtn(".sentpop .saybtn"), glow: () => rwBtn(".sentpop .saybtn"), see: rwPop, click: ".sentpop .saybtn", waitVoice: true, skip: () => !rwPop() },
+  { k: "rw_say", hold: 3500, undo: async () => quiet(), press: () => rwBtn(".sentpop .saybtn"), glow: () => rwBtn(".sentpop .saybtn"), see: rwPop, click: ".sentpop .saybtn", waitVoice: true, skip: () => !rwPop() },
   // v157 (David): Listen isn't boxed or tapped in the tour (it read the whole text and Next didn't stop it): an FYI, Listen stays dim
   // v162 (David): Listen not boxed (you can't tap it here) but undimmed, so it stands out
   { k: "rw_listen", see: () => [rwPop(), $("listenBtn")].filter(Boolean), bright: () => $("listenBtn"), info: true },
-  { k: "rw_ex", press: () => rwBtn(".sentpop .exbtn"), act: () => rwClick(rwBtn(".sentpop .exbtn")), glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
-  { k: "rw_exhide", press: () => rwBtn(".sentpop .exbtn"), act: () => { if (document.querySelector(".sentpop .exbtn.on")) rwClick(rwBtn(".sentpop .exbtn")); }, glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
-  { k: "rw_eng", press: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), act: () => rwClick(rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)")), glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), see: rwPop, click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
-  { k: "rw_close", press: () => [document.querySelector(".sentpop .enbtn.on:not(.exbtn):not(.sentx)"), rwBtn(".sentpop .sentx")].filter(Boolean), act: () => rwClick(rwBtn(".sentpop .sentx")), glow: () => rwBtn(".sentpop .sentx"), see: rwPop, allow: t => rwIn(t, ".sentpop .enbtn"), done: () => !rwPop() },
+  { k: "rw_ex", undo: async () => { if (document.querySelector(".sentpop .exbtn.on")) rwBtn(".sentpop .exbtn").click(); }, press: () => rwBtn(".sentpop .exbtn"), act: () => rwClick(rwBtn(".sentpop .exbtn")), glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !!document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() },
+  { k: "rw_exhide", undo: async () => { if (!document.querySelector(".sentpop .exbtn.on")) { const b = rwBtn(".sentpop .exbtn"); if (b) b.click(); } }, press: () => rwBtn(".sentpop .exbtn"), act: () => { if (document.querySelector(".sentpop .exbtn.on")) rwClick(rwBtn(".sentpop .exbtn")); }, glow: () => rwBtn(".sentpop .exbtn"), see: rwPop, click: ".sentpop .exbtn", done: () => !document.querySelector(".sentpop .exbtn.on"), skip: () => !rwPop() || !document.querySelector(".sentpop .exbtn.on, #reader .explain") },
+  { k: "rw_eng", undo: async () => { const b = document.querySelector(".sentpop .enbtn.on:not(.exbtn):not(.sentx)"); if (b) b.click(); }, press: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), act: () => rwClick(rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)")), glow: () => rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"), see: rwPop, click: ".sentpop .enbtn:not(.exbtn):not(.sentx)", done: () => !!document.querySelector(".sentpop .enbtn.on:not(.exbtn)"), skip: () => !rwPop() },
+  { k: "rw_close", undo: async W => { if (!rwPop()) { const m = rwSent(); if (m) m.click(); await W(500); } const b = rwBtn(".sentpop .enbtn:not(.exbtn):not(.sentx)"); if (b && !b.classList.contains("on")) b.click(); }, press: () => [document.querySelector(".sentpop .enbtn.on:not(.exbtn):not(.sentx)"), rwBtn(".sentpop .sentx")].filter(Boolean), act: () => rwClick(rwBtn(".sentpop .sentx")), glow: () => rwBtn(".sentpop .sentx"), see: rwPop, allow: t => rwIn(t, ".sentpop .enbtn"), done: () => !rwPop() },
   // v157 (David): every punctuation mark opens its piece: a comma gives just that phrase
-  { k: "rw_comma", press: () => rwComma(), vars: () => ({ w: conv("朋友") }), act: () => rwClick(rwComma()), glow: () => rwComma(), allow: t => rwIn(t, "#reader .glyph.phrase"), done: () => !!rwPop() && !!document.querySelector("#reader .glyph.phrase.on"), skip: () => !rwComma() },
+  { k: "rw_comma", undo: async () => rwPopClose(), press: () => rwComma(), vars: () => ({ w: conv("朋友") }), act: () => rwClick(rwComma()), glow: () => rwComma(), allow: t => rwIn(t, "#reader .glyph.phrase"), done: () => !!rwPop() && !!document.querySelector("#reader .glyph.phrase.on"), skip: () => !rwComma() },
   { k: "rw_phrase", glow: () => document.querySelector(".sentpop .sentseg"), see: () => { const g = document.querySelector("#reader .glyph.phrase.on"), r = g && g.closest(".line"); return [rwPop(), ...(r ? [r] : [])].filter(Boolean); }, info: true, allow: t => rwIn(t, ".sentpop .sentseg button"), skip: () => !rwPop() },
-  { k: "rw_py", press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
-  { k: "rw_pyoff", press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
+  { k: "rw_py", undo: async () => { if ($("pyBtn").getAttribute("aria-checked") === "true") $("pyBtn").click(); }, press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") === "true", skip: () => !$("pyBtn") || $("pyBtn").offsetParent === null },
+  { k: "rw_pyoff", undo: async () => { if ($("pyBtn").getAttribute("aria-checked") !== "true") $("pyBtn").click(); }, press: () => $("pyBtn"), see: rwPyLines, act: () => { if ($("pyBtn").getAttribute("aria-checked") === "true") rwClick($("pyBtn")); }, glow: () => $("pyBtn"), allow: t => rwIn(t, "#pyBtn, label:has(#pyBtn)"), done: () => $("pyBtn").getAttribute("aria-checked") !== "true", skip: () => $("pyBtn").getAttribute("aria-checked") !== "true" },
   // v157 (David: it moved on at his first tap): a try-it step waits for Next
-  { k: "rw_size", press: () => $("sizeBtn"), loop: 5000, glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
+  { k: "rw_size", undo: async () => { if ($("sizePop") && !$("sizePop").hidden) $("sizeBtn").click(); }, press: () => $("sizeBtn"), glow: () => $("sizeBtn"), info: true, allow: t => rwIn(t, "#sizeBtn, #sizePop"), see: () => [$("sizePop"), ...rwPyLines()].filter(n => n && !n.hidden), skip: () => !$("sizeBtn") || $("sizeBtn").offsetParent === null }
 ];
 const rwList = g => !g ? [] : Array.isArray(g) ? g : g.classList && g.classList.contains("cell") ? [g] : getComputedStyle(g).display === "contents" ? [...g.children] : [g];
 const rwGlowOff = () => { document.querySelectorAll(".rwglow,.rwbright").forEach(x => x.classList.remove("rwglow", "rwbright")); document.querySelectorAll(".rwwbox").forEach(x => x.remove()); rwPaint(); };
@@ -14435,7 +14439,9 @@ function stepTour(o) {
   // v157 (David): Next on every step. On a step with something to do, Next does it for you (s.act) so later steps work.
   // v166 (David): ‹ Previous beside Next. A step you went back to waits for Next (its own finish doesn't skip it again).
   let backAt = -1;
-  const meta = () => ({ title: o.title, n: i + 1, N: o.steps.length, cancel: T.cancel, next: () => { goNext = true; tick(); }, prev: i > 0 ? () => prev() : null });
+  // v187 (David: Track went from 7 to 9): count only the steps you get (a skipped one, like Sign in when signed in, isn't counted)
+  const gone = j => { const x = o.steps[j]; if (j < i) return !!x._skipped; if (j === i) return false; try { return !!(x.skip && x.skip()); } catch (e) { return false; } };
+  const meta = () => { let n = 0, N = 0; o.steps.forEach((x, j) => { if (gone(j)) return; N++; if (j <= i) n++; }); return { title: o.title, n, N, cancel: T.cancel, next: () => { goNext = true; tick(); }, prev: i > 0 ? () => prev() : null }; };
   const next = () => { stepEnd(cur()); i++; said = -1; goNext = false; rwGlowOff(); lineOff(); quiet(); if (cur() && cur().start) cur().start(); };
   const prev = () => { if (i <= 0) return; stepEnd(cur()); i--; while (i > 0 && o.steps[i].skip && o.steps[i].skip()) i--; backAt = i; said = -1; goNext = false; rwGlowOff(); lineOff(); quiet(); if (cur() && cur().start) cur().start(); tick(); };
   T.next = next;
@@ -14443,14 +14449,14 @@ function stepTour(o) {
     const s = cur();
     if (!s) { stop(); tourDone(o.from, o.then, o.done || gLine("tour_end", { what: o.what || "tour" }), o.bye); return; }
     if (rwLock.tucked) return;
-    if (said === i && goNext) { if (s.act) { rwBlock.off = true; try { s.act(); } catch (e) {} rwBlock.off = false; } return next(); }
+    if (said === i && goNext) { if (s.act && !(s.play && s.done && s.done())) { rwBlock.off = true; try { s.act(); } catch (e) {} rwBlock.off = false; } return next(); }
     if (said === i && s.done && backAt === i && !s.done()) backAt = -1;
-    if (said === i && s.done && backAt !== i && s.done()) return next();
+    if (said === i && !s.play && s.done && backAt !== i && s.done()) return next();  // v187: a step the finger acts out waits for Next
     const sheet = document.querySelector(".sheet:not(.tourok)");
     const here = appClear() && o.here() && !document.querySelector(".lead") && !(sheet && !o.sheetOk && !s.sheet);
     // v157 (David: he switched apps and the tour was gone): leaving only pauses it; coming back, the same step is back
     if (!here) { rwLock.here = false; if (said === i) { rwGlowOff(); lineOff(); stepEnd(s); } said = -1; rwPaint(); return; }
-    if (s.skip && s.skip()) return next();
+    if (said !== i && s.skip && s.skip()) { s._skipped = true; return next(); }  // v187: only on the way in
     rwLock.on = true; rwLock.here = true; rwLock.allow = x => !!(s.allow && s.allow(x)); rwLock.see = s.see || null;
     if (said === i && !document.querySelector(".gsays")) said = -1;  // her line went: say it again
     if (said !== i) {
@@ -14508,8 +14514,9 @@ function cardTourSteps(mode) {
   const checkStep = (k, real) => { const fillIn = () => { noKb(); const p = $("gPy"), m = $("gMean"); if (p) p.value = "nǐ hǎo"; if (m) m.value = "hello"; }; let acted = false;
     const chk = () => tBtn("#revBar .guessacts .btn", /^Check/);
     return { glow: () => revSide ? null : chk(), line: gLine(k), start: () => { acted = false; fillIn(); }, wait: 1800,
-      play: async r => { try { for (;;) { if (revSide) { showFront(); await tWait(300, r); fillIn(); } const b = chk(); if (!b) { await tWait(300, r); continue; } fillIn();
-        await fingerTap(b, r, () => { fillIn(); rwClick(b); }); await tWait(400, r); tourFingerOff(); await tWait(2800, r); if (!r.on) return; showFront(); await tWait(300, r); fillIn(); await tWait(900, r); } } catch (e) {} },
+      // v187 (David: the flip was hidden by her box and made it bounce): the finger just presses Check, on a loop
+      play: async r => { try { for (;;) { if (revSide) { showFront(); await tWait(300, r); } fillIn(); const b = chk(); if (!b) { await tWait(300, r); continue; }
+        await fingerTap(b, r); await tWait(500, r); tourFingerOff(); await tWait(1800, r); } } catch (e) {} },
       allow: x => rwIn(x, "#revBar .guessacts .btn") && /^Check/.test(x.closest(".btn").textContent),
       act: () => { acted = true; if (real && !revSide) rwClick(chk()); },
       end: () => { if ((!acted || !real) && revSide && onRev()) { showFront(); fillIn(); } } }; };
@@ -14625,27 +14632,56 @@ async function traceDemo(r, memory, o = {}) {
   } catch (e) {}
 }
 // v156 (David): the Track tour, each box its own step; Friends depends on whether you're signed in
+// v187: the Track tour's pretend Friends box (in place of the real one while the tour shows it)
+const FR = {};
+function frMock(o = {}) {
+  const real = tq("#trackScreen .trfriends"); if (!real) return;
+  real.style.display = "none";
+  const b = FR.box && FR.box.isConnected ? FR.box : el("div", real.className + " tourfr"); b.replaceChildren(); if (!b.isConnected) real.after(b); FR.box = b;
+  b.append(el("span", "trl", "Friends"));
+  const row = (name, line, open) => { const r = el("div", "frrow" + (open ? " open" : "")), h = fakeBtn("frhead", `<span class="frwho"><b>${esc(name)}</b><span class="trs">${esc(line)}</span></span><i class="frchev" aria-hidden="true">›</i>`); r.append(h);
+    if (open) r.append(el("div", "frbody", `<p class="trs">This week: 5 of 7 days · 1,240 words read</p><p class="trs">Streak: 12 days</p>`)); return r; };
+  FR.req = null;
+  if (o.accepted) b.append(row("Lin W.", "48 recognized · 9 mastered · 2 of 7 days"));
+  else { const q = el("div", "frreq"), acts = el("span", "frreqacts"); q.append(el("span", "", `<b>Lin W.</b> <span class="trs">wants to be friends</span>`), acts); acts.append(fakeBtn("btn small tfacc", "Accept"), fakeBtn("btn ghost small", "Decline")); b.append(q); FR.req = q; }
+  FR.row = row("Mei C.", "312 recognized · 140 mastered · 5 of 7 days", o.open); b.append(FR.row, row("Tom R.", "85 recognized · 20 mastered · 3 of 7 days"));
+  FR.me = el("div", "frme", `<span class="trs">Your code</span> <b>K4M2QX</b>`); b.append(FR.me);
+  FR.form = el("div", "frform"); const inp = el("input"); inp.readOnly = true; inp.tabIndex = -1; inp.placeholder = "Friend's code"; FR.form.append(inp, fakeBtn("btn outl small", "Add")); b.append(FR.form);
+  if (o.sent) b.append(el("p", "trs frmsg", "Request sent to Sam K."));
+  b.querySelectorAll("button").forEach(x => { x.style.pointerEvents = "none"; });
+  if (FR.box.getBoundingClientRect().top > innerHeight - 200) FR.box.scrollIntoView({ block: "center" });
+  rwPaint();
+}
 function trackTour(from) {
   store.set("radical-walk-in_track", true); aroundTour = null;
   const tile = k => { const i = trackTiles().indexOf(k); return i < 0 ? null : tqa("#trackScreen .trtiles .trtile")[i]; };
   const fr = () => tq("#trackScreen .trfriends");
   const steps = [
     // v157 (David: the list opened and she vanished): open the box, she stays on top with Close boxed; Close ends the step
-    { glow: () => tile("familiar"), line: gLine("tt_rec"), wait: 2600, play: async r => { try { const t = tile("familiar"); if (t) await fingerTap(t, r, () => rwClick(t)); } catch (e) {} tourFingerOff(); }, allow: x => !!tile("familiar") && tile("familiar").contains(x), act: () => rwClick(tile("familiar")), done: () => !!tq(".sheet.tilelist"), skip: () => !tile("familiar") },
-    { sheet: true, glow: () => tBtn(".sheet.tilelist .tlhead .btn", /Close/), start: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.classList.add("rwabove"); }, line: gLine("tt_recopen"), wait: 2400, play: async r => { try { const b = tBtn(".sheet.tilelist .tlhead .btn", /Close/); if (b) await fingerTap(b, r, () => { rwClick(b); const sh = tq(".sheet.tilelist"); if (sh) setTimeout(() => { if (sh.isConnected) sh.remove(); }, 400); }); } catch (e) {} tourFingerOff(); }, allow: x => rwIn(x, ".sheet.tilelist .tlhead .btn"), act: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.remove(); }, done: () => !tq(".sheet.tilelist"), skip: () => !tq(".sheet.tilelist") },
+    { sheet: true, glow: () => tile("familiar"), line: gLine("tt_rec"), wait: 2600, play: async r => { try { for (;;) { const t = tile("familiar"); if (t && !tq(".sheet.tilelist")) await fingerTap(t, r, () => rwClick(t)); tourFingerOff(); const sh = tq(".sheet.tilelist"); if (sh) sh.classList.add("rwabove"); await tWait(2800, r); const s2 = tq(".sheet.tilelist"); if (s2) s2.remove(); await tWait(1300, r); } } catch (e) {} },  // v187: loops until Next
+      end: () => {}, allow: x => !!tile("familiar") && tile("familiar").contains(x), act: () => rwClick(tile("familiar")), done: () => !!tq(".sheet.tilelist"), skip: () => !tile("familiar") },
+    { sheet: true, glow: () => tBtn(".sheet.tilelist .tlhead .btn", /Close/), start: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.classList.add("rwabove"); }, line: gLine("tt_recopen"), wait: 2400, play: async r => { try { for (;;) { const b = tBtn(".sheet.tilelist .tlhead .btn", /Close/); if (b) await fingerTap(b, r, () => { rwClick(b); const sh = tq(".sheet.tilelist"); if (sh) setTimeout(() => { if (sh.isConnected) sh.remove(); }, 400); }); tourFingerOff(); await tWait(2200, r);
+        const t = tile("familiar"); if (t && !tq(".sheet.tilelist")) rwClick(t); await tWait(400, r); const sh = tq(".sheet.tilelist"); if (sh) sh.classList.add("rwabove"); await tWait(1200, r); } } catch (e) {} },
+      end: () => { if (stepTour.on && !tq(".sheet.tilelist")) {} }, allow: x => rwIn(x, ".sheet.tilelist .tlhead .btn"), act: () => { const sh = tq(".sheet.tilelist"); if (sh) sh.remove(); }, done: () => !tq(".sheet.tilelist") },
     { glow: () => tile("learned"), line: gLine("tt_mast"), info: true, skip: () => !tile("learned") },
     { glow: () => tile("read"), line: gLine("tt_read"), info: true, skip: () => !tile("read") },
     { glow: () => tq("#trackScreen .stagebar"), line: gLine("tt_bar"), info: true, skip: () => !tq("#trackScreen .stagebar") },
     // v177 (David): the calendar step rings today AND the key under it; the streak step rings only the streak lines
     { glow: () => [tq("#trackScreen .calday.today") || tq("#trackScreen .calgrid"), tqa("#trackScreen .trkcal > p.trs").find(p => p.querySelector(".kdi"))].filter(Boolean), line: gLine("tt_cal"), info: true, see: () => [tq("#trackScreen .calgrid")].filter(Boolean) },
     { glow: () => tqa("#trackScreen .trkcal > p.trs").filter(p => !p.querySelector(".kdi")), line: gLine("tt_rest"), info: true },
-    { glow: () => tq("#trackScreen .frsign") || fr(), line: gLine("tt_signin"), info: true, allow: x => rwIn(x, "#trackScreen .frsign"), skip: () => !!session },
-    { glow: () => tq("#trackScreen .frme"), line: gLine("tt_me"), info: true, skip: () => !session || !tq("#trackScreen .frme") },
-    { glow: () => tq("#trackScreen .frform"), line: gLine("tt_add"), info: true, skip: () => !session || !tq("#trackScreen .frform") },
-    { glow: () => tq("#trackScreen .frrow"), line: gLine("tt_friend"), info: true, skip: () => !session || !tq("#trackScreen .frrow") },
-    { glow: () => tq("#trackScreen .frreq"), line: gLine("tt_req"), info: true, skip: () => !session || !tq("#trackScreen .frreq") }
+    // v187 (David: signed out you'd see no friends, and the tour shouldn't show his real ones): pretend friends, the same for everyone
+    { glow: () => FR.box, line: gLine("tt_fr"), info: true, start: () => frMock(), see: () => [FR.box].filter(Boolean) },
+    { glow: () => FR.req, line: gLine("tt_req"), wait: 2400, start: () => frMock(),
+      play: async r => { try { for (;;) { const a = FR.box && FR.box.querySelector(".tfacc"); if (a) await fingerTap(a, r, () => frMock({ accepted: true })); tourFingerOff(); await tWait(2600, r); frMock(); await tWait(1300, r); } } catch (e) {} } },
+    { glow: () => FR.row, line: gLine("tt_friend"), wait: 2000, start: () => frMock(),
+      play: async r => { try { for (;;) { const h = FR.row && FR.row.querySelector(".frhead"); if (h) await fingerTap(h, r, () => frMock({ open: true })); tourFingerOff(); await tWait(2800, r); frMock(); await tWait(1300, r); } } catch (e) {} } },
+    { glow: () => FR.me, line: gLine("tt_me"), info: true, start: () => frMock() },
+    { glow: () => FR.form, line: gLine("tt_add"), wait: 2000, start: () => frMock(),
+      play: async r => { try { for (;;) { const inp = FR.form && FR.form.querySelector("input"); if (inp) { await fingerTo(inp, r, .3); await fingerType(inp, "R7KQ2M", r, 200); await tWait(300, r); const go = FR.form.querySelector(".btn"); await fingerTap(go, r, () => frMock({ sent: true })); }
+        tourFingerOff(); await tWait(2600, r); frMock(); await tWait(1200, r); } } catch (e) {} } }
   ];
-  return stepTour({ title: "Track tour", what: "Track tour", from, steps, here: () => tab === "trackScreen" && !stack.length });
+  const frOff = () => { if (FR.box) FR.box.remove(); FR.box = null; const real = fr(); if (real) real.style.display = ""; };
+  return stepTour({ title: "Track tour", what: "Track tour", from, steps, here: () => tab === "trackScreen" && !stack.length, cleanup: frOff, then: frOff });
 }
 // ---- v157 (David): tours acted out by the fingertip on a pretend screen (Word decks, Practice, Your own text), so your
 // real decks, settings and texts never change. Each step loops until Next; you only watch.
@@ -14833,8 +14869,14 @@ function tourTextOff() {
 }
 // v186 (David): every reading-tour step is acted out by the fingertip: it presses each of st.press() in turn (for real),
 // then the step's own finish moves the tour on. A step with no finish (字字) loops until Next.
-const rwPress = st => async r => { try { for (;;) { const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; const t = n.isConnected ? n : null; if (!t) continue;
-  await fingerTap(t, r, () => rwClick(t)); await tWait(700, r); } tourFingerOff(); if (!st.loop) return; await tWait(st.loop, r); } } catch (e) {} };
+const rwPeekOpen = () => { const w = rwWord(), c = rwList(w).find(x => x.classList && x.classList.contains("cell")) || w; if (c) c.click(); };
+const rwPopClose = () => { const p = rwPop(); if (!p) return; const x = p.querySelector(".sentx"); if (x) x.click(); else p.remove(); };
+// v187 (David: "it should just be looping until they click next"): press, show the result, put it back, again
+const rwPress = st => async r => { const W = ms => tWait(ms, r); try { for (;;) {
+  if (!(st.done && st.done())) { const ns = rwList(st.press()).filter(Boolean); for (const n of ns) { if (!r.on) return; if (!n.isConnected) continue; await fingerTap(n, r, () => rwClick(n)); await W(700); } }
+  tourFingerOff(); await W(st.hold || 2600); if (!r.on) return;
+  if (st.undo) { rwBlock.off = true; try { await st.undo(W); } finally { rwBlock.off = false; } }
+  await W(1300); } } catch (e) { rwBlock.off = false; } };
 // v185: a reading-tour step the fingertip acts out (one run at a time)
 function rwRunOff() { if (rwRunOff.r) { rwRunOff.r.on = false; rwRunOff.r = null; tourFingerOff(); } }
 function readerWalk(again, from) {
@@ -14894,27 +14936,29 @@ function readerWalk(again, from) {
     const st = RW_STEPS[i];
     if (!st) { stop(); store.set("radical-walk-reader", true); const f = readerWalk.from; readerWalk.from = null; tourDone(f, tourTextOff); return; }
     if (rwLock.tucked) return;  // v156: her box is tucked: the tour waits
-    if (said === i && goNext) { if (st.act) st.act(); return next(); }
+    if (said === i && goNext) { if (st.act && !(st.done && st.done())) st.act(); return next(); }
+    // v187 (David: "it's rushed"): a step the finger acts out never moves on by itself; the result stays until Next
+    const fing = !!(st.press || st.play);
     if (busy) return;
     if (said === i && st.done && backAt === i && !st.done()) backAt = -1;  // went back: once the step is undone, its finish counts again
-    if (said === i && st.done && backAt !== i && st.done()) return next();
-    if (said === i && st.click && clicked && clicked.closest && clicked.closest(st.click)) {
+    if (said === i && !fing && st.done && backAt !== i && st.done()) return next();
+    if (said === i && !fing && st.click && clicked && clicked.closest && clicked.closest(st.click)) {
       if (!st.waitVoice) return next();
       if (!heard) heard = Date.now();  // v156: wait for the sentence to finish (or 12s at most)
       if ((Date.now() - heard > 600 && !voiceBusy() && !document.querySelector(".sentpop .saybtn.saying")) || Date.now() - heard > 12000) return next();
     }
     if (said === i && st.reset && st.reset()) { i = Math.max(0, i - 1); store.set("radical-rw-step", i); said = -1; rwGlowOff(); lineOff(); return; }
-    const here = appClear() && (st.on === "word" ? !$("wordScreen").hidden : inReader()) && !document.querySelector(".lead, .sheet") && !markMode && !(faceLesson.step === 1 || faceLesson.step === 2);  // v154: her face lesson goes first
+    const here = appClear() && ((st.on === "word" ? !$("wordScreen").hidden : inReader()) || (fing && st.done && st.done() && (inReader() || !$("wordScreen").hidden))) && !document.querySelector(".lead, .sheet") && !markMode && !(faceLesson.step === 1 || faceLesson.step === 2);  // v154: her face lesson goes first
     rwLock.on = true; rwLock.here = here; rwLock.allow = t => (st.allow && st.allow(t)) || (st.click && rwIn(t, st.click)) || (st.on === "word" && rwIn(t, "#wordBack")); rwLock.see = st.see || null; document.querySelectorAll(".rwbright").forEach(n => n.classList.remove("rwbright")); if (st.bright) { const n = st.bright(); if (n) n.classList.add("rwbright"); }
     if (!here) { if (said === i) { said = -1; rwGlowOff(); } lineOff(); rwPaint(); return; }  // leaving pauses it (and closes her line); coming back picks up here
-    if (st.skip && st.skip()) return next();
+    if (said !== i && st.skip && st.skip()) return next();  // v187: only on the way in (a looping finger undoes what skip looks at)
     if (said !== i && !["rw_peek", "rw_open", "rw_word"].includes(st.k) && peekOn() && typeof unpick === "function") unpick();  // the peek closes once its steps are done
     // v154 (David: two of her faces stacked): while her peek bubble shows, her tour line lives inside it, never beside it
     if (said === i && peekOn() && $("peek").classList.contains("gpeek") && !document.querySelector("#peek .rwsaid")) { if (sayNow && sayNow._key === "rwalk") sayNow._done(true); said = -1; }
     if (said === i && !peekOn() && !document.querySelector(".gsays") && !document.querySelector(".rwsaid")) said = -1;  // her line went (a face tap, a handoff): say it again
     if (said !== i) { if (!heard) { strays(st); said = i; clicked = null; walkSay(esc(gLine(st.k, st.vars ? st.vars() : {})), meta());
       const pl = st.play || (st.press ? rwPress(st) : null);
-      if (pl) { rwRunOff(); const r = rwRunOff.r = { on: true }, s0 = st, ln = (gLine(st.k, st.vars ? st.vars() : {}) || "").length; setTimeout(() => { if (r.on && RW_STEPS[i] === s0) pl(r); }, st.wait || Math.min(5200, 1400 + ln * 28)); } } }
+      if (pl && !(rwRunOff.r && rwRunOff.r.st === st)) { rwRunOff(); const r = rwRunOff.r = { on: true, st }, s0 = st, ln = (gLine(st.k, st.vars ? st.vars() : {}) || "").length; setTimeout(() => { if (r.on && RW_STEPS[i] === s0) pl(r); }, st.wait || Math.min(5200, 1400 + ln * 28)); } } }
     const g = st.glow && st.glow(); if (g && rwList(g).length && !rwGlowing(g)) { rwGlowOff(); rwGlowOn(g); }
     rwPaint();
   };
