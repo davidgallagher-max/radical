@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v198
+
+- The strike line on a drawn title (我的貓) is only as long as the title.
+
 ## v197
 
 - Lesson quiz: her line sits above the green button instead of on it, and "Now the sound." is replaced by the result even when it was still typing.
