@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v210
+
+- No more "100 free words read today" veil (it hit day one, mid-story, and made her face say "That's the end"). The free 100-word tier was dropped with the hard wall: day one is free, then a plan is required.
+
 ## v209
 
 - A new story no longer opens slightly scrolled down when she speaks: her bubble never scrolls the reader (a leftover lesson/reading card in the page let it).

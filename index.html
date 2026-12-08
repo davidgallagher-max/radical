@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v209";
+const APP_VERSION = "v210";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5464,7 +5464,9 @@ const payTest = () => !!store.get("radical-pay-test", false) && !!store.get("rad
 const payOn = () => !!(payCfg && (payCfg.on || payTest() || SANDBOX) && PAY_RULE);  // v152: the Sandbox always tests the pay screens
 const trialOver = () => { const l = trialLeft(); return l == null ? rcGate() : l <= 0; };
 // The daily rule's reading allowance: past the trial, once today's words read reach FREE_READ, unread lines veil
-const readCapped = () => PAY_RULE === "daily" && payOn() && !unlocked() && trialOver() && ((store.get("radical-days", {})[localDay()] || {}).w || 0) >= FREE_READ;
+// v210 (David: "100 free words read today" on day one, mid-story): the free 100-word tier is gone (v184 hard wall: day one is
+// free, after it a plan is required), so reading is never veiled
+const readCapped = () => false && PAY_RULE === "daily" && payOn() && !unlocked() && trialOver() && ((store.get("radical-days", {})[localDay()] || {}).w || 0) >= FREE_READ;
 function capReader() {
   const r = $("reader"); if (!r) return false;
   const on = readCapped(); r.classList.toggle("capped", on);
