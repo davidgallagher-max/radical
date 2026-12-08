@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v202";
+const APP_VERSION = "v203";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -9584,7 +9584,7 @@ const cardTools = el("div", "cardtools"), cardBrush = btn("🖌\uFE0E", "revdel 
   cardRetry = btn("⟲", "revdel cardico cardretry", e => { e.stopPropagation(); if (cardTools._retry) cardTools._retry(); });
 cardBrush.setAttribute("aria-label", "Write it"); cardRetry.setAttribute("aria-label", "Front again: try it now");
 cardTools.append(cardBin, cardBrush, cardRetry);
-const toolsSide = (write, retry) => { cardTools._write = write; cardTools._retry = retry; cardBrush.hidden = !write; cardRetry.hidden = !retry; };
+const toolsSide = (write, retry) => { cardTools.querySelectorAll(".padreplay").forEach(x => x.remove()); cardTools._write = write; cardTools._retry = retry; cardBrush.hidden = !write; cardRetry.hidden = !retry; };
 toolsSide(null, null);
 new MutationObserver(() => {
   const box = $("revCard"), want = rq.length > 0 && !box.classList.contains("practicing");
@@ -10231,7 +10231,9 @@ function writeFront(w) {
       say("Watch how it's drawn."); if (guideOn() && box.querySelector(".cardcoach")) coach.innerHTML = lead.replace(/ · $/, "");
       const play1 = done => { const demo = svgFor(ch, false, true); demo.setAttribute("class", "inkover tracedemo"); demo.style.cssText = ink.style.cssText; pad.append(demo);
         animate(demo, ch, 1, () => setTimeout(() => { demo.remove(); done(); }, 450)); };
-      const rp = btn("↻ Replay", "padwatch padreplay", () => { if (rp.disabled) return; rp.disabled = true; play1(() => { rp.disabled = false; }); }); rp.disabled = true; wrap.append(rp);
+      // v203 (David): Replay is an icon in the card's corner tools, under the bin, not on the pad
+      cardTools.querySelectorAll(".padreplay").forEach(x => x.remove());
+      const rp = btn("↻", "revdel cardico padreplay", e => { e.stopPropagation(); if (rp.disabled || !box.isConnected) return; rp.disabled = true; play1(() => { rp.disabled = false; }); }); rp.setAttribute("aria-label", "Watch it drawn again"); rp.disabled = true; cardTools.insertBefore(rp, cardBrush);
       // v154 (David: had to tap Replay; the two plays ran unseen): the first play waits until the pad is on screen and
       // nothing covers the card (a sheet, a lead page, the app in the background), then a breath
       const ready = () => { if (!box.isConnected || revSide) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };

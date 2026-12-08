@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v203
+
+- New Write card (trace): ↻ Replay is an icon in the card's corner tools under the bin, not a button on the pad.
+
 ## v202
 
 - Lesson quiz: her line sits under the Next/Done button when there's room below it, else just above.
