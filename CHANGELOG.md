@@ -2,6 +2,10 @@
 
 
 
+## v226
+
+- Extra credit rounds offer Listen and Write cards only when that skill is in your learning focus (picked in setup or Settings).
+
 ## v225
 
 - Reading done: her bubble says one short line. When the whole daily list is done it is just "Daily goal done! Nice work, ...!" (no repeat of the lesson-end line she said on the end card, no second goal line).

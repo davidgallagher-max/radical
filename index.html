@@ -2579,7 +2579,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v225";
+const APP_VERSION = "v226";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -15478,8 +15478,9 @@ function roundItems(n) {
     // after a lesson story, the next story is a ready level story, or none (round 三 brings the next lesson)
     if (th && th.lesson) { const st = nextStarterStory(); if (st) items.push({ id: "next", zh: "新", t: "Read the next story", s: esc(conv(st.t)), row: { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `Starter ${st.deck} story` } }); }
     else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
-    if (today.length >= 3) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
-    if (tough.length) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
+    // v226 (David: "If somebody has not chosen listen, why would they show up at all?"): skill rounds only for skills in their focus
+    if (today.length >= 3 && goal.includes("listen")) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
+    if (tough.length && goal.includes("write")) items.push({ id: "write", zh: "寫", t: `Write your ${tough.length} toughest`, s: tough.map(w => conv(w.word)).join(" · "), ws: tough.map(w => w.word) });
     items.push({ id: "more10", zh: "十", t: "10 more flash cards", s: "" });
   } else {
     // v215 (David: "round 3 ... there should be lesson 2. And then read lesson 2."): on a course, once today's lesson is
@@ -15495,7 +15496,7 @@ function roundItems(n) {
     else if (beginnerish()) { const st = nextStarterStory(); if (st) items.push({ id: "read2", zh: "書", t: "Read a short story", s: esc(conv(st.t)), row: { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `Starter ${st.deck} story` } }); }
     else items.push({ id: "read2", zh: "書", t: `Read ${readGoal()} more words`, s: "I'll suggest a few" });
     items.push({ id: "more10b", zh: "十", t: "10 more flash cards", s: "" });
-    if (today.length >= 3) items.push({ id: "write2", zh: "寫", t: "Write 3 of today's words", s: "From memory", ws: shuffle(today.slice()).slice(0, 3).map(w => w.word) });
+    if (today.length >= 3 && goal.includes("write")) items.push({ id: "write2", zh: "寫", t: "Write 3 of today's words", s: "From memory", ws: shuffle(today.slice()).slice(0, 3).map(w => w.word) });
   }
   return items.slice(0, 3);
 }
