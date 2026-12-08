@@ -1,5 +1,11 @@
 # Changelog
 
+## v167
+
+- The pay screen fits on one phone screen: smaller mark and rows, a one-line note from her, Got a gift / I have a code / Restore purchases in one row, Not now visible at the bottom.
+- Her limit lines no longer say "plan" (that word is her daily plan): day one and day two say "Start your 14 free days", the trial end and reading cap say "Subscribe". Chips: "Start 14 free days ›" or "See prices ›".
+- On the daily list, a limit line goes into her own bubble (in place of her hello) instead of a second floating bubble with a second face.
+
 ## v166
 
 - Every tour has ‹ Previous beside Next. Going back sets the page up the way that step expects it (the reading tour reopens the peek, the sentence and so on), and the step waits for Next.

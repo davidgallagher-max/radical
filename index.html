@@ -253,13 +253,13 @@ p.busy{margin:-4px 4px 0}
 .gbub.gflash{animation:gflash 1s ease}@keyframes gflash{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px var(--gold2),0 0 18px var(--gold2)}}
 .sheet{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,#000 55%,transparent);display:grid;align-items:end;animation:fade .2s ease}
 .paycard .sheetcard{text-align:center;justify-items:center;position:relative}
-.paycard .sheetcard{padding-top:78px}
+.paycard .sheetcard{padding-top:16px;gap:7px}.paycard .paylead{font-size:.95rem}.paycard .paygl .gnmrow{display:none}.paycard h3{margin:0}.paycard .payopt{padding:9px 14px}.paycard .payopt.picked{padding:8px 13px}.paycard .planterms,.paycard .paykeeps{font-size:.8rem;margin:0}.paycard .paygl .gbub{padding:8px 12px;font-size:.95rem}.limsaid{border-top:0!important;padding-top:0!important;margin-top:0!important}.paylinks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px}.paylinks .linkbtn{font-size:.9rem}.paycard .payno{margin-top:2px}
 .paymeter{position:absolute;top:10px;right:12px;width:11em;padding:5px 9px;gap:2px;opacity:.85}.paymeter .amhead,.paymeter .amrow{font-size:.72rem}.paymeter .amhead{flex-direction:column;align-items:flex-start;gap:0}.paymeter .amhead span{font-size:.72rem}.paymeter .amlab{display:none}
 .paylead{font-size:1.05rem;margin:0}.payplans{display:grid;gap:8px;width:100%}.payopt{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;position:relative}.payopt b{font-weight:600}.payopt .pp{font-weight:600;color:var(--fg)}.payopt small{grid-column:1/-1;color:var(--muted);font-size:.85rem}.payopt.picked{border:2px solid var(--gold2);box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 30%,transparent);padding:11px 13px}.payopt.dim{opacity:.4}.payopt.mine{opacity:1;border-style:dashed}.payopt.mine::after{content:"Your plan";position:absolute;top:-9px;right:12px;background:var(--surface);color:var(--accent);font-size:.72rem;padding:0 6px}.payopt.mine.best::after{content:"Your plan"}.paythanks{margin:0}.planbox{display:grid;gap:4px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.planbox[hidden]{display:none}.planhead{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}.planlab{font-size:.92rem;color:var(--muted)}.planhead b{font-size:1.1rem}.planline{margin:0}.planbox .row{flex-wrap:wrap;margin-top:6px}.planbox a.btn{text-decoration:none}.giftlist{margin:6px 0 12px}.giftlab{margin:8px 0 4px;color:var(--muted);font-size:.92rem}.giftrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.95rem}.giftrow span{overflow-wrap:anywhere}.giftrow small{color:var(--muted);white-space:nowrap}.giftmail{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.95rem}.giftin{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}.payopt.best::after{content:attr(data-tag);position:absolute;top:-9px;right:12px;background:var(--surface);color:var(--gold2);font-size:.72rem;padding:0 6px}.payopt:disabled{opacity:.6}.payopt.picked:disabled,.payopt.mine:disabled{opacity:1}.payopt.dim:disabled{opacity:.35}.payfound{color:var(--gold2);margin:0}.paykeeps{margin:0}
 #reader.capped .line:not(.counted){filter:blur(5px);opacity:.45;pointer-events:none;user-select:none}
 .capnote{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px;border:1px solid var(--gold2);border-radius:12px;color:var(--fg)}.capnote span{color:var(--muted)}
 .tmeter{position:absolute;left:50%;top:42%;opacity:0;transform:translate(-50%,-40%);transition:opacity .6s,transform .6s;width:min(280px,86%);box-sizing:border-box}.tmeter.on{opacity:1;transform:translate(-50%,-50%)}.paycard .row{justify-content:center}
-.paymark{font:700 2.4rem/1 var(--zh,serif);color:var(--gold2);margin-bottom:2px}
+.paymark{font:700 1.8rem/1 var(--zh,serif);color:var(--gold2);margin:0}
 .aimeter{border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:6px;background:var(--surface);cursor:pointer;margin-bottom:12px}
 .aimeter.demo{cursor:default;margin:0}
 .amhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.92rem}.amhead span{color:var(--muted)}
@@ -2575,7 +2575,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v166";
+const APP_VERSION = "v167";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5341,7 +5341,7 @@ async function claude(payload, why) {
   if (cardOut && (r.status === 401 || data.signin)) throw new Error(data.error || "Sign in and I'll make this word's full card.");
   if (free && (r.status === 401 || data.signin)) { store.set("radical-free-ai", FREE_AI); signInSheet({ why }); throw new Error("Sign in first."); }
   // v61: the trial is over. v144: the card only for something you asked for, and only if the page agrees (day one is free)
-  if (r.status === 402 && data.pay) { if (!AUTO_AI.includes(payload.action) && !payFree("ai")) limitSay("lim_trial", {}, "See plans ›", () => payCard()); throw new Error(data.error); }
+  if (r.status === 402 && data.pay) { if (!AUTO_AI.includes(payload.action) && !payFree("ai")) limitSay("lim_trial", {}, "See prices ›", () => payCard()); throw new Error(data.error); }
   if (r.status === 429 && data.aiout) aiOutSheet(AUTO_AI.includes(payload.action), data.aiout);
   if (!r.ok) throw new Error(data.error || `Something went wrong (${r.status}).`);
   if (free && r.headers.get("x-vercel-cache") !== "HIT" && !r.headers.get("x-radical-stored")) store.set("radical-free-ai", store.get("radical-free-ai", 0) + 1);  // a shared answer costs nothing
@@ -5466,7 +5466,7 @@ function capReader() {
     if (old) old.remove();
     const n = el("div", "capnote", `<b>${FREE_READ} free words read today.</b><span>More tomorrow, or get Radical.</span>`);
     n.append(btn("Get Radical", "btn small", payCard)); first.before(n);
-    if (store.get("radical-cap-said", "") !== localDay()) { store.set("radical-cap-said", localDay()); setTimeout(() => limitSay("lim_cap", { n: num(FREE_READ) }, "See plans ›", () => payCard()), 600); }  // v151: she says it once a day
+    if (store.get("radical-cap-said", "") !== localDay()) { store.set("radical-cap-said", localDay()); setTimeout(() => limitSay("lim_cap", { n: num(FREE_READ) }, "See prices ›", () => payCard()), 600); }  // v151: she says it once a day
   }
   return true;
 }
@@ -5493,11 +5493,18 @@ function payFree(what) {
   return left == null ? !rcGate() : left > 0;
 }
 // The gate: true goes ahead; false shows the card (or nothing, for things the app does on its own)
-function payOk(what, quiet) { if (payFree(what)) return true; if (!quiet) limitSay(trialLeft() == null ? "lim_day2" : "lim_trial", {}, "See plans ›", () => payCard()); return false; }
+function payOk(what, quiet) { if (payFree(what)) return true; if (!quiet) limitSay(trialLeft() == null ? "lim_day2" : "lim_trial", {}, trialLeft() == null ? "Start 14 free days ›" : "See prices ›", () => payCard()); return false; }
 // v151 (David): at every limit she says one short line, with a chip that takes you there (sign in, or the plans) and back
 function limitSay(kind, vars, label, go) {
   if (document.getElementById("splash")) { setTimeout(() => limitSay(kind, vars, label, go), 1500); return; }  // v156: never over the start screen
   if (typeof guideOn !== "function" || !guideOn() || !todayReady || !setupDone()) { go(); return; }
+  // v167 (David: "two faces once again"): with her bubble already on screen (the daily list), the line goes into it
+  const host = typeof bubbleHost === "function" && bubbleHost();
+  if (host && host.querySelector(".gsay")) {
+    host.querySelectorAll(".limsaid,.limrow").forEach(n => n.remove()); host.querySelectorAll(".gsaid").forEach(n => n.remove());
+    const hi = host.querySelector(".gsay"), n = el("div", "gsaid limsaid"), row = chipRow([[label, go], ["Not now", null]], () => { n.remove(); row.remove(); hi.hidden = false; });
+    row.classList.add("limrow"); hi.after(n); hi.hidden = true; n.after(row); gType(n, esc(gLine(kind, vars))); feel("tap"); return;
+  }
   gsay(esc(gLine(kind, vars)), { key: "limit", noLast: true, chips: [[label, go], ["Not now", null]] });
 }
 // What the store says: Lifetime, or a live subscription (and whether it's still Apple's free trial)
@@ -5662,8 +5669,8 @@ function payCard0(opts = {}) {
     };
     plans.append(...rows.map(opt));
     // v138: the guide says the renewal plainly
-    if (todayReady && guideOn() && !opts.change && !ent.sub) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `${gNameHTML(g.key)}<span>${days} days free on Monthly or Yearly. Then it renews at that price unless you cancel. ${FREE_READ} words of reading a day stay free.</span>`)); card.append(gl); }
-    terms.innerHTML = `Subscriptions renew until you cancel in your ${ANDROID ? "Google Play" : "Apple"} account, at least a day before the renewal date. <a href="${EULA_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${WEB}/privacy" target="_blank" rel="noopener">Privacy</a>`;
+    if (todayReady && guideOn() && !opts.change && !ent.sub) { const g = guide(), gl = el("div", "glrow paygl"); gl.append(faceEl(g.key, "sm"), el("div", "gbub", `${gNameHTML(g.key)}<span>${days} days free on Monthly or Yearly, then it renews unless you cancel.</span>`)); card.append(gl); }
+    terms.innerHTML = `Renews until you cancel in your ${ANDROID ? "Google Play" : "Apple"} account, a day before renewal at the latest. <a href="${EULA_URL}" target="_blank" rel="noopener">Terms</a> · <a href="${WEB}/privacy" target="_blank" rel="noopener">Privacy</a>`;
     card.append(plans, terms);
     if (opts.change && /^radical_(month|year)$/.test(cur)) { const c = el("a", "linkbtn paycancel", "Cancel subscription"); c.href = SUBS_URL; c.target = "_blank"; c.rel = "noopener"; card.append(c); }
     // Local prices and Apple's free trial on the subscriptions, once the store answers
@@ -5675,14 +5682,16 @@ function payCard0(opts = {}) {
     }).catch(() => {});
   } else card.append(el("p", "note", "Get Radical in the Radical app. Signed in, it opens here too."));
   if (keeps) card.append(el("p", "note paykeeps", keeps));
-  card.append(btn("Not now", "btn ghost", close));
-  const rs = btn("Restore purchase", "linkbtn"); rs.onclick = async () => { rs.disabled = true; msg.textContent = "";
+  // v167 (David): everything fits one screen; the small links share one row, Not now last
+  const links = el("div", "paylinks"), no = btn("Not now", "btn ghost payno", close);
+  const rs = btn("Restore purchases", "linkbtn"); rs.onclick = async () => { rs.disabled = true; msg.textContent = "";
     try { const ok = await payRestore(); if (ok) { close(); gsay("Restored! Welcome back.", { ms: 3500 }); } else msg.textContent = session ? "No purchase found for this account." : "No purchase found. Sign in if you bought it on another device."; }
     catch (e) { msg.textContent = e.message || "That didn't work."; } rs.disabled = false; };
   // v144: signed out, a gift is waiting on the account: sign in with the email it went to and it opens
-  if (!session) { const gi = btn("Got a gift? Sign in", "linkbtn paycode"); gi.onclick = () => { close(); signInSheet({ why: "open your gift", then: () => payRefresh("check").then(() => { if (unlocked()) gsay("You have Radical. Enjoy!", { ms: 3500 }); }) }); }; card.append(gi); }
+  if (!session) { const gi = btn("Got a gift? Sign in", "linkbtn paycode"); gi.onclick = () => { close(); signInSheet({ why: "open your gift", then: () => payRefresh("check").then(() => { if (unlocked()) gsay("You have Radical. Enjoy!", { ms: 3500 }); }) }); }; links.append(gi); }
   const cd = btn("I have a code", "linkbtn paycode"); cd.onclick = async () => { cd.disabled = true; try { await payCode(close, msg); } finally { cd.disabled = false; } };
-  card.append(cd, rs, msg); sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
+  links.append(cd, rs);
+  card.append(links, msg, no); sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
   document.body.append(sheet);
 }
 // What you have now, as a product id: Lifetime, a live subscription, or the $0 trial while it runs ("" otherwise)
@@ -5753,9 +5762,9 @@ function payHeadsUp() {
   }
   if (unlocked()) return;
   const left = trialLeft();
-  if (left == null) { if (rcGate() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); limitSay("lim_day2", {}, "See plans ›", () => payCard()); } return; }
+  if (left == null) { if (rcGate() && store.get("radical-pay-asked", "") !== d && store.get("radical-first-day", d) !== d) { store.set("radical-pay-asked", d); limitSay("lim_day2", {}, "Start 14 free days ›", () => payCard()); } return; }
   if (left > 0 && left <= 2 && !store.get("radical-pay-warned", "")) { store.set("radical-pay-warned", d); gsay(`${left} day${left > 1 ? "s" : ""} left in your free trial.`, { ms: 6000 }); }
-  if (left === 0 && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); limitSay("lim_trial", {}, "See plans ›", () => payCard()); }
+  if (left === 0 && store.get("radical-pay-asked", "") !== d) { store.set("radical-pay-asked", d); limitSay("lim_trial", {}, "See prices ›", () => payCard()); }
 }
 // What you have (Settings, Account and Track)
 function payText() {
@@ -12538,10 +12547,10 @@ const LINES = {
       goalday: ["Daily goal done! Nice work, {name}!", "Daily goal done! I'm so proud of you, {name}!"],
       lim_free: ["That was your last free AI try. Sign in and I'll keep helping you."],
       lim_sign: ["To {why}, you'll need to sign in. It's quick, and I'll bring you right back here."],
-      lim_day0: ["That's day one done! From tomorrow, your daily list needs a plan. The first 14 days are free."],
-      lim_day2: ["Your free first day is over. Pick a plan to keep your daily list going. The first 14 days are free."],
-      lim_trial: ["Your 14 free days are over. Pick a plan to keep your daily list going."],
-      lim_cap: ["That's today's {n} free words. Pick a plan to keep reading."],
+      lim_day0: ["That's day one done! To keep going tomorrow, start your 14 free days."],
+      lim_day2: ["Your free first day is over. Start your 14 free days to keep studying with me."],
+      lim_trial: ["Your 14 free days are over. Subscribe to keep studying with me."],
+      lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],
       shortdone: ["Well read! {w} words today, and that counts. As you learn more words, you'll build up to {goal}."],
       lessonend: ["That's all you can read with the words you've learned so far. I recommend heading back to my daily list."],
@@ -12587,9 +12596,9 @@ const LINES = {
       goalday: ["Daily goal done! Well done, {name}!", "Daily goal done! Solid work, {name}!"],
       lim_free: ["That was your last free AI try. Sign in and I'll keep helping."],
       lim_sign: ["To {why}, please sign in. It's quick, and I'll bring you back here."],
-      lim_day0: ["Day one is done! To continue tomorrow, choose a plan."],
-      lim_trial: ["Your 14 free days are over. Please choose a plan to keep your daily list going."],
-      lim_cap: ["That's today's {n} free words. Choose a plan to keep reading."],
+      lim_day0: ["Day one is done! To continue tomorrow, start your 14 free days."],
+      lim_trial: ["Your 14 free days are over. Please subscribe to keep studying with me."],
+      lim_cap: ["That's today's {n} free words. Please subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],
       shortdone: ["Well read! {w} words today, and that counts. As you learn more words, you'll build up to {goal}."],
       lessonend: ["That's all you can read with the words you've learned so far. I recommend going back to the daily list."],
@@ -12635,9 +12644,9 @@ const LINES = {
       goalday: ["Daily goal done! Nice work, {name}!", "Daily goal done! Look at you, {name}!"],
       lim_free: ["That was your last free AI try. Sign in and I'll keep going for you."],
       lim_sign: ["To {why}, you'll need to sign in. Quick, and I'll zip you right back."],
-      lim_day0: ["Day one, done! Want tomorrow too? Pick a plan."],
-      lim_trial: ["Your 14 free days are over. Pick a plan and we'll keep your daily list going."],
-      lim_cap: ["That's today's {n} free words. Pick a plan to keep reading."],
+      lim_day0: ["Day one, done! Want tomorrow too? Start your 14 free days."],
+      lim_trial: ["Your 14 free days are over. Subscribe and we'll keep going."],
+      lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],
       shortdone: ["Well read! {w} words today, and that counts. As you learn more words, you'll build up to {goal}."],
       lessonend: ["That's all you can read with the words you know so far. I'd head back to my daily list."],
@@ -12678,14 +12687,14 @@ const LINES = {
       rate2: ["Tap a rating below for the next card!"],
       trace: ["First, watch how it's drawn! Then trace over it!"],
       traced: ["Nice tracing! Tomorrow you write it from memory!"],
-      strokeorder: ["Chinese has set rules for stroke order! The basics are in Mandarin basics, but mostly it becomes feel."],
+      lim_cap: ["That's today's {n} free words! Subscribe to keep reading!"],
       wheels: ["Strokes are training wheels! Peek all you like. Draw with them on and you're graded, but it won't count toward Mastered. Switch them off before you draw and it counts all the way!"],
       goalday: ["Daily goal done! Nice work, {name}!", "Daily goal done! Huge, {name}!"],
       lim_free: ["That was your last free AI try! Sign in and I'll keep going!"],
       lim_sign: ["To {why}, sign in! It's quick, and I'll bring you right back!"],
-      lim_day0: ["Day one done! Want to keep going tomorrow? Pick a plan!"],
-      lim_trial: ["Your 14 free days are over! Pick a plan and let's keep your daily list rolling!"],
-      lim_cap: ["That's today's {n} free words! Pick a plan to keep reading!"],
+      lim_day0: ["Day one done! Want to keep going tomorrow? Start your 14 free days!"],
+      lim_trial: ["Your 14 free days are over! Subscribe and let's keep rolling!"],
+      lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short! Finish it and today's reading counts!"],
       shortdone: ["Well read! {w} words today, and that counts! As you learn more words, you'll build up to {goal}!"],
       lessonend: ["That's all you can read with the words you know so far! I'd head back to my daily list."],
@@ -15485,7 +15494,7 @@ function planDoneOnce() {
   const days = store.get("radical-days", {}); days[d] = { ...(days[d] || {}), p: 1 }; store.set("radical-days", days);  // v140: the day's goal (her plan) is met
   celebrateSoon(null);  // v151 (David): one moment, nothing to tap through
   const first = store.get("radical-first-day", d);
-  if (first === d && payOn() && !unlocked() && rcGate()) setTimeout(() => { if (!document.querySelector(".sheet") && $("reviewScreen").hidden) limitSay("lim_day0", {}, "See plans ›", () => payCard({ day0: true })); }, 4200);
+  if (first === d && payOn() && !unlocked() && rcGate()) setTimeout(() => { if (!document.querySelector(".sheet") && $("reviewScreen").hidden) limitSay("lim_day0", {}, "Start 14 free days ›", () => payCard({ day0: true })); }, 4200);
 }
 // Something changed (a card, a line read, a page added): repaint Today or the dock, and catch the plan finishing
 function planChanged(reset) {
