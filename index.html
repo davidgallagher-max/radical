@@ -216,15 +216,8 @@ p.busy{margin:-4px 4px 0}
 @keyframes fillup{from{transform:scaleX(.04)}to{transform:scaleX(.94)}}
 @keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .simpnote{font-size:.92rem;color:var(--muted);margin:0 0 2px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
-/* Sparks: three slow looping paths so neighbouring characters don't move alike. */
-.spark{animation:drift1 12s ease-in-out infinite}
-.spark.p2{animation-name:drift2}.spark.p3{animation-name:drift3}
-@keyframes drift1{0%,100%{transform:translate(-280px,-240px)}30%{transform:translate(200px,-160px)}60%{transform:translate(240px,230px)}80%{transform:translate(-150px,180px)}}
-@keyframes drift2{0%,100%{transform:translate(260px,-220px)}35%{transform:translate(-200px,40px)}70%{transform:translate(120px,260px)}}
-@keyframes drift3{0%,100%{transform:translate(-60px,280px)}25%{transform:translate(-280px,-120px)}55%{transform:translate(160px,-260px)}80%{transform:translate(280px,120px)}}
 .nolight .lacq,.nolight .sheen{display:none}
 .nolight .lit3d{filter:none!important}
-@media (prefers-reduced-motion:reduce){.spark{animation:none;display:none}}
 .mini{display:grid;gap:6px}
 .minibar{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0}
 .minibar>*{flex:none}
@@ -256,7 +249,6 @@ p.busy{margin:-4px 4px 0}
 .paycard .sheetcard{padding-top:16px;gap:7px}.paycard .paylead{font-size:.95rem}.paycard .paygl .gnmrow{display:none}.paycard h3{margin:0}.paycard .payopt{padding:9px 14px}.paycard .payopt.picked{padding:8px 13px}.paycard .planterms,.paycard .paykeeps{font-size:.8rem;margin:0}.paycard .paygl .gbub{padding:8px 12px;font-size:.95rem}.limsaid{border-top:0!important;padding-top:0!important;margin-top:0!important}.paylinks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px}.paylinks .linkbtn{font-size:.9rem}.paycard .payno{margin-top:2px}
 .paymeter{position:absolute;top:10px;right:12px;width:11em;padding:5px 9px;gap:2px;opacity:.85}.paymeter .amhead,.paymeter .amrow{font-size:.72rem}.paymeter .amhead{flex-direction:column;align-items:flex-start;gap:0}.paymeter .amhead span{font-size:.72rem}.paymeter .amlab{display:none}
 .paylead{font-size:1.05rem;margin:0}.payplans{display:grid;gap:8px;width:100%}.payopt{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;position:relative}.payopt b{font-weight:600}.payopt .pp{font-weight:600;color:var(--fg)}.payopt small{grid-column:1/-1;color:var(--muted);font-size:.85rem}.payopt.picked{border:2px solid var(--gold2);box-shadow:0 0 12px color-mix(in srgb,var(--gold2) 30%,transparent);padding:11px 13px}.payopt.dim{opacity:.4}.payopt.mine{opacity:1;border-style:dashed}.payopt.mine::after{content:"Your plan";position:absolute;top:-9px;right:12px;background:var(--surface);color:var(--accent);font-size:.72rem;padding:0 6px}.payopt.mine.best::after{content:"Your plan"}.paythanks{margin:0}.planbox{display:grid;gap:4px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.planbox[hidden]{display:none}.planhead{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}.planlab{font-size:.92rem;color:var(--muted)}.planhead b{font-size:1.1rem}.planline{margin:0}.planbox .row{flex-wrap:wrap;margin-top:6px}.planbox a.btn{text-decoration:none}.giftlist{margin:6px 0 12px}.giftlab{margin:8px 0 4px;color:var(--muted);font-size:.92rem}.giftrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.95rem}.giftrow span{overflow-wrap:anywhere}.giftrow small{color:var(--muted);white-space:nowrap}.giftmail{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.95rem}.giftin{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}.payopt.best::after{content:attr(data-tag);position:absolute;top:-9px;right:12px;background:var(--surface);color:var(--gold2);font-size:.72rem;padding:0 6px}.payopt:disabled{opacity:.6}.payopt.picked:disabled,.payopt.mine:disabled{opacity:1}.payopt.dim:disabled{opacity:.35}.payfound{color:var(--gold2);margin:0}.paykeeps{margin:0}
-#reader.capped .line:not(.counted){filter:blur(5px);opacity:.45;pointer-events:none;user-select:none}
 .capnote{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px;border:1px solid var(--gold2);border-radius:12px;color:var(--fg)}.capnote span{color:var(--muted)}
 .tmeter{position:absolute;left:50%;top:42%;opacity:0;transform:translate(-50%,-40%);transition:opacity .6s,transform .6s;width:min(280px,86%);box-sizing:border-box}.tmeter.on{opacity:1;transform:translate(-50%,-50%)}.paycard .row{justify-content:center}
 .paymark{font:700 1.8rem/1 var(--zh,serif);color:var(--gold2);margin:0}
@@ -1026,7 +1018,6 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 .pathsteps .now{color:var(--accent);font-weight:700}.pathsteps .done{opacity:.6}.pathsteps .done::after{content:" ✓"}
 .pathgo{font-weight:700;min-height:50px}.pathpick{justify-self:center}.pathdone{margin:0;text-align:center;font-weight:600}
 .pathgo.startglow{animation:startglow 2.4s ease-in-out 3}
-#wordsScreen.pathonly #revStrip,#wordsScreen.pathonly #wordAddPanel,#wordsScreen.pathonly #listHead,#wordsScreen.pathonly .lookrow,#wordsScreen.pathonly #wordList,#wordsScreen.pathonly .exportrow{display:none}
 .pathcard{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}
 .pathcard .revchars{width:100%}
 .pathpy{margin:0;font-size:1.35rem;display:flex;align-items:center;gap:8px;justify-content:center}.pathmean{margin:0;font-size:1.1rem;font-weight:600}
@@ -1038,7 +1029,6 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 .qopt:disabled{cursor:default}.qopt.ok .tc1,.qopt.ok .tc2,.qopt.ok .tc3,.qopt.ok .tc4,.qopt.ok .tc5{color:inherit}
 .pathok{font-family:var(--font-brand);font-size:1.35rem;font-weight:800;margin:24px 0 6px}
 .pathbar{display:flex;gap:8px;padding:12px 0 calc(var(--bot,0px) + 12px)}.pathbar .btn.wide{flex:1}.pathbar:empty{display:none}
-#pathRead{display:grid;gap:8px;margin:18px 0 8px}#pathRead .note{text-align:center;margin:0}
 .pathsheet .pathlv{margin:8px 0 0;font-weight:700}.pathsheet .lvrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .tonenotes:empty{display:none}.tonenote{font-size:.92rem;color:var(--muted);margin:6px 2px 0}
 .sndtip{display:grid;gap:6px;margin-top:8px}.sndline .saybtn{vertical-align:middle;margin-right:6px}.sndtip b{margin-right:6px}
@@ -2049,7 +2039,6 @@ rect.tbar.sel{fill:var(--gold2)}
     </div>
     <div class="docbar texthead" id="textHead" hidden><div class="doctitle" id="textTitle"></div></div>
       <section class="reader nopy" id="reader" aria-label="Your text, drawn"></section>
-      <div id="pathRead" hidden></div>
     </div>
   </div>
   <div class="peek" id="peek" hidden role="status" aria-live="polite"></div>
@@ -2064,7 +2053,6 @@ rect.tbar.sel{fill:var(--gold2)}
       <button type="button" class="iconbtn menubtn" aria-label="Menu" aria-haspopup="true"></button>
     </header>
     <h3 class="sec tabsec"><span lang="zh">練</span>Practice</h3>
-    <div id="pathBox"></div>
     <div id="revStrip"></div>
     <details class="tpanel addbox" id="wordAddPanel">
       <summary class="addsum"><span class="plus" aria-hidden="true">＋</span>Add words</summary>
@@ -2579,7 +2567,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v228";
+const APP_VERSION = "v229";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2945,7 +2933,6 @@ function payLine(line, upTo) {
 function voicePay(line, upTo) {
   if (tourRead) return;
   if (!line || line._counted || !line.isConnected || !line.closest("#reader")) return;
-  if (capReader()) { if (reading) stopReading(); return; }
   if (readBefore(line)) { markCounted(line); return; }
   partOf(line);
   const H = innerHeight, bar = $("readBar"), tb = $("tabbar"); let top = 0, bottom = H;
@@ -2962,7 +2949,6 @@ function voicePay(line, upTo) {
 function countLine(line) {  // the whole line at once (v126: read aloud uses voicePay instead)
   if (tourRead) return;
   if (!line || line._counted || !line.isConnected) return;
-  if (capReader()) { if (reading) stopReading(); return; }
   if (readBefore(line)) { markCounted(line); return; }
   payLine(line, Infinity);
 }
@@ -3003,7 +2989,6 @@ setInterval(() => {
   if (gap > 3000 && gap < 1e12) { readAway(); return; }
   if (document.hidden || $("readScreen").hidden) { readBank = 0; readTop = null; readArm.on = false; readArm.shown = Date.now(); readArm.paid = 0; return; }
   const lines = [...document.querySelectorAll("#reader .line")].filter(l => !l._counted);
-  if (capReader()) { readBank = 0; return; }  // v61: today's free reading is used up
   const k0 = (document.querySelector("#reader .line") || {})._text || "";
   if (k0 !== readArm.key) { readArm.key = k0; readArm.on = false; readArm.shown = Date.now(); readArm.paid = 0; }  // a new text (or page) waits for a touch
   // v191 (David: on a reread the ticks raced in after a touch): lines read this month get their ticks at once
@@ -3820,10 +3805,8 @@ function addLight(svg, d) {
 // the bottom right) and a soft spark that drifts over its strokes. CSS animations clipped to the strokes, all local
 // to each character (no shared gradients), so Safari is happy and no script runs per frame.
 let glintN = 0;
-function lightReader(reader, calm) {  // calm: the lit finish without the drifting spark (small panels on cards)
+function lightReader(reader) {  // the still lacquer finish (the drifting spark was removed in v229)
   if (noColor(palette)) return;
-  const th = PALETTES[palette] || PALETTES.scholar, iris = th.sheen === "iris", c = th.sheen && !iris ? th.sheen : "#fff";
-  const still = calm || !movingLight || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box = reader.getBoundingClientRect(); if (!box.width) return;
   reader.querySelectorAll(".cell svg").forEach(svg => {
     if (svg.querySelector(".lacq")) return;
@@ -3831,16 +3814,9 @@ function lightReader(reader, calm) {  // calm: the lit finish without the drifti
     const n = ++glintN;
     const paths = d.s.map(p => `<path transform="scale(1,-1) translate(0,-900)" d="${p}"/>`).join("");  // clipPath can't hold a <g>
     const plain = d.s.map(p => `<path d="${p}"/>`).join(""), fx = labFx(), B = Math.round(30 * fx.relief), o = (v, k) => +(v * k).toFixed(3);
-    // A soft spark of light that drifts slowly over the strokes, each character on its own path and timing,
-    // so the page shimmers rather than sweeps; the drift never stops.
-    const spark = iris
-      ? `<stop offset="0" stop-color="#fff" stop-opacity="${o(.6, fx.spark)}"/><stop offset=".25" stop-color="#9BF6FF" stop-opacity="${o(.45, fx.spark)}"/><stop offset=".55" stop-color="#FFB3E6" stop-opacity="${o(.3, fx.spark)}"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/>`
-      : `<stop offset="0" stop-color="${c}" stop-opacity="${o(.6, fx.spark)}"/><stop offset=".22" stop-color="${c}" stop-opacity="${o(.45, fx.spark)}"/><stop offset=".55" stop-color="${c}" stop-opacity="${o(.22, fx.spark)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/>`;
-    const dur = (9 + Math.random() * 7).toFixed(1), delay = (-Math.random() * 16).toFixed(1), path = 1 + (n % 3);
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "lacq");
     g.innerHTML = `<defs><clipPath id="gc${n}">${paths}</clipPath>`
       + `<linearGradient id="gl${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${o(.16, fx.highlight)}"/><stop offset=".38" stop-color="#fff" stop-opacity="${o(.04, fx.highlight)}"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${o(.42, fx.relief)}"/></linearGradient>`
-      + `<radialGradient id="gs${n}">${spark}</radialGradient>`
       // Bevel: a thin lit edge inside each stroke's top-left and a shaded edge inside its bottom-right, so the
       // strokes read as raised. Each edge is the stroke minus a copy of itself nudged the other way.
       + `<mask id="mh${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><g transform="scale(1,-1) translate(0,-900)" fill="#fff">${plain}</g><g transform="translate(${B},${B}) scale(1,-1) translate(0,-900)" fill="#000">${plain}</g></mask>`
@@ -3848,16 +3824,12 @@ function lightReader(reader, calm) {  // calm: the lit finish without the drifti
       + `<rect width="1024" height="1024" fill="#000" opacity="${o(.5, Math.min(fx.relief, 2))}" mask="url(#md${n})"/>`
       + `<g clip-path="url(#gc${n})"><rect width="1024" height="1024" fill="url(#gl${n})"/>`
       + `<rect width="1024" height="1024" fill="#fff" opacity="${o(.3, fx.highlight)}" mask="url(#mh${n})"/>`
-      + (still ? "" : `<g class="spark p${path}" style="animation-duration:${dur}s;animation-delay:${delay}s"><circle cx="512" cy="512" r="${Math.round(300 * (.6 + .4 * fx.spark))}" fill="url(#gs${n})"/></g>`)
       + `</g>`;
     svg.append(g);
   });
 }
 let lightRunning = false;
 let lastTick = 0;
-// The drifting spark in reading text is off unless chosen in Settings: across a page of text it pulled the eye
-// away from the characters (and flickered on cards). The big single characters keep their slow moving light.
-const movingLight = false;  // reading text is always still (v35): the drifting spark was a dead end; big characters keep their light
 function lightTick(now) {
   lightRunning = true;
   // Battery: the lighting filter is costly to redraw, so the light moves about 15 times a second (plenty for a slow
@@ -4018,7 +3990,6 @@ function setTab(id) {
     if (rq && rq.length && $("revCard").childElementCount) { go("reviewScreen"); kbFit(); } else resumeSession();
     return;
   }
-  if (id === "wordsScreen" && tab !== "wordsScreen") pathSelf = false;  // v136: Study on my own lasts one visit
   tab = id; stack.length = 0; endSession(); showOnly(id); if (id === "wordsScreen") renderWords(); if (id === "trackScreen") renderTrack();
 }
 // Pages that can be opened from the menu (their Back always says "‹ Back").
@@ -4085,7 +4056,7 @@ async function render() {
   if (!Object.keys(cache).length) reader.innerHTML = '<p class="loading">Drawing…</p>';
   await ensure(text);
   if (token !== renderToken) return;
-  nameHint = hintNames(text); paintTextHead(); paintPathRead();
+  nameHint = hintNames(text); paintTextHead();
   reader.innerHTML = ""; unpick(); if (reading) stopReading();  // new text on screen: the voice stops with it
   if (!text.trim()) {
     $("addPanel").open = true; reader.innerHTML = '<p class="note">Add Chinese text above, or try Explore.</p>';
@@ -4317,7 +4288,7 @@ function readerTap(group, tok, lineText, cell) {
   if (line.closest("#reader") && !tourRead) {
     const gc = [...group.querySelectorAll(".cell")], lastC = gc[gc.length - 1] || cell;
     readCap = { line, cell: lastC, at: hanIn((line._text || "").slice(0, (lastC._at || 0) + [...(lastC._ch || "")].join("").length)), t: Date.now(), open: true };
-    if (!capReader()) tapCredit(line, readCap.at);
+    tapCredit(line, readCap.at);
   }
   if (picked && picked.line === line && i >= picked.a && i <= picked.b) { picked.open(); return; }  // second tap opens
   const gc = [...group.querySelectorAll(".cell")];
@@ -5445,7 +5416,7 @@ async function signIn(email, code) {
 const PAY_RULE = "daily", PAY_WORDS = 50, FREE_READ = 100;
 const PAY_LOCKS = { daily: ["cards", "ai", "add"], reading: ["cards", "ai", "add"], teaser: ["read", "explore", "cards", "ai", "add"], words: [] };
 const DEMO_AI = { allow: { kind: "paid", base: 2.5, day: .5 }, meter: { chg: .38, dchg: .02 } };  // the still meter on the tour and the card
-const AUTO_AI = ["card", "topics", "rate", "wordset", "example", "title", "book", "bookorder", "guideline", "blurb"];  // calls the app makes on its own: no card or sheet for them
+const AUTO_AI = ["card", "topics", "rate", "wordset", "example", "title", "book", "bookorder", "blurb"];  // calls the app makes on its own: no card or sheet for them
 // v96: on Android the store is Google Play: its subscriptions page, its terms, its refunds
 const STORE = ANDROID ? "Google Play" : "Apple";
 const SUBS_URL = ANDROID ? "https://play.google.com/store/account/subscriptions?package=com.upslopelabs.radical" : "https://apps.apple.com/account/subscriptions";
@@ -5467,21 +5438,6 @@ const trialOver = () => { const l = trialLeft(); return l == null ? rcGate() : l
 // The daily rule's reading allowance: past the trial, once today's words read reach FREE_READ, unread lines veil
 // v210 (David: "100 free words read today" on day one, mid-story): the free 100-word tier is gone (v184 hard wall: day one is
 // free, after it a plan is required), so reading is never veiled
-const readCapped = () => false && PAY_RULE === "daily" && payOn() && !unlocked() && trialOver() && ((store.get("radical-days", {})[localDay()] || {}).w || 0) >= FREE_READ;
-function capReader() {
-  const r = $("reader"); if (!r) return false;
-  const on = readCapped(); r.classList.toggle("capped", on);
-  const old = r.querySelector(".capnote");
-  if (!on) { if (old) old.remove(); return false; }
-  const first = r.querySelector(".line:not(.counted)");
-  if (first && (!old || old.nextElementSibling !== first)) {
-    if (old) old.remove();
-    const n = el("div", "capnote", `<b>${FREE_READ} free words read today.</b><span>More tomorrow, or get Radical.</span>`);
-    n.append(btn("Get Radical", "btn small", payCard)); first.before(n);
-    if (store.get("radical-cap-said", "") !== localDay()) { store.set("radical-cap-said", localDay()); setTimeout(() => limitSay("lim_cap", { n: num(FREE_READ) }, "See prices ›", () => payCard()), 600); }  // v151: she says it once a day
-  }
-  return true;
-}
 const earlierDay = (a, b) => !a ? b || "" : !b ? a : a < b ? a : b;
 const subLive = s => !!(s && s.product && (!s.until || +s.until > Date.now()));
 function setEnt(e) {
@@ -5637,7 +5593,7 @@ function payWall() {
   document.querySelector(".sheet.paycard")?.remove();
   signInSheet({ wall: true, why: "keep going", then: () => setTimeout(payWall, 400) });
 }
-setInterval(payWall, 3000);  // cheap check: a plan bought or a sign-in elsewhere ends it, and nothing gets past it
+setInterval(() => { if (!document.hidden) payWall(); }, 3000);  // v229: idle while the app is in the background  // cheap check: a plan bought or a sign-in elsewhere ends it, and nothing gets past it
 // v144: before the card, ask the account (a gift or a purchase on another device may have landed); someone who has
 // Radical never sees it
 function payCard(opts = {}) {
@@ -6955,7 +6911,7 @@ function paintReadGoal() {
   ring.closest("button").setAttribute("aria-label", `Read: ${left ? `${num(left)} words to go today` : "reading goal met"}`);
   const shown = left;  // v151 (David): the exact number, the same count her line uses (was rounded up to 5)
   // v58: once the target is met the line stays and counts up: today's words read
-  document.querySelectorAll("#readScreen .togo").forEach(x => { x.hidden = false; x.classList.toggle("met", !left); x.textContent = typeof readCapped === "function" && readCapped() ? `${FREE_READ} free words read` : left ? `${num(shown)} words to go` : `${num(w)} words read`; });
+  document.querySelectorAll("#readScreen .togo").forEach(x => { x.hidden = false; x.classList.toggle("met", !left); x.textContent = left ? `${num(shown)} words to go` : `${num(w)} words read`; });
 }
 // v57: the ring swells and settles, and a dozen gold sparks fly off its rim. v60: slower (about 5 seconds), with
 // three soft rising notes (quieter than Mastered's sweep).
@@ -8329,7 +8285,6 @@ function baseTip(pill) {
   setTimeout(gone, 3000); addEventListener("scroll", gone, { capture: true, once: true });
 }
 function renderStrip(sizes) {
-  paintPath();
   const strip = $("revStrip"); strip.innerHTML = "";
   // No words yet: Word Sets takes this spot (there's nothing to practice).
   if (!myWords.length) {
@@ -9646,7 +9601,6 @@ let lastSet = null;  // the settings of the session that's running, for "Another
 async function openReviewWith(ws, run = null) {
   tourCard.on = ws.length > 0 && ws.every(w => w._tour);  // v154: a tour card's finish goes back to Show me around
   if (!payOk("cards")) return;
-  pathRun = run;
   noListen = false; lastSet = null; curHow = revHow; rq = ws.slice(); if (!tourCard.on) for (let i = rq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rq[i], rq[j]] = [rq[j], rq[i]]; }
   assignModes(rq, curHow); listenFirst(rq); drecNote.at = Date.now();
   rDone = 0; revHist = []; rScore = newScore(); scoreShown = null; go("reviewScreen");
@@ -9656,7 +9610,7 @@ async function openReviewWith(ws, run = null) {
 async function openReview(mode = "today", count = "all", again) {
   tourCard.on = false;
   if (!payOk("cards")) return;
-  curHow = revHow; if (!again) noListen = false; pathRun = null;
+  curHow = revHow; if (!again) noListen = false;
   lastSet = { mode, count }; stampUsed(); rq = buildQueue(mode, count, curHow); if (mode === "today") { lockToday(rq); listenFirst(rq); } drecNote.at = Date.now(); rDone = 0; revHist = []; rScore = newScore(); scoreShown = null;
   if (!again) { go("reviewScreen"); } else $("reviewScreen").scrollTop = 0;
   await ensure(rq.map(w => w.word + conv(w.word)).join(""));
@@ -9876,17 +9830,9 @@ function showFront() {
     const todayDone = lastSet && lastSet.mode === "today" && !todayList(modesOf(curHow)).length;
     const more = todayDone ? Math.min(10, pool("learning", curHow).length) : lastSet ? buildQueue(lastSet.mode, lastSet.count, curHow).length : 0;
     if (todayDone) fin.querySelector("h3").textContent = "Done for today";
-    // v136: a lesson's cards end with the lesson's pair: Continue (the next lesson) and Study on my own
-    if (pathRun) {
-      const id = pathRun, p = pathNow(); pathRun = null;
-      if (!ended && p && p.at === id && p.step === "cards") pathAdvance(id, "cards");
-      if (missed.length) acts.append(btn(`Go over the ones you missed (${missed.length})`, "btn ghost wide", () => { history.back(); setTimeout(() => openLook(missed), 60); }));
-      acts.append(...pathPair().children);
-    } else {
     if (more) { const s0 = todayDone ? { mode: "learning", count: 10 } : lastSet; acts.append(btn(todayDone ? `${more} more` : `Another ${more}`, "btn wide", () => { revHow = curHow; openReview(s0.mode, s0.count, true); })); }
     if (missed.length) acts.append(btn(`Go over the ones you missed (${missed.length})`, "btn ghost wide", () => { history.back(); setTimeout(() => openLook(missed), 60); }));
     acts.append(btn("Done", more ? "btn ghost wide" : "btn wide", () => history.back()));
-    }
     if (todayReady) todayFinish(ended, acts, fin, missed);  // v138: a session from Today ends with Back to the guide
     fin.append(acts); box.append(fin); if (todayReady) paintDock();
     if (performance.now() - (cardsDone.at || -1e9) > 3000) play("reward"); setTimeout(() => checkMilestones(true, MILESTONES.map(m => m[0]).filter(k => k !== "rw")), 1800);
@@ -10109,7 +10055,7 @@ document.addEventListener("focusin", e => { const t = e.target; if (!t || t.tagN
 document.addEventListener("focusout", () => setTimeout(kbFit, 60));
 // The keyboard can close without an event we hear (iPhone's ⌄): while typing is on, look again now and then, so the
 // title, score and bar come back.
-setInterval(() => { if ($("reviewScreen").classList.contains("typing")) kbFit(); }, 700);
+setInterval(() => { if (!document.hidden && $("reviewScreen").classList.contains("typing")) kbFit(); }, 700);
 // Tapping the card anywhere outside a text box or button closes the keyboard.
 $("reviewScreen").addEventListener("pointerdown", e => {
   const a = document.activeElement;
@@ -11473,8 +11419,7 @@ async function paintStories() {
 // with the settings), at "done" after 5-10. Change lesson jumps anywhere.
 var PATH_KEY = "radical-path", PATH_STEPS = ["meet", "quiz", "story", "cards"], STEP_NAME = { meet: "Meet", quiz: "Quiz", story: "Story", cards: "Cards" };
 var LESSONS = []; for (let d = 1; d <= 5; d++) for (let n = 1; n <= 10; n++) LESSONS.push(`${d}-${n}`);
-var pathSelf = false, pathRun = null;
-var lessonLoad = null, pathReadId = null, pathReadText = null;
+var lessonLoad = null;
 var pathNow = () => { const p = store.get(PATH_KEY, null); return p && (p.at === "done" || LESSONS.includes(p.at)) ? { at: p.at, step: PATH_STEPS.includes(p.step) ? p.step : "meet" } : null; };
 var setPath = p => store.set(PATH_KEY, p ? { at: p.at, step: p.step || "meet" } : null);
 var lessonName = id => { const [d, n] = id.split("-"); return `Level ${d} · Lesson ${n}`; };
@@ -11496,69 +11441,13 @@ function lessonWords(es) {
   if (added) saveWords();
   return ws;
 }
-function pathAdvance(id, step) {
-  const k = PATH_STEPS.indexOf(step);
-  if (k < PATH_STEPS.length - 1) setPath({ at: id, step: PATH_STEPS[k + 1] });
-  else setPath({ at: LESSONS[LESSONS.indexOf(id) + 1] || "done", step: "meet" });
-}
-var pathDid = (id, step) => { const p = pathNow(); if (p && p.at === id && p.step === step) pathAdvance(id, step); };
-// Guided study is hidden for now (David, Nov 26): the code and lessons stay; set PATH_ON to true to bring it back.
-var PATH_ON = false;
-function paintPath() {
-  const host = $("pathBox"); if (!host) return;
-  host.hidden = !PATH_ON;
-  if (!PATH_ON) { host.replaceChildren(); $("wordsScreen").classList.remove("pathonly"); return; }
-  const p = pathNow(); host.replaceChildren(pathBox(p));
-  $("wordsScreen").classList.toggle("pathonly", !!p && p.at !== "done" && !pathSelf);
-}
-function pathBox(p) {
-  const box = el("div", "pathbox");
-  if (!p) { box.classList.add("off"); box.append(btn("Guided study ›", "linkbtn pathstart", pathPick)); return box; }
-  if (p.at === "done") { box.append(el("p", "pathdone", "All 50 lessons done."), btn("Change lesson", "linkbtn pathpick", pathPick)); return box; }
-  const i = PATH_STEPS.indexOf(p.step);
-  box.append(el("div", "pathhead", `<span class="pathlab">Guided study</span><b>${lessonName(p.at)}</b>`),
-    el("div", "pathsteps", PATH_STEPS.map((s, k) => `<span class="${k < i ? "done" : k === i ? "now" : ""}">${STEP_NAME[s]}</span>`).join("")));
-  box.append(btn(`Continue · ${STEP_NAME[p.step]}`, "btn wide pathgo" + (store.get("radical-start-glow", false) ? " startglow" : ""), () => { store.set("radical-start-glow", false); pathStep(); }));
-  if (!pathSelf) box.append(btn("Study on my own", "btn outl wide pathself", () => { pathSelf = true; renderWords(); requestAnimationFrame(() => $("revStrip").scrollIntoView({ behavior: "smooth", block: "start" })); }));
-  box.append(btn("Change lesson", "linkbtn pathpick", pathPick));
-  return box;
-}
-// The pair at the end of every step.
-function pathPair() {
-  const n = pathNow(), box = el("div", "finacts pathpair");
-  if (n && n.at !== "done") box.append(btn(`Continue · ${n.step === "meet" ? `Lesson ${n.at}` : STEP_NAME[n.step]}`, "btn wide", () => {
-    if (n.step !== "story" && stack[stack.length - 1] === "pathScreen") pathStep();
-    else if (stack.length) { history.back(); setTimeout(pathStep, 80); } else pathStep();
-  }));
-  else if (n) box.append(el("p", "pathdone", "All 50 lessons done."));
-  box.append(btn("Study on my own", "btn outl wide", pathOwn));
-  return box;
-}
-function pathOwn() {
-  const via = stack.length; if (via) history.back();
-  setTimeout(() => {
-    if (tab !== "wordsScreen") setTab("wordsScreen"); pathSelf = true;
-    const p = pathNow();  // nothing in Basecamp yet: open the lesson's Starter deck
-    if (p && p.at !== "done" && curList === "mine" && !listWords().length) setList(`Starter ${p.at.split("-")[0]}`);
-    renderWords();
-  }, via ? 80 : 0);
-}
-function pathStep() {
-  const p = pathNow(); if (!p || p.at === "done") return;
-  ({ meet: pathMeet, quiz: pathQuiz, story: pathStory, cards: pathCards })[p.step](p.at);
-}
+// The lesson screens (meet, quiz) the course plan uses. The v136 guided-study path around them was removed in v229.
 function pathOpen() { if (stack[stack.length - 1] !== "pathScreen") go("pathScreen"); $("pathScreen").scrollTop = 0; }
 async function lessonReady(id) {
   if (!payOk("cards")) return null;
   const es = await lessonEntries(id);
   if (!es.length) { gsay("The lesson didn't load. Pull down and I'll try again.", { ms: 4500 }); return null; }
   return es;
-}
-function pathEnd(id, step) {
-  pathDid(id, step);
-  $("pathTitle").textContent = `${id} · ${STEP_NAME[step]}`;
-  const card = $("pathCard"); card.replaceChildren(el("p", "pathok", `${STEP_NAME[step]} done`), pathPair());
-  $("pathBar").replaceChildren(); $("pathScreen").scrollTop = 0;
 }
 // Meet: one word at a time, its sound played, with one of its sentences.
 async function pathMeet(id, C) {  // C (v138): a course lesson {es, title, done}
@@ -11576,7 +11465,7 @@ async function pathMeet(id, C) {  // C (v138): a course lesson {es, title, done}
     card.replaceChildren(bigWord(word), el("p", "pathpy", `<span>${pyWordHTML(e.p[starterRI()])}</span>${sayHTML(word)}`), el("p", "pathmean", esc(e.m)));
     if (ex) card.append(miniReader(conv(ex.z), word, ex.e));
     $("pathBar").replaceChildren(...[i ? btn("‹ Back", "btn ghost", () => { i--; show(); }) : null,
-      btn(i < es.length - 1 ? "Next ›" : "Done", "btn wide", () => { if (i < es.length - 1) { i++; show(); } else if (C) C.done(); else pathEnd(id, "meet"); })].filter(Boolean));
+      btn(i < es.length - 1 ? "Next ›" : "Done", "btn wide", () => { if (i < es.length - 1) { i++; show(); } else C.done(); })].filter(Boolean));
     $("pathScreen").scrollTop = 0;
     setTimeout(() => { if (card.isConnected && !$("pathScreen").hidden && $("pathCard").contains(card.firstChild)) sayPaced(word, sayPace); }, 350);
   };
@@ -11602,7 +11491,7 @@ async function pathQuiz(id, C) {
   const q = es.map(e => ({ e })); let done = 0, right = 0, R = 0, partSaid = "", lastNews = "";
   setFaceNews(null);
   const show = () => {
-    if (!q.length) { setFaceNews(null); if (C) C.done(); else pathEnd(id, "quiz"); return; }
+    if (!q.length) { setFaceNews(null); C.done(); return; }
     const it = q[0], e = it.e, word = conv(e.w), card = $("pathCard"), py = e.p[ri];
     // v216 (David: after Next she still talked about the last word): a new word closes the last word's news
     { const was = partSaid, wl = lastNews; setFaceNews(null); partSaid = ""; lastNews = ""; document.querySelectorAll(".gsays").forEach(b => { if (b._done && !b._gone && !b._modal && !b._lock && (b._key === "quiznews" || (was && b.textContent.includes(was)) || (wl && b.textContent.includes(wl)))) b._done(true); }); }
@@ -11648,47 +11537,6 @@ async function pathQuiz(id, C) {
     $("pathBar").replaceChildren(); $("pathScreen").scrollTop = 0;
   };
   show();
-}
-// Story: the lesson's story in Read (tap words, Listen, as usual); under it, the pair.
-async function pathStory(id) {
-  const L = await loadLessons(), s = L[id];
-  if (!s) { gsay("The story didn't load. Pull down and I'll try again.", { ms: 4500 }); return; }
-  if (stack.length) { history.back(); await new Promise(r => setTimeout(r, 80)); }
-  pathReadId = id; setText(conv(s.text), false, "story", conv(s.t)); pathReadText = $("src").value; paintPathRead();
-}
-function paintPathRead() {
-  const box = $("pathRead"); if (!box) return;
-  const p = pathNow(), on = !!pathReadId && !doc && $("src").value === pathReadText && p && p.at === pathReadId && p.step === "story";
-  box.hidden = !on; if (!on) { box.replaceChildren(); return; }
-  const id = pathReadId;
-  box.replaceChildren(el("p", "note", `${id} · Story`),
-    btn("Continue · Cards", "btn wide", () => { pathDid(id, "story"); paintPathRead(); pathCards(id); }),
-    btn("Study on my own", "btn outl wide", () => { pathDid(id, "story"); paintPathRead(); pathOwn(); }));
-}
-// Cards: the lesson's words, plus earlier lesson words due now (at most ten), in the Starter skills.
-async function pathCards(id) {
-  const es = await lessonReady(id); if (!es) return;
-  const ws = lessonWords(es), lo = es[0].no, how = howFor("Starter 1"), ms = modesOf(how);
-  const before = w => { const e = starterMap.get(w.word) || starterMap.get(toTrad(w.word)); return !!e && e.no < lo; };
-  const due = myWords.filter(w => !ws.includes(w) && before(w) && ms.some(m => modeDue(w, m)))
-    .sort((a, b) => Math.min(...ms.map(m => (a[KEYS[m]] || {}).due || Infinity)) - Math.min(...ms.map(m => (b[KEYS[m]] || {}).due || Infinity))).slice(0, 10);
-  if (stack.length) { history.back(); await new Promise(r => setTimeout(r, 80)); }
-  const was = revHow; revHow = how;
-  try { await openReviewWith([...ws, ...due], id); } finally { revHow = was; }
-}
-// Change lesson: any lesson of Levels 1 to 5; Stop guided study turns it off (the words stay).
-function pathPick() {
-  const p = pathNow(), sheet = el("div", "sheet"), card = el("div", "sheetcard pathsheet"), close = () => sheet.remove();
-  card.append(el("h3", "", "Guided study"), el("p", "note", "Ten words a lesson. Meet, quiz, story, cards."));
-  for (let d = 1; d <= 5; d++) {
-    const row = el("div", "lvrow");
-    for (let n = 1; n <= 10; n++) { const id = `${d}-${n}`, b = btn(id, "setchip", () => { close(); setPath({ at: id, step: "meet" }); pathSelf = false; if (tab === "wordsScreen" && !stack.length) renderWords(); else setTab("wordsScreen"); }); b.setAttribute("aria-pressed", !!p && p.at === id); row.append(b); }
-    card.append(el("p", "pathlv", `Level ${d} <span class="note">· words ${(d - 1) * 100 + 1}–${d * 100}</span>`), row);
-  }
-  if (p) card.append(btn("Stop guided study", "linkbtn", () => { close(); setPath(null); pathSelf = false; renderWords(); }));
-  card.append(btn("Close", "btn ghost wide", close));
-  sheet.onclick = e => { if (e.target === sheet) close(); };
-  sheet.append(card); document.body.append(sheet);
 }
 wikiLabels();
 const wStat = t => { const n = $("wikiStatus"); n.hidden = !t; n.innerHTML = t || ""; };
@@ -12148,7 +11996,7 @@ function sayDrop() {
   for (let i = sayQ.length - 1; i >= 0; i--) if (sayQ[i].scr && sayQ[i].scr !== s && !sayQ[i].anyScr) sayQ.splice(i, 1);
   if (sayNow && sayNow._scr && sayNow._scr !== s && !sayNow._anyScr && !sayNow._gone) sayNow._done(true);
 }
-setInterval(() => { try { sayDrop(); } catch (e) {} }, 250);
+setInterval(() => { if (document.hidden) return; try { sayDrop(); } catch (e) {} }, 250);
 function noteSaid(html, chips) { try { lastSaid = { scr: sayScr(), html, chips: chips || null }; } catch (e) {} }
 // v150 (David): every new line she says shows her typing first (three dots, a random 0.3 to 1 second), then the line
 // rises in and the bubble's edge flares gold and fades. Nothing to skip. Reduced motion: the line just appears.
@@ -12247,7 +12095,7 @@ function sayClear() { sayQ.length = 0; if (sayNow) sayNow._done(true); }
 // v157 (David: her bubble sat on the card's green button): on a card her floating box sits on top of the bottom bar, live;
 // if it still covers a button, a plain line tucks into her face (outside tours; in a tour tourPlace moves her instead)
 setInterval(() => {
-  const b = sayNow; if (!b || b._gone || rwLock.on) return;
+  const b = sayNow; if (document.hidden || !b || b._gone || rwLock.on) return;
   // v196 (David: her quiz line sat on the lesson's green button): the lesson pages' bar too
   if ($("reviewScreen").hidden) { const pb = $("pathBar"); if ($("pathScreen") && !$("pathScreen").hidden && pb && pb.childElementCount) { const r = pb.getBoundingClientRect(), bh = (b.querySelector(".gbub") || b).getBoundingClientRect().height, tb = $("tabbar"), floor = tb && tb.offsetParent ? tb.getBoundingClientRect().top : innerHeight;
     // v202 (David): under the button when there's room below it, else just above it
@@ -15284,7 +15132,7 @@ function endWatch(c) {
 }
 function endArm(c) {
   // v152 (David: she popped up before the last two lines had their ticks): only once EVERY line on the page is ticked
-  const ok = () => { const ls = [...document.querySelectorAll("#reader .line")].filter(l => !l.closest(".endcard")); return readCapped() || ls.every(l => l._counted); };
+  const ok = () => { const ls = [...document.querySelectorAll("#reader .line")].filter(l => !l.closest(".endcard")); return ls.every(l => l._counted); };
   const t0 = Date.now(), wait = () => { if (!c.isConnected || !inReader()) return; if (ok() || Date.now() - t0 > 45000) { endCue = c._cue; endCue.at = Date.now(); paintDock(); endQuiet(); } else endWatch._t = setTimeout(wait, 500); };
   wait();
 }

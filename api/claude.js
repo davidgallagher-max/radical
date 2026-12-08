@@ -231,18 +231,7 @@ function parseItems(text, key) {
 }
 
 
-// ---- v138: the guides' one line a day, Wikipedia pick blurbs, and course lesson stories
-const VOICES = {
-  classic: "warm, gentle and a little formal, like a kind teacher; no slang",
-  steady: "calm, plain and encouraging, like a steady coach; short sentences",
-  cheeky: "dry, teasing and playful, like a witty older sister; never mean",
-  hype: "upbeat and energetic, like a sports buddy; short punchy lines"
-};
-const GUIDE_PROMPT = (voice, facts) => `You are a study guide inside a Chinese reading app. Your voice: ${VOICES[voice] || VOICES.classic}.
-Facts about the learner's day:
-${facts}
-Write ONE line for them, in English, at most 18 words: something specific to these facts (their book, their plan, their streak). No greeting, no name, no emoji, no Chinese, no exclamation marks unless your voice is upbeat. Never promise anything the facts don't say.
-Return ONLY JSON: {"line":"..."}`;
+// ---- v138: Wikipedia pick blurbs and course lesson stories (the guide's AI line action was removed in v229: unused)
 const BLURB_PROMPT = (title, text) => `A Chinese Wikipedia article is titled "${title}". Its opening:
 ${text}
 Write one short English line (at most 14 words) that makes a learner want to read it: what's interesting in it. Plain words, no hype, no quotes.
@@ -523,9 +512,9 @@ module.exports = async (req, res) => {
   const OUT = { day: "Today's AI is used up. It comes back tomorrow; reading, saving and flash cards still work.",
     month: "This month's AI is used up. It comes back on the 1st; reading, saving and flash cards still work.",
     trial: "The trial's AI is used up. Reading, saving and flash cards still work." };
-  let rate = ["topics", "guideline", "blurb", "lessonstory"].includes(body.action) ? 0 : .5;  // v138: the guide's line, pick blurbs and lesson stories are on us
+  let rate = ["topics", "blurb", "lessonstory"].includes(body.action) ? 0 : .5;  // v138: pick blurbs and lesson stories are on us
   const askClaude = async (model, prompt, maxTokens) => {
-    if (!["topics", "guideline", "blurb", "lessonstory"].includes(body.action)) {  // v138: ours to pay for, so no stop
+    if (!["topics", "blurb", "lessonstory"].includes(body.action)) {  // v138: ours to pay for, so no stop
       if (pc) { const why = pay.room(pc, await pay.meter(user, today)); if (why) { await pay.hit(user, why, today).catch(() => {}); throw Object.assign(new Error(OUT[why]), { aiout: why }); } }
       else if (await account.spentToday(who, today) >= account.capFor(user, who)) throw Object.assign(new Error(OUT.day), { aiout: "day" });
     }
@@ -835,14 +824,6 @@ module.exports = async (req, res) => {
       const zh = await kept("tozh", `t|${simp ? 1 : 0}|${cnU ? "cn" : "tw"}|${text}`, async () => { const z = await askClaude(FAST_MODEL, TOZH_TEXT_PROMPT(text, simp, cnU), 2500); return /\p{Script=Han}/u.test(z) ? z : null; });
       if (!zh) return res.status(502).json({ error: "The answer wasn't readable. Try again." });
       return res.status(200).json({ zh });
-    }
-    if (body.action === "guideline") {  // v138: one line a day in the guide's voice (not stored: it's about you)
-      const facts = String(body.facts || "").slice(0, 900), voice = VOICES[body.voice] ? body.voice : "classic";
-      if (!facts) return res.status(400).json({ error: "No facts." });
-      const out = parseJSON(await askClaude(FAST_MODEL, GUIDE_PROMPT(voice, facts), 120));
-      const line = out && String(out.line || "").replace(/\s+/g, " ").trim().slice(0, 160);
-      if (!line) return res.status(502).json({ error: "No line came back." });
-      return res.status(200).json({ line });
     }
     if (body.action === "blurb") {  // v138: a Wikipedia pick's one-line pitch, stored per article
       const title = String(body.title || "").trim().slice(0, 100), text = String(body.text || "").slice(0, 700);

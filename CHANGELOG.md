@@ -2,6 +2,12 @@
 
 
 
+## v229
+
+- Cleanup: removed code that was switched off. Gone: the v136 guided-study path on Practice (box, Continue / Study on my own, lesson picker, its story and cards steps; the course plan keeps the meet and quiz screens), the 100-word reading veil (the hard paywall replaced it), the drifting spark on reading text, and the server's unused guide-line AI action (it was open to any signed-in call at no charge).
+- The every-few-seconds checks (pay wall, her line clean-up, bubble placement, keyboard fit) skip while the app is in the background.
+- Scanned every comment for code hidden behind `//`; none left.
+
 ## v228
 
 - Flash cards: tapping her face on her card line closes it (her face goes back to the corner), and on a Write card the pad grows into the freed room, up to about 10% bigger than before.
