@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v235";
+const APP_VERSION = "v236";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4970,7 +4970,7 @@ function histDocPage() {
   h.doc.i = doc.i; doc.pages.forEach((p, k) => { if (p != null && h.doc.pages[k] == null) h.doc.pages[k] = p; });
   clearTimeout(histTimer); histTimer = setTimeout(saveHistory, 800);
 }
-function recordDoc(kind) { if (!doc) return; const name = takeName(); $("addPanel").open = false;  /* v230: the box folds after adding (David) */ doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); showDocBar(); }
+function recordDoc(kind) { if (!doc) return; const name = takeName(); $("addPanel").open = false;  /* v230: the box folds after adding (David) */ doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); showDocBar(); const hd = textHistory.find(x => x.id === doc._hid); if (hd && kind !== "wiki") noteOpened(hd); }  // v235 (David): a file you add becomes today's reading on her list
 // v90: every text gets a name: the one typed in the Name box, else a short English title from the AI service
 // (signed in; one small call, kept with the text), else its first characters. Under it: what it was and when.
 function takeName() { const n = $("srcName"); const v = n ? n.value.trim().slice(0, 60) : ""; if (n) { n.value = ""; n.hidden = true; } return v; }
@@ -13807,8 +13807,8 @@ function planNow0() {
     const op = store.get("radical-today-open", null), oh = !h && op && op.day === localDay() && textHistory.find(y => y.id === op.hid);
     if (oh && !rows.some(r => rowIs(r, oh))) {  // v142: opened, not read yet: it's today's reading now
       off = { title: histName(oh), pick: mine[0].t };
-      const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next"].includes(r.k)), nx = store.get("radical-next-read", null);
-      if (pk && !(nx && nx.day === localDay())) store.set("radical-next-read", { day: localDay(), row: pk, label: pk.title || pk.label });
+      const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next", "lstory"].includes(r.k)), nx = store.get("radical-next-read", null);
+      if (pk && !(nx && nx.day === localDay())) store.set("radical-next-read", { day: localDay(), row: pk, label: pk.title || pk.label || (pk.k === "lstory" ? `Lesson ${pk.c.lesson} story` : "") });
       const at = items.indexOf(mine[0]); mine.forEach(x => items.splice(items.indexOf(x), 1));
       items.splice(Math.max(1, at), 0, rowState({ k: "read", hid: oh.id, title: off.title, sub: "Your pick today" }));
     }
@@ -15098,6 +15098,8 @@ const READ_ROWS = ["reread", "read", "story", "pick", "nextstory", "did", "more"
 // choices right on the screen: your binder's page, a story at your level, today's Wikipedia pick, something of your own
 function readAlts(x) {
   const out = [], r = readNow(), go = f => async () => { await f(); setTimeout(() => readStarted(curHist()), 60); };
+  // v235 (David): your own text took over today's reading row: her pick is the first "something else"
+  { const nx = store.get("radical-next-read", null); if (x.sub === "Your pick today" && nx && nx.day === localDay() && nx.row) out.push({ zh: [...conv(guide().zh)][0], t: nx.label || "My pick for you", sub: `${conv(guide().zh)}'s pick`, go: async () => { await doRow(nx.row, "lead"); setTimeout(() => readStarted(curHist()), 60); } }); }
   const bk = [r && r.book, books.last].find(n => n && books.list[n] && !books.list[n].ended);
   if (bk && x.k !== "reread" && !(x.hid && (textHistory.find(y => y.id === x.hid) || {}).book === bk)) {
     const ps = bookPages(bk), pg = ps.find(p => !p.fin) || ps[ps.length - 1];

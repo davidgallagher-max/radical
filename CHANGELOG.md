@@ -2,6 +2,10 @@
 
 
 
+## v236
+
+- A file you add (PDF, document with pages) becomes today's reading on her list, like a pasted text already did; her own pick (the lesson story too) moves to the top of "Or read something else".
+
 ## v235
 
 - Cards go back to wherever you started them: Start on Practice quits (and Done) back to Practice; from her daily list, back to the list.
