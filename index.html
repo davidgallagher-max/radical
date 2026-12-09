@@ -2567,7 +2567,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v229";
+const APP_VERSION = "v230";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3015,6 +3015,9 @@ setInterval(() => {
   // time on the page. Seen rows pay in reading order as the time allows, wherever they are now; a row that went above
   // the band without being seen was skimmed and is skipped.
   const flick = moved > (band.bottom - band.top) / 3, pace = readPace();
+  // v230 (David: jumping to the end made the count race): a jump of more than a screen spends the banked time and
+  // restarts the tap budget, so nothing jumped over (or near where you landed) is paid for time spent elsewhere
+  if (moved > band.bottom - band.top) { readBank = 0; readArm.shown = Date.now(); readArm.paid = 0; }
   if (!flick && open.length) readBank = Math.min(readBank + READ_GEN * pace, READ_HOLD * pace);
   const rowMap = new Map();
   for (const l of open) {
@@ -4738,6 +4741,9 @@ function keepAddTop(inp) {
   inp.addEventListener("blur", () => { vv.removeEventListener("resize", soon); clearTimeout(t); const scr = inp.closest(".screen"); if (scr) scr.classList.remove("kbroom"); });
 }
 ["srcIn", "srcName", "addWord"].forEach(id => keepAddTop($(id)));
+// v230 (David: two names for one text): the name box is for the NEW text, so it shows only once there's text to name
+function srcNameShow() { const n = $("srcName"), i = $("srcIn"); if (n && i) n.hidden = !i.value.trim() && document.activeElement !== n; }
+$("srcIn").addEventListener("input", srcNameShow); $("srcName").addEventListener("blur", srcNameShow); srcNameShow();
 $("srcIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitSrc(); } });
 $("srcIn").addEventListener("paste", e => {
   const img = [...((e.clipboardData && e.clipboardData.items) || [])].find(it => it.kind === "file" && it.type.startsWith("image/"));
@@ -4914,9 +4920,29 @@ function binderPoint(h) {
   store.set("radical-binder-said", true);
   setTimeout(() => { if (!inReader()) return; gsay(esc(gLine("binder")), { key: "binder", chips: [["Show me History ›", () => $("histBtn").click()], ["Not now", null]] }); }, 2500);
 }  // v142: a text you open becomes today's reading
+// v230 (David: a teacher's handout with pinyin in brackets): "你好 (nǐ hǎo)" -> "你好". Only brackets right after
+// Chinese whose every word parses as pinyin syllables, with at least one tone mark or tone number, go; English
+// glosses and Chinese asides stay.
+const PY_RUN = /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|van|ai|ei|ao|ou|an|en|in|un|vn|ia|ie|iu|io|ua|uo|ui|ve|ue|er|a|o|e|i|u|v|ng|n|m)r?[1-5]?)+$/;
+function isPyRun(t) {
+  const toks = t.split(/[\s,.;:!?'’‘·\-–—…，。、；：！？“”"]+/).filter(Boolean);
+  if (!toks.length || toks.length > 60) return false;
+  let tone = false;
+  for (const k of toks) {
+    const d = k.normalize("NFD"); if (/[\u0300\u0301\u0304\u030C]|[a-zü][1-5]/i.test(d)) tone = true;
+    const b = d.replace(/[\u0300\u0301\u0304\u030C]/g, "").replace(/u\u0308|ü/gi, "v").toLowerCase();
+    if (!/[a-z]/.test(b) || !PY_RUN.test(b)) return false;
+  }
+  return tone;
+}
+function stripPinyin(t) {
+  return t.replace(/(\p{Script=Han}[。，、！？；：」』”’）]*)([ \t\u3000]*\n?[ \t\u3000]*)[（(]([^()（）\n]{1,300})[)）]/gu, (m, a, sp, inner) => isPyRun(inner) ? a : m);
+}
 function setText0(text, keepDoc, kind = "typed", title = "", fromHist) {
   if (!keepDoc && doc) closeDoc();
   if (!fromHist) text = paraBreaks(text);
+  let pyOrig = "";
+  if (!fromHist && ["typed", "photo", "file"].includes(kind)) { const s2 = stripPinyin(text); if (s2 !== text) { pyOrig = text; text = s2; } }
   const name = fromHist ? "" : takeName();
   // v104: a text added with a book picked is its next page (the same text again keeps its number)
   let bk = null;
@@ -4930,6 +4956,11 @@ function setText0(text, keepDoc, kind = "typed", title = "", fromHist) {
   else if (!fromHist && !name && !title) autoTitle(id, text);
   stack.length = 0; setTab("readScreen"); $("readScreen").scrollTop = 0;
   onNewText(); render();
+  if (pyOrig) setTimeout(() => gsay("I took out the pinyin in brackets.", { key: "pystrip", chips: [["Undo", () => {
+    const h = textHistory.find(x => x.id === id); if (h) { h.text = pyOrig; saveHistory(); }
+    if (bk) { const b = books.list[bk.book]; if (b) { bookLearn(bk.book, bk.bn, pyOrig); } }
+    $("src").value = pyOrig; store.set("radical-text", pyOrig); onNewText(); render();
+  }], ["OK", null]] }), 800);
 }
 // A document's place is kept as you turn pages.
 function histDocPage() {
@@ -4941,7 +4972,7 @@ function histDocPage() {
 function recordDoc(kind) { if (!doc) return; const name = takeName(); doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); if (name) showDocBar(); }
 // v90: every text gets a name: the one typed in the Name box, else a short English title from the AI service
 // (signed in; one small call, kept with the text), else its first characters. Under it: what it was and when.
-function takeName() { const n = $("srcName"); const v = n ? n.value.trim().slice(0, 60) : ""; if (n) n.value = ""; return v; }
+function takeName() { const n = $("srcName"); const v = n ? n.value.trim().slice(0, 60) : ""; if (n) { n.value = ""; n.hidden = true; } return v; }
 async function autoTitle(id, text) {
   if (!/\p{Script=Han}/u.test(text) || !(await accessToken().catch(() => null))) return;
   try {
@@ -4971,6 +5002,8 @@ function paintTextHead() {
   };
   t.replaceChildren(nb, el("span", "src", esc(`${h.book ? "Binder page" : TKINDS[h.kind] || "Text"} · ${whenOf(h)}`)));
   const links = el("div", "booklinks");
+  // v230: Edit text on top, under the name (David: the 字字 and end-row copies were hidden)
+  const eb = el("button", "linkbtn storylink edittop", "✎ Edit text"); eb.type = "button"; eb.onclick = editText; links.append(eb);
   if (h.book && books.list[h.book]) { const sb = el("button", "linkbtn storylink", "Story so far"); sb.type = "button"; sb.onclick = () => storySheet(h); links.append(sb); }
   // v105: any page (one added before books, too) can be filed into a book, at the page number you give it
   const fb = el("button", "linkbtn storylink bookfile", h.book ? "Binder ▾" : "Add to a binder ▾"); fb.type = "button"; fb.onclick = () => fileToBook(h); links.append(fb);
@@ -10939,7 +10972,7 @@ async function showDocPage(i) {
   if (doc.pages[i] == null) {
     if (!pdfFile) { busy("Open the PDF again for the rest."); return; }
     busy(`Reading page ${i + 1}…`);
-    try { doc.pages[i] = await pdfPageText(i + 1); } catch (e) { busy(e.message); return; }
+    try { const raw = await pdfPageText(i + 1), cut = stripPinyin(raw); doc.pages[i] = cut; if (cut !== raw && !doc._pySaid) { doc._pySaid = true; setTimeout(() => gsay("I took out the pinyin in brackets.", { key: "pystrip", ms: 4000 }), 900); } } catch (e) { busy(e.message); return; }  // v230
     busy("");
   }
   doc.i = i; histDocPage();

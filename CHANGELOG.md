@@ -2,6 +2,13 @@
 
 
 
+## v230
+
+- Edit text is on top: a "✎ Edit text" link under the text's name.
+- One name per text: the name box for a new text only shows once you've pasted or typed one.
+- Jumping more than a screen (say, to the end) no longer lets the word count race through what you skipped.
+- Pinyin in brackets after Chinese ("你好 (nǐ hǎo)") is taken out when you add a text or open a PDF, with Undo. English glosses and Chinese asides stay.
+
 ## v229
 
 - Cleanup: removed code that was switched off. Gone: the v136 guided-study path on Practice (box, Continue / Study on my own, lesson picker, its story and cards steps; the course plan keeps the meet and quiz screens), the 100-word reading veil (the hard paywall replaced it), the drifting spark on reading text, and the server's unused guide-line AI action (it was open to any signed-in call at no charge).
