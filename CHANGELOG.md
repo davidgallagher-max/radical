@@ -7,6 +7,7 @@
 - Edit text is on top: a "✎ Edit text" link under the text's name.
 - One name per text: the name box for a new text only shows once you've pasted or typed one.
 - Jumping more than a screen (say, to the end) no longer lets the word count race through what you skipped.
+- The New text box folds after adding a PDF or file too.
 - Pinyin in brackets after Chinese ("你好 (nǐ hǎo)") is taken out when you add a text or open a PDF, with Undo. English glosses and Chinese asides stay.
 
 ## v229
