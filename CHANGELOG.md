@@ -5,6 +5,8 @@
 ## v243
 
 - Added PDFs: every page is read and saved on the phone right after you add the file (in the background), so Next page works offline and after the app restarts. Before, a page was only read from the file when you reached it, so after a restart Next page silently did nothing.
+- Adding the same PDF again replaces the saved copy in place: same name, opens at the page you were on, and pages you changed with Edit text stay as you left them (Edit text on a page now saves into the copy too).
+- A page that can't be read (this kind of PDF is read from its picture, which needs a connection) now gets her line with Try again instead of a hidden note at the top; pages left unread while offline finish once the signal is back.
 - A PDF saved before this fix: on a page that was never opened, she says so and offers "Pick the PDF ›"; picking the same file fills in every missing page.
 
 ## v242

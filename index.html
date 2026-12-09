@@ -4661,7 +4661,9 @@ function editText() {
   const done = btn("Done", "btn", () => {
     const v = ta.value.replace(/\r/g, "");
     if (!v.trim()) { ta.focus(); return; }
-    if (doc) { if (key && doc.simp) doc.simp[key] = v; else doc.pages[doc.i] = v; saveDoc(); }
+    if (doc) { if (key && doc.simp) doc.simp[key] = v; else { doc.pages[doc.i] = v; (doc.edited = doc.edited || {})[doc.i] = 1;  // v243: your edit goes into the saved copy too, and survives adding the file again
+        const h = doc._hid && textHistory.find(x => x.id === doc._hid); if (h && h.doc) { h.doc.pages[doc.i] = v; h.doc.edited = { ...(h.doc.edited || {}), [doc.i]: 1 }; h.t = Date.now(); saveHistory(); scheduleSync(); } }
+      saveDoc(); }
     $("src").value = v; store.set("radical-text", v);
     close(); onNewText(); render();
   });
@@ -10995,8 +10997,9 @@ async function showDocPage(i) {
       gsay("I only saved the pages you've opened. Pick the PDF again and I'll keep every page this time.", { key: "pdfagain", chips: [["Pick the PDF ›", () => { pdfRefill = i; $("fileIn").click(); }]] });
       return;
     }
-    busy(`Reading page ${i + 1}…`);
-    try { const raw = await pdfPageText(i + 1), cut = stripPinyin(raw); doc.pages[i] = cut; if (cut !== raw && !doc._pySaid) { doc._pySaid = true; setTimeout(() => gsay("I took out the pinyin in brackets.", { key: "pystrip", ms: 4000 }), 900); } } catch (e) { busy(e.message); return; }  // v230
+    busy(`Reading page ${i + 1}…`); gsay(`Reading page ${i + 1}…`, { key: "pdfread", ms: 2500 });  // v243: visible where you tapped
+    try { const raw = await pdfPageText(i + 1), cut = stripPinyin(raw); doc.pages[i] = cut; if (cut !== raw && !doc._pySaid) { doc._pySaid = true; setTimeout(() => gsay("I took out the pinyin in brackets.", { key: "pystrip", ms: 4000 }), 900); } } catch (e) { busy("");  // v243 (David, on a plane): say it where he is, not in the busy line at the top
+      gsay(`I couldn't read page ${i + 1}. This file's pages are read from their picture, which needs a connection. Try again when you have signal.`, { key: "pdffail", chips: [["Try again ›", () => showDocPage(i)]] }); return; }  // v230
     busy("");
   }
   doc.i = i; histDocPage();
@@ -11091,7 +11094,7 @@ async function pdfFillAll() {
   for (let k = 0; k < d.pages.length; k++) {
     if (d.pages[k] != null) continue;
     if (doc !== d || pdfFile !== f) return;
-    try { d.pages[k] = stripPinyin(await pdfPageText(k + 1)); } catch (e) { continue; }
+    try { d.pages[k] = stripPinyin(await pdfPageText(k + 1)); } catch (e) { if (!pdfFillAll.on) { pdfFillAll.on = 1; addEventListener("online", () => { pdfFillAll.on = 0; pdfFillAll(); }, { once: true }); } continue; }  // offline: finish when the signal is back
     const h = typeof textHistory !== "undefined" && textHistory.find(x => x.id === d._hid);
     if (h && h.doc.pages[k] == null) { h.doc.pages[k] = d.pages[k]; clearTimeout(histTimer); histTimer = setTimeout(saveHistory, 800); }
     if (doc === d) saveDoc();
@@ -11119,7 +11122,10 @@ $("fileIn").onchange = async e => {
       }
       pdfRefill = null;
       doc = { title: f.name.replace(/\.pdf$/i, ""), unit: "Page", pages: Array(pdfFile.numPages).fill(null), i: 0 };
-      busy(""); await showDocPage(0); recordDoc("pdf"); pdfFillAll();
+      // v243 (David): the same PDF added again replaces the old copy (record keeps its id and name) and opens at your page
+      const was = textHistory.find(x => x.kind === "pdf" && x.doc && x.doc.title === doc.title && x.doc.pages.length === doc.pages.length);
+      if (was && was.doc.edited) { doc.edited = { ...was.doc.edited }; for (const k in doc.edited) if (was.doc.pages[k] != null) doc.pages[k] = was.doc.pages[k]; }  // pages you edited stay as you left them
+      busy(""); await showDocPage(was ? was.doc.i || 0 : 0); recordDoc("pdf"); pdfFillAll();
     } else if (f.type.startsWith("image/") || /\.(heic|jpe?g|png|webp)$/i.test(f.name)) {
       busy("Reading the photo…");
       const text = await ocr(await imageToJpeg(f));
