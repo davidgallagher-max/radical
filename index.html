@@ -2567,7 +2567,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v230";
+const APP_VERSION = "v231";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13521,7 +13521,7 @@ function noteReading(h) {
   const r = readNow(), d = localDay(), st = storyOf(h);
   if (r && r.hid === h.id && r.day === d) return;
   store.set("radical-reading", { hid: h.id, kind: h.kind, book: h.book || "", bn: h.bn || 0, title: histName(h), story: st, day: d });
-  const c = courseNow(); if (c && c.on && !(st && st.sys === c.sys)) { c.on = false; store.set("radical-course", c); }  // you went back to your own reading: it's the plan again
+  const c = courseNow(); if (c && c.on && !(st && st.sys === c.sys)) { c.on = false; store.set("radical-course", c); if (!courseDid(c, "quiz") && !partDone(c)) planChanged(true); }  // you went back to your own reading: it's the plan again (v230: an untouched lesson leaves today's list too)
 }
 // Today's credit per text, so a plan row knows when its text was read
 function planRead(n) {
@@ -13547,7 +13547,8 @@ loadStories().then(j => { storyCache = j.stories || []; if (SANDBOX && typeof pl
 // ---- courses (only when picked): Starter 1-5 (10 lessons each, with stories), TOCFL 1-7 and HSK 1-7 (10 words a lesson;
 // stories for levels 1 to 4, made once on the server and shared)
 const COURSE_SYS = { starter: "Starter", tocfl: "TOCFL", hsk: "HSK" };
-const courseNow = () => { const c = store.get("radical-course", null); return c && COURSE_SYS[c.sys] ? c : null; };
+const courseNow = () => {
+  const c = store.get("radical-course", null); return c && COURSE_SYS[c.sys] ? c : null; };
 // v146: a course on this deck feeds its own new words (each lesson's ten, after Meet and Quiz)
 const courseFeeds = (L = curList) => { const c = courseNow(); return !!(c && c.on !== false && L === courseL(c)); };
 const courseL = c => c.sys === "starter" ? `Starter ${c.level}` : LEVELS[c.sys].name(c.level);
@@ -13558,6 +13559,16 @@ async function courseLessons(c) {
   await loadLevels(c.sys); return Math.ceil(((levelData[courseL(c)] || []).length || 10) / 10);
 }
 function startCourse(c, quiet) {
+  // v230 (David: picking TOCFL 3 mid-day "reversed my achievements"; "it should just inform round 2"): once anything on
+  // today's list is done, a new course starts now but today's list stays as it is; its lesson joins extra credit
+  let busy = false, all = false; try { if (!quiet && guideOn()) { const p0 = planNow(); busy = p0.items.some(x => x.done); all = p0.all; } } catch (e) {}
+  if (busy) {
+    store.set("radical-course", { sys: c.sys, level: c.level, lesson: c.lesson || 1, on: true, did: {}, day: localDay(), fresh: localDay() });
+    if (c.sys !== "starter") openLevelQuiet(courseL(c));
+    if ($("todayScreen") && !$("todayScreen").hidden) renderToday(); paintDock();
+    setTimeout(() => gsay(all ? `Today's list stays done. ${esc(courseL(c))} Lesson ${c.lesson || 1} is in your extra credit.` : `Today's list stays as it is. ${esc(courseL(c))} Lesson ${c.lesson || 1} joins extra credit once it's done.`, { ms: 6000, anyScr: true }), 400);
+    return;
+  }
   store.set("radical-course", { sys: c.sys, level: c.level, lesson: c.lesson || 1, on: true, did: {}, day: localDay() });
   if (c.sys !== "starter") openLevelQuiet(courseL(c));
   store.set("radical-today-read", null); if (!quiet) planChanged(true);
@@ -13660,7 +13671,7 @@ function readRows() {
   const d = localDay(), fr = store.get("radical-today-read", null);
   if (fr && fr.day === d && fr.v === 157) return fr.rows;
   const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);
-  if (c && c.on) {
+  if (c && c.on && c.fresh !== d) {  // v230: a course picked after today's list got going waits for extra credit
     rows.push({ k: "lesson", c: { ...c } });
     if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
   } else if (nx && nx.day < d) {
@@ -13784,6 +13795,12 @@ function planNow0() {
       mine.forEach(x => items.splice(items.indexOf(x), 1));
       items.splice(1, 0, { k: "did", hid: h.id, t: off.title + (h.en && h.en !== off.title ? ` ${h.en}` : ""), s: "Done · your own pick, and it counts!", done: true });
     }
+  }
+  // v230 (David: independent learners): a list with no reading row still shows your own reading, ticked
+  if (!mine.length && !items.some(x => x.k === "did" || x.k === "lstory")) {
+    const by = (store.get("radical-read-by", null) || {}), ids = by.day === localDay() ? Object.keys(by.by || {}) : [];
+    const h = ids.map(id => textHistory.find(y => y.id === id)).find(y => y && readEnough(y));
+    if (h) items.push({ k: "did", hid: h.id, t: histName(h), s: "Done · your own pick, and it counts!", done: true });
   }
   const read = t.w || 0, rdone = items.filter(x => x.k !== "cards").every(x => x.done), last = readNow();
   // v156 (David): only when her list had reading, and it reopens the text you were on, never a new pick
@@ -15354,7 +15371,7 @@ function roundItems(n) {
   // v227 (David: "it just keeps giving the same story to read and reread ... round 2 would be 10 more words"): on a course,
   // once today's whole lesson and its story are done, the next lesson is the next step (its story comes in the round after)
   const cN = courseNow(), rsN = roundState(), doneN = rsN.done || [];
-  const lesN = rsN.les || (cN && cN.on && lessonSize() >= 10 && courseDid(cN, "quiz") && (courseDid(cN, "story") || !courseStory(cN)) ? cN.lesson + 1 : 0);
+  const lesN = rsN.les || (cN && cN.on && lessonSize() >= 10 && courseDid(cN, "quiz") && (courseDid(cN, "story") || !courseStory(cN)) ? cN.lesson + 1 : 0) || (cN && cN.on && cN.fresh === localDay() && !courseDid(cN, "quiz") ? cN.lesson : 0);  // v230: a course picked mid-day starts in extra credit
   // David 22:13Z: "round 2 is a review of round 1 for both reading and flashcards, as well as a new reading if possible, and new flashcards"
   let lesItem = null;
   if (n === 0 && cN && lesN) lesItem = { id: "les2", zh: "課", t: `Lesson ${lesN}`, s: `${courseL(cN)} · 10 new words · meet, quiz`, les: lesN };
@@ -15928,7 +15945,7 @@ function plansSheet() {
   const rr = readRows().find(x => x.title || x.label), sub = r && r.book ? `${r.book} · page ${r.bn}` : r && r.title ? r.title : rr ? (rr.title || rr.label) : "Your cards and your reading";
   // v152: her current plan ticked on top; Change her plan (course/level); I'll pick my own (your cards and reading list, no lessons)
   const mine = () => row("書", "bkb", "Your own", "I'll pick my own", `${gName()} keeps your cards and reading list. No lessons.`, own, () => { if (c) { c.on = false; store.set("radical-course", c); } store.set("radical-own-plan", 1); planChanged(true); close(); });
-  const crs = () => row("課", "crs", "Course", `${courseL(c)}`, `Lesson ${c.lesson}`, !own, () => { c.on = true; store.set("radical-course", c); store.set("radical-own-plan", null); planChanged(true); close(); });
+  const crs = () => row("課", "crs", "Course", `${courseL(c)}`, `Lesson ${c.lesson}`, !own, () => { c.on = true; try { if (planNow().items.some(x => x.done)) c.fresh = localDay(); } catch (e) {} store.set("radical-course", c); store.set("radical-own-plan", null); planChanged(true); close(); });
   if (c && !own) { crs(); mine(); } else { mine(); if (c) crs(); }
   const add = btn(`Change ${gName()}'s plan`, "bk add", () => { close(); courseSheet(); }); card.append(add);
   sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet);

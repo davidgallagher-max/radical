@@ -2,6 +2,11 @@
 
 
 
+## v231
+
+- Changing plans never undoes today: once anything on today's list is done, a newly picked course leaves the list as it is and its first lesson joins extra credit (David).
+- Reading your own text with no reading row on her list now shows it ticked; an untouched lesson leaves the list when you go back to your own reading.
+
 ## v230
 
 - Edit text is on top: a "✎ Edit text" link under the text's name.
