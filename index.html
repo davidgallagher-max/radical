@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v240";
+const APP_VERSION = "v241";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -8346,8 +8346,8 @@ function renderStrip(sizes) {
     const x = items0().find(y => y.k === "cards"), box = el("div", "revpanel easyprac");
     const wl = x ? Math.max(0, x.of - x.n) : dueCount(), cl = x && x.cof > x.of ? Math.max(0, x.cof - x.cn) : 0;
     // v240 (David): her Practice bubble works like the others: her daily list button, and her face tucks it away
-    const sp = gSpeech(guide().key, esc(wl ? gLine("practice", { left: num(wl) }) : gLine("practice_done") || "Today's flash cards are done!"), "", "md", { chips: [[dlChip(), showMeToday]], onFace: () => { sp.remove(); paintDock(); } });
-    box.append(sp);
+    const sp = gSpeech(guide().key, esc(wl ? gLine("practice", { left: num(wl) }) : gLine("practice_done") || "Today's flash cards are done!"), "", "md", { chips: [[dlChip(), showMeToday]], onFace: () => { renderStrip.tucked = true; sp.remove(); paintDock(); } });
+    if (!renderStrip.tucked) box.append(sp);
     // v157 (David): when today's cards are done, no "Today's flash cards / All done" block (it looked tappable): her next
     // cards (the ones coming up soonest, like round 2) or your own choice, side by side
     if (wl) box.append(el("div", "easyhead", `<b>Today's flash cards</b><small>${num(wl)} word${wl === 1 ? "" : "s"}${cl ? ` · ${num(cl)} card${cl === 1 ? "" : "s"}` : ""}</small>`));
@@ -15898,6 +15898,8 @@ faceLesson.release = () => { const h = faceLesson.held; faceLesson.held = null; 
 faceLesson.wait = () => { clearTimeout(faceLesson.to); faceLesson.paint(); };  // v155: locked, so it waits for your tap
 function dockTap() {
   feel("tap"); dockDot(false);
+  // v241 (David: "I thought maybe she would come back on top"): on Practice her tucked bubble comes back in its place
+  if (renderStrip.tucked && tab === "wordsScreen" && stack.length === 0 && !$("wordsScreen").hidden && document.querySelector(".easyprac")) { renderStrip.tucked = false; renderWords(); $("wordsScreen").scrollTo({ top: 0, behavior: "smooth" }); paintDock(); return; }
   if (faceLesson.step === 2) { faceLesson.end(); faceHint(true); gsay(esc(gLine("faceback")), { key: "facelesson", list: false });
     clearTimeout(faceLesson.to); faceLesson.release(); return; }
   if (faceLesson.step === 1 && sayNow && sayNow._key === "facelesson") { sayNow._done(true); faceLesson.step = 2; faceHint(); faceLesson.wait(); return; }

@@ -2,6 +2,10 @@
 
 
 
+## v241
+
+- Practice: after you tuck her bubble away, tapping her corner face brings it back in its place at the top of Practice (not a second bubble at the bottom).
+
 ## v240
 
 - Her bubble on Practice works like the others: it carries her daily list button, and tapping her face tucks it away (her corner face stays).
