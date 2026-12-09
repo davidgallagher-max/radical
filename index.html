@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v241";
+const APP_VERSION = "v242";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4052,7 +4052,12 @@ uiScript();
 // v156 (David): the reading tour shows its own short text, never saved, never counted; what you had open comes back after
 var tourRead = null;
 const TOUR_TEXT = () => conv("你好！我們今天學中文。我有一個朋友，他很喜歡看書。我們都喜歡喝茶。");
-function currentText() { if (tourRead) return TOUR_TEXT(); const t = $("src").value; return script === typed ? t : script === "trad" ? toTrad(t) : toSimp(t); }
+// v242: PDFs often hide radical-block lookalikes (⾧ for 長, ⻓ for 长) or compatibility forms in their text layer.
+// They look right but aren't the real character, so no strokes, pinyin or dictionary. Swap them for the real one.
+const RADMAP = (() => { const m = new Map(), a = [..."⺦丬⺰纟⻅见⻈讠⻉贝⻋车⻐钅⻓长⻔门⻙韦⻚页⻛风⻜飞⻠饣⻢马⻥鱼⻦鸟⻧卤⻨麦⻩黄⻪黾⻫斉⻬齐⻭歯⻮齿⻯竜⻰龙⻲亀⻳龟⼀一⼁丨⼂丶⼃丿⼄乙⼅亅⼆二⼇亠⼈人⼉儿⼊入⼋八⼌冂⼍冖⼎冫⼏几⼐凵⼑刀⼒力⼓勹⼔匕⼕匚⼖匸⼗十⼘卜⼙卩⼚厂⼛厶⼜又⼝口⼞囗⼟土⼠士⼡夂⼢夊⼣夕⼤大⼥女⼦子⼧宀⼨寸⼩小⼪尢⼫尸⼬屮⼭山⼮巛⼯工⼰己⼱巾⼲干⼳幺⼴广⼵廴⼶廾⼷弋⼸弓⼹彐⼺彡⼻彳⼼心⼽戈⼾戶⼿手⽀支⽁攴⽂文⽃斗⽄斤⽅方⽆无⽇日⽈曰⽉月⽊木⽋欠⽌止⽍歹⽎殳⽏毋⽐比⽑毛⽒氏⽓气⽔水⽕火⽖爪⽗父⽘爻⽙爿⽚片⽛牙⽜牛⽝犬⽞玄⽟玉⽠瓜⽡瓦⽢甘⽣生⽤用⽥田⽦疋⽧疒⽨癶⽩白⽪皮⽫皿⽬目⽭矛⽮矢⽯石⽰示⽱禸⽲禾⽳穴⽴立⽵竹⽶米⽷糸⽸缶⽹网⽺羊⽻羽⽼老⽽而⽾耒⽿耳⾀聿⾁肉⾂臣⾃自⾄至⾅臼⾆舌⾇舛⾈舟⾉艮⾊色⾋艸⾌虍⾍虫⾎血⾏行⾐衣⾑襾⾒見⾓角⾔言⾕谷⾖豆⾗豕⾘豸⾙貝⾚赤⾛走⾜足⾝身⾞車⾟辛⾠辰⾡辵⾢邑⾣酉⾤釆⾥里⾦金⾧長⾨門⾩阜⾪隶⾫隹⾬雨⾭靑⾮非⾯面⾰革⾱韋⾲韭⾳音⾴頁⾵風⾶飛⾷食⾸首⾹香⾺馬⾻骨⾼高⾽髟⾾鬥⾿鬯⿀鬲⿁鬼⿂魚⿃鳥⿄鹵⿅鹿⿆麥⿇麻⿈黃⿉黍⿊黑⿋黹⿌黽⿍鼎⿎鼓⿏鼠⿐鼻⿑齊⿒齒⿓龍⿔龜⿕龠"]; for (let i = 0; i + 1 < a.length; i += 2) m.set(a[i], a[i + 1]); return m; })();
+const RADRX = /[\u2E80-\u2FDF\uF900-\uFAFF\u{2F800}-\u{2FA1F}]/gu;
+const hanFix = t => RADRX.test(t) ? (RADRX.lastIndex = 0, t.replace(RADRX, c => RADMAP.get(c) || c.normalize("NFKC"))) : (RADRX.lastIndex = 0, t);
+function currentText() { if (tourRead) return TOUR_TEXT(); const t = hanFix($("src").value); return script === typed ? t : script === "trad" ? toTrad(t) : toSimp(t); }
 let renderToken = 0;
 async function render() {
   if (readPlace) readPlace.line = -1;  // v111: a new page has no remembered place yet
@@ -4942,7 +4947,7 @@ function stripPinyin(t) {
 function setText0(text, keepDoc, kind = "typed", title = "", fromHist) {
   if (!keepDoc && doc) closeDoc();
   if (!fromHist) text = paraBreaks(text);
-  let pyOrig = "";
+  let pyOrig = ""; text = hanFix(String(text || ""));  // v242
   if (!fromHist && ["typed", "photo", "file"].includes(kind)) { const s2 = stripPinyin(text); if (s2 !== text) { pyOrig = text; text = s2; } }
   const name = fromHist ? "" : takeName();
   // v104: a text added with a book picked is its next page (the same text again keeps its number)
@@ -11073,12 +11078,15 @@ async function pageJpeg(page) {
 // scrambled: Korean letters, private-use codes or replacement marks where characters should be. Real Chinese text
 // almost never has those, so a few of them mean the text layer can't be trusted.
 const garbled = t => (String(t).match(/[\p{Script=Hangul}\uE000-\uF8FF\uFFFD]/gu) || []).length >= 3;
+// v242: a "Chinese character" inside an English word (e?perienced) means the PDF's font mapped a letter to a wrong code.
+const midWord = t => /[a-z]\p{Script=Han}[a-z]/u.test(hanFix(String(t)));
 async function pdfPageText(n) {
   const page = await pdfFile.getPage(n);
   const tc = await page.getTextContent();
   let text = tc.items.map(it => it.str + (it.hasEOL ? "\n" : "")).join("");
   // Scanned page (no text layer) or a scrambled one: draw it and read it from the picture.
-  if ((text.match(/\p{Script=Han}/gu) || []).length < 10 || garbled(text)) text = await ocr(await pageJpeg(page));
+  text = hanFix(text);
+  if ((text.match(/\p{Script=Han}/gu) || []).length < 10 || garbled(text) || midWord(text)) text = await ocr(await pageJpeg(page));
   return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
 }
 $("fileIn").onchange = async e => {

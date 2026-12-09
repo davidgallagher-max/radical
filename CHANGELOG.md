@@ -2,6 +2,11 @@
 
 
 
+## v242
+
+- Imported text: PDFs that hide lookalike characters in their text layer (⾧ for 長, ⻓ for 长 and other radical or compatibility forms) now come through as the real character, so they get color, pinyin and taps. This also fixes texts already saved, when they're shown.
+- A PDF page whose text puts a "Chinese character" inside an English word (e☒perienced) is read from the picture instead, since its font scrambled the letters.
+
 ## v241
 
 - Practice: after you tuck her bubble away, tapping her corner face brings it back in its place at the top of Practice (not a second bubble at the bottom).
