@@ -2,6 +2,11 @@
 
 
 
+## v239
+
+- Switching course mid-day: finished rows stay ticked; an unfinished lesson becomes the new course's, unfinished reading becomes a story at the new course's level, and unfinished cards are rebuilt. She says "New course! I kept what you finished today and swapped in the rest."
+- On a TOCFL/HSK course, stories and picks follow the course's level (not Starter).
+
 ## v238
 
 - A text of your own you haven't finished (opened in the last week) stays her reading row the next day: "Keep reading ..., where you left off", even on a course. The course's lesson story moves to the top of "Or read something else".

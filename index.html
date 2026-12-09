@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v238";
+const APP_VERSION = "v239";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -11430,7 +11430,8 @@ function openExplore(src) {
 // v125: Explore's source picker. Beginner stories (lists/stories.json: short stories made only from Starter words,
 // checked by scripts/starter/stories_build.py) or Wikipedia. It opens on your last pick; with none, on Beginner for
 // people who said they're just starting (or are on a Starter deck with under 100 words recognized), else Wikipedia.
-function beginnerish() { return store.get("radical-beginner", false) || (levelsOn().some(isStarter) && Object.keys(store.get("radical-familiar", {})).length < 100); }
+function beginnerish() { try { const c = courseNow(); if (c && c.on && c.sys !== "starter") return false; } catch (e) {}  // v239: on a TOCFL/HSK course you're past Starter
+  return store.get("radical-beginner", false) || (levelsOn().some(isStarter) && Object.keys(store.get("radical-familiar", {})).length < 100); }
 function exSrc() { return store.get("radical-explore-src", "") || (beginnerish() ? "beg" : "wiki"); }
 function paintSrc() {
   // v138: Stories and Wikipedia are two buttons in Read's New text box; this page shows the one you tapped
@@ -13580,7 +13581,17 @@ function startCourse(c, quiet) {
   if (busy) {
     store.set("radical-course", { sys: c.sys, level: c.level, lesson: c.lesson || 1, on: true, did: {}, day: localDay(), fresh: localDay() });
     if (c.sys !== "starter") openLevelQuiet(courseL(c));
+    // v239 (David: the Starter "my cat" story stayed after switching to TOCFL 3): today's reading, if not done yet,
+    // switches to a story at the new course's level; done rows stay ticked
+    { const fr = store.get("radical-today-read", null);
+      if (fr && fr.day === localDay() && fr.rows) { let sw = false;
+        const nc = courseNow(); fr.rows = fr.rows.map(r => r.k === "lesson" && !rowState(r).done && nc ? (sw = true, { k: "lesson", c: { ...nc } }) : r);  // an untouched lesson becomes the new course's
+        let rs = false; fr.rows = fr.rows.map(r => { if (!(READ_ROWS.includes(r.k) || r.k === "lstory") || rowState(r).done || rs) return r; rs = sw = true; return { k: "lvstory", title: `${courseL(c)} · a story`, sub: "A story at your level" }; });
+        if (sw) store.set("radical-today-read", fr); busy = sw; }
+      // unfinished cards: her set for today is rebuilt from the new course (cards already done today stay done)
+      try { const cd = planNow().items.find(x => x.k === "cards"); if (cd && !cd.done && !cd.sess) { store.set("radical-today-plan", null); busy = true; } } catch (e) {} }
     if ($("todayScreen") && !$("todayScreen").hidden) renderToday(); paintDock();
+    if (busy === true && !all) { setTimeout(() => gsay(esc(`New course! I kept what you finished today and swapped in the rest.`), { ms: 6000, anyScr: true }), 400); return; }  // v239 (David)
     setTimeout(() => gsay(all ? `Today's list stays done. ${esc(courseL(c))} Lesson ${c.lesson || 1} is in your extra credit.` : `Today's list stays as it is. ${esc(courseL(c))} Lesson ${c.lesson || 1} joins extra credit once it's done.`, { ms: 6000, anyScr: true }), 400);
     return;
   }
@@ -16047,6 +16058,7 @@ function bookEndSheet(name) {
   sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet); inkify(card);
 }
 function storyLevel() {
+  { const c = courseNow(); if (c && c.on && c.sys !== "starter") { const n = Math.min(4, c.level); return { sys: c.sys, level: n, label: `${COURSE_SYS[c.sys]} ${n} · Lesson 1` }; } }  // v239: your course's level
   if (beginnerish()) { const n = Math.max(1, ...levelsOn().filter(isStarter).map(L => +L.split(" ")[1])); return { sys: "starter", level: n, label: `Starter ${n} · a story` }; }
   const sys = region === "tw" ? "tocfl" : "hsk", mine = levelsOn().filter(L => levelSys(L) === sys).map(L => +L.split(" ")[1]);
   const n = Math.min(4, mine.length ? Math.max(...mine) : ({ few: 2, thousand: 3, several: 4 }[store.get("radical-know", "")] || 2));
