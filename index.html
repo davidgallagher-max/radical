@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v239";
+const APP_VERSION = "v240";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -8345,7 +8345,9 @@ function renderStrip(sizes) {
   if (guideOn() && !store.get("radical-practice-open", false)) {
     const x = items0().find(y => y.k === "cards"), box = el("div", "revpanel easyprac");
     const wl = x ? Math.max(0, x.of - x.n) : dueCount(), cl = x && x.cof > x.of ? Math.max(0, x.cof - x.cn) : 0;
-    box.append(gSpeech(guide().key, esc(wl ? gLine("practice", { left: num(wl) }) : gLine("practice_done") || "Today's flash cards are done!"), "", "md"));
+    // v240 (David): her Practice bubble works like the others: her daily list button, and her face tucks it away
+    const sp = gSpeech(guide().key, esc(wl ? gLine("practice", { left: num(wl) }) : gLine("practice_done") || "Today's flash cards are done!"), "", "md", { chips: [[dlChip(), showMeToday]], onFace: () => { sp.remove(); paintDock(); } });
+    box.append(sp);
     // v157 (David): when today's cards are done, no "Today's flash cards / All done" block (it looked tappable): her next
     // cards (the ones coming up soonest, like round 2) or your own choice, side by side
     if (wl) box.append(el("div", "easyhead", `<b>Today's flash cards</b><small>${num(wl)} word${wl === 1 ? "" : "s"}${cl ? ` · ${num(cl)} card${cl === 1 ? "" : "s"}` : ""}</small>`));

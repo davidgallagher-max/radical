@@ -2,6 +2,10 @@
 
 
 
+## v240
+
+- Her bubble on Practice works like the others: it carries her daily list button, and tapping her face tucks it away (her corner face stays).
+
 ## v239
 
 - Switching course mid-day: finished rows stay ticked; an unfinished lesson becomes the new course's, unfinished reading becomes a story at the new course's level, and unfinished cards are rebuilt. She says "New course! I kept what you finished today and swapped in the rest."
