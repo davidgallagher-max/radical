@@ -2567,7 +2567,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v231";
+const APP_VERSION = "v232";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -8343,7 +8343,7 @@ function renderStrip(sizes) {
     if (wl) box.append(el("div", "easyhead", `<b>Today's flash cards</b><small>${num(wl)} word${wl === 1 ? "" : "s"}${cl ? ` · ${num(cl)} card${cl === 1 ? "" : "s"}` : ""}</small>`));
     if (wl && x) box.append(btn(x.sess ? "Resume flash cards" : "Start", "btn wide easygo", () => doRow(x)));
     const more = !wl && myWords.some(w => !w.skip && practiced(w));
-    if (more) { const two = el("div", "easytwo"); two.append(btn(`More of ${esc(conv(guide().zh))}'s cards ›`, "btn easygo", () => { todayRun = "r:more10"; openReview("learning", 10); })); box.append(two); }
+    if (more) { const two = el("div", "easytwo"); two.append(btn(`More of ${esc(conv(guide().zh))}'s cards ›`, "btn easygo", () => { todayRun = "r:more10"; todayFrom = ""; openReview("learning", 10); })); box.append(two); }
     box.append(btn("Choose your own cards ›", "linkbtn easymore", () => { store.set("radical-practice-open", true); renderWords();
       if (!store.get("radical-walk-in_practice", false)) setTimeout(() => offerTour("practice", "", () => practiceTour(), () => store.set("radical-walk-in_practice", true), "Want a quick tour of choosing your own cards?"), 500); }));
     strip.append(box); return;
@@ -9600,7 +9600,8 @@ $("revEnd").onclick = () => {
   const row = el("div", "row"), stay = btn("Keep going", "btn ghost", () => sheet.remove()), quit = btn("Quit", "btn", () => {
     sheet.remove(); store.set(RES_KEY, null);
     // v74: with cards rated, Quit ends on the finish screen (score, what it earned, what's left); the cards not reached stay in Today
-    if (rDone) { try { speechSynthesis.cancel(); } catch (e) {} rq.length = 0; showFront.ended = true; showFront(); } else history.back();
+    if (rDone) { try { speechSynthesis.cancel(); } catch (e) {} rq.length = 0; showFront.ended = true; showFront(); }
+    else { const back = todayRun && todayFrom; todayRun = null; history.back(); if (back) setTimeout(() => openToday(), 120); }  // v232 (David): cards opened from the daily list quit back to it
   });
   row.append(stay, quit); card.append(row); sheet.append(card);
   sheet.onclick = ev => { if (ev.target === sheet) sheet.remove(); };
@@ -13521,7 +13522,8 @@ function noteReading(h) {
   const r = readNow(), d = localDay(), st = storyOf(h);
   if (r && r.hid === h.id && r.day === d) return;
   store.set("radical-reading", { hid: h.id, kind: h.kind, book: h.book || "", bn: h.bn || 0, title: histName(h), story: st, day: d });
-  const c = courseNow(); if (c && c.on && !(st && st.sys === c.sys)) { c.on = false; store.set("radical-course", c); if (!courseDid(c, "quiz") && !partDone(c)) planChanged(true); }  // you went back to your own reading: it's the plan again (v230: an untouched lesson leaves today's list too)
+  // v232 (David: "working through TOCFL 3 but interrupting for my teacher's text"): your own reading no longer turns the
+  // course off; it stands in for today's reading, and the course's next step waits for tomorrow
 }
 // Today's credit per text, so a plan row knows when its text was read
 function planRead(n) {
@@ -13776,7 +13778,7 @@ function planNow0() {
   if (les) { const cd = items.shift(); items.splice(items.indexOf(les) + 1, 0, cd); if (!les.done && !cd.of && !t.q) Object.assign(cd, { s: "After your lesson: the words you just met", done: false, wait: true }); }
   if (tonesOn()) { const T = tonesState(); items.unshift({ k: "tones", t: T.met ? "Tone listening" : "Meet the four tones", s: T.met ? "12 tries, 3 per tone" : "5 short screens, then a listening try", done: T.day === localDay() }); }  // v150: first on the list
   // v139: off script. You read something else: the reading row becomes what you read (✓) and her pick waits for tomorrow
-  const mine = items.filter(x => ["read", "story", "lvstory", "pick", "nextstory", "reread", "next", "wait"].includes(x.k));
+  const mine = items.filter(x => ["read", "story", "lvstory", "pick", "nextstory", "reread", "next", "wait", "lstory"].includes(x.k));  // v232: your own text stands in for the lesson story too
   if (mine.length && !mine.some(x => x.done)) {
     const by = (store.get("radical-read-by", null) || {}), ids = by.day === localDay() ? Object.keys(by.by || {}) : [], planned = new Set(rows.map(r => r.hid).filter(Boolean));
     const h = ids.map(id => textHistory.find(y => y.id === id)).find(y => y && !planned.has(y.id) && !rows.some(r => rowIs(r, y)) && readEnough(y));
@@ -13841,7 +13843,7 @@ async function doRow(x, from) {
     const tb = todayBack, h = tb.k === "read" ? textHistory.find(y => y.id === tb.hid) : null;
     if ((tb.k === "card" && x.k === "cards" && x.sess) || (tb.k === "read" && READ_ROWS.includes(x.k) && h && rowIs(x, h))) { goBack(); return; }
   }
-  if (guideOn() && from !== "lead" && READ_ROWS.includes(x.k)) { todayFrom = "today"; return readLead(x); }  // v139: the handoff
+  if (guideOn() && from !== "lead" && (READ_ROWS.includes(x.k) || x.k === "lstory")) { todayFrom = "today"; return readLead(x); }  // v139: the handoff
   todayFrom = from || "today";
   if (x.k === "cards") {
     if (x.wait || !x.of && courseNow() && items0().some(y => y.k === "lesson" && !y.done)) { courseWords(); return; }  // v146: the lesson first
@@ -15050,6 +15052,12 @@ function cardsLead(x, start) {
     fold.append(el("summary", "", `See the ${num(ws.length)} word${s(ws.length)} <i>▾</i>`), list); o.append(fold);
   }
   const go = el("div", "leadgo"); go.append(btn(`Start ${num(cards)} card${s(cards)}`, "btn wide", async () => { await start(); o.remove(); paintDock(); })); o.append(go);
+  // v232 (David: "accept her choice or choose something else", like the reading lead): her cards are the big button
+  o.append(el("span", "eyebrow rlor", "Or study something else"));
+  const alts = el("div", "rlalts"), alt = (zh, t, sub, f) => { const r = el("button", "suopt"); r.type = "button"; r.innerHTML = `<span class="suzh" lang="zh">${zh}</span><span class="sut"><b>${esc(t)}</b><small>${esc(sub)}</small></span><i class="suck">›</i>`; r.onclick = () => { o._close ? o._close() : o.remove(); paintDock(); f(); }; alts.append(r); };
+  alt("盒", "Another deck", "Pick any deck, yours or ready-made", () => { setTab("wordsScreen"); setTimeout(openSets, 120); });
+  alt("練", "Choose your own cards", "Practice: any deck, skill and number", () => { store.set("radical-practice-open", true); setTab("wordsScreen"); });
+  o.append(alts);
   inkify(o);
 }
 // ---- v139 reading with the guide: a handoff before, one tip in, an end card, done screens, and a bookmark you place
@@ -15097,7 +15105,7 @@ async function readLead(x) {
   const o = leadScreen("readlead");
   o.append(el("h2", "leadh", "Today's reading"), gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: niceMin(min || 5) }))));
   const card = el("div", "rlcard");
-  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
+  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "lstory" ? `${esc(courseL(x.c))} · your next step` : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
     el("h2", "rltitle", `<span lang="zh">${esc(title)}</span>${en ? `<small>${esc(en)}</small>` : ""}`));
   if (b && b.story) card.append(el("p", "rlstory", `<b>Story so far:</b> ${esc(String(b.story).split(/(?<=[.!?])\s/)[0].slice(0, 180))}`));
   if (text) card.append(el("p", "rlprev", esc([...text.replace(/\s+/g, "")].slice(0, 64).join("") + "…")));
@@ -15514,7 +15522,8 @@ function todayFinish(ended, acts, fin, missed = []) {
   if (!ended && tag.startsWith("r:")) roundMark(tag.slice(2));
   if (!guideOn()) return true;
   const toToday = () => { todayJust = tag === "cards" ? "cards" : ""; history.back(); setTimeout(() => openToday(), 80); };
-  if (tag !== "cards" || ended) { acts.prepend(btn(`‹ ${dlName()}`, "btn wide", toToday)); return true; }
+  if (todayFrom) [...acts.querySelectorAll("button")].forEach(b => { if (b.textContent === "Done") b.onclick = toToday; });  // v232 (David): from the daily list, Done goes back to it
+  if (tag !== "cards" || ended) { [...acts.querySelectorAll("button")].forEach(b => { if (b.textContent === "Done") b.remove(); }); acts.prepend(btn(`‹ ${dlName()}`, "btn wide", toToday)); return true; }
   // v140: cards done, on one screen: the title, her bubble (her line fits how it went), the seals, one stats line. No 完.
   const sc = rScore || {}, tot = (sc.right || 0) + (sc.shaky || 0) + (sc.missed || 0), pct = tot ? ((sc.right || 0) + (sc.shaky || 0) * .5) / tot : 1;
   const mk = fin.querySelector(".finmark"); if (mk) mk.remove();

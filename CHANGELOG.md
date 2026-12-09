@@ -2,6 +2,13 @@
 
 
 
+## v232
+
+- Reading your own text no longer turns your course off: it counts as today's reading, and the course's next step (its lesson story) waits for tomorrow.
+- The lesson story on her list opens her reading screen too: her pick as the big button, other reading below.
+- Her flash cards screen adds "Or study something else": Another deck, Choose your own cards.
+- Quitting cards you opened from her daily list goes back to the list (Done on the finish screen too).
+
 ## v231
 
 - Changing plans never undoes today: once anything on today's list is done, a newly picked course leaves the list as it is and its first lesson joins extra credit (David).
