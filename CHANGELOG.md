@@ -2,6 +2,11 @@
 
 
 
+## v234
+
+- A plain "Rename" link next to ✎ Edit text under every text's name (tapping the name still works).
+- Documents (PDFs, files with pages, Wikipedia articles) get ✎ Edit text and Rename under their title too; before, they had no way to rename.
+
 ## v233
 
 - Her lesson opens on its own screen first: the lesson's words in one row, "Meet the words", and "I already know these" (two taps: the words are marked Known and the course moves on, no quiz).

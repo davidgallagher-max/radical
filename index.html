@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v233";
+const APP_VERSION = "v234";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4970,7 +4970,7 @@ function histDocPage() {
   h.doc.i = doc.i; doc.pages.forEach((p, k) => { if (p != null && h.doc.pages[k] == null) h.doc.pages[k] = p; });
   clearTimeout(histTimer); histTimer = setTimeout(saveHistory, 800);
 }
-function recordDoc(kind) { if (!doc) return; const name = takeName(); $("addPanel").open = false;  /* v230: the box folds after adding (David) */ doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); if (name) showDocBar(); }
+function recordDoc(kind) { if (!doc) return; const name = takeName(); $("addPanel").open = false;  /* v230: the box folds after adding (David) */ doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); showDocBar(); }
 // v90: every text gets a name: the one typed in the Name box, else a short English title from the AI service
 // (signed in; one small call, kept with the text), else its first characters. Under it: what it was and when.
 function takeName() { const n = $("srcName"); const v = n ? n.value.trim().slice(0, 60) : ""; if (n) { n.value = ""; n.hidden = true; } return v; }
@@ -4987,6 +4987,12 @@ const madeOf = h => h.made || parseInt(String(h.id || "").slice(1, 9), 36) || h.
 const whenOf = h => new Date(madeOf(h)).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).replace(/ ([AP])M$/, (m, x) => " " + x.toLowerCase() + "m");
 const histName = h => h.name || (h.book ? `${h.book} (${h.bn || 1})` : "") || h.en || (h.doc ? h.title : h.title || [...(h.text || "").split("\n")[0]].slice(0, 14).join("") + ([...(h.text || "")].length > 14 ? "…" : ""));
 const curHist = () => tourRead ? null : doc ? textHistory.find(x => x.id === doc._hid) : textHistory.find(x => !x.doc && x.kind !== "list" && x.text === $("src").value);
+function renameBox(row, val, save, cancel) {  // v234: an inline name box in place of a links row
+  const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 60; inp.value = val; inp.placeholder = "Name this text";
+  let done = false; const ok = () => { if (done) return; done = true; save(inp.value.trim()); };
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok(); } if (e.key === "Escape") { done = true; cancel(); } };
+  inp.onblur = ok; inp.enterKeyHint = "done"; row.replaceWith(inp); inp.focus(); inp.select();
+}
 function paintTextHead() {
   const head = $("textHead"); if (!head) return;
   const h = !doc && curHist();
@@ -5005,6 +5011,7 @@ function paintTextHead() {
   const links = el("div", "booklinks");
   // v230: Edit text on top, under the name (David: the 字字 and end-row copies were hidden)
   const eb = el("button", "linkbtn storylink edittop", "✎ Edit text"); eb.type = "button"; eb.onclick = editText; links.append(eb);
+  const rn = el("button", "linkbtn storylink", "Rename"); rn.type = "button"; rn.onclick = () => nb.click(); links.append(rn);  // v234: the name was tappable, but nobody knew
   if (h.book && books.list[h.book]) { const sb = el("button", "linkbtn storylink", "Story so far"); sb.type = "button"; sb.onclick = () => storySheet(h); links.append(sb); }
   // v105: any page (one added before books, too) can be filed into a book, at the page number you give it
   const fb = el("button", "linkbtn storylink bookfile", h.book ? "Binder ▾" : "Add to a binder ▾"); fb.type = "button"; fb.onclick = () => fileToBook(h); links.append(fb);
@@ -10960,6 +10967,10 @@ function showDocBar() {
   const t = doc.en ? `<b lang="zh">${esc(dn)}</b> <b>(${esc(doc.en)})</b>` : `<b>${esc(dn)}</b>`;
   $("docTitle").innerHTML = t + `<span class="src">${doc.url ? `<a href="${esc(doc.url)}" target="_blank" rel="noopener">${esc(doc.credit || "Source")}</a>` : ""}<span id="docLevel"></span></span>`;
   showDocLevel();
+  // v234 (David: "I can't change the name of the article"): documents get Edit text and Rename under the title too
+  if (hh) { const lk = el("div", "booklinks"), eb = el("button", "linkbtn storylink edittop", "✎ Edit text"), rn = el("button", "linkbtn storylink", "Rename"); eb.type = rn.type = "button";
+    eb.onclick = editText; rn.onclick = () => renameBox(lk, hh.name || doc.title || "", v => { if (v) hh.name = v; else delete hh.name; saveHistory(); scheduleSync(); showDocBar(); }, showDocBar);
+    lk.append(eb, rn); $("docTitle").append(lk); }
   $("docbar").querySelector(".docnav").hidden = doc.pages.length < 2;
   $("simpSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.lv === (doc.lv || "")));
   if (doc.unit === "Part") doc.unit = "Page";  // older saved articles
