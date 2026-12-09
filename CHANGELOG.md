@@ -2,6 +2,12 @@
 
 
 
+## v233
+
+- Her lesson opens on its own screen first: the lesson's words in one row, "Meet the words", and "I already know these" (two taps: the words are marked Known and the course moves on, no quiz).
+- Every flash card row on her list opens her screen with "Or study something else", also once today's cards are done (then: more cards if there are any, another deck, or your own cards).
+- Her "Add page N" binder row opens her reading screen too, with the other choices below.
+
 ## v232
 
 - Reading your own text no longer turns your course off: it counts as today's reading, and the course's next step (its lesson story) waits for tomorrow.
