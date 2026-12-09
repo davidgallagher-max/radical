@@ -2,6 +2,10 @@
 
 
 
+## v237
+
+- "+ Add new words" in Read opens Practice with the Add words box open and scrolled into view, the found words showing (it stayed closed under her cards). Imports do the same.
+
 ## v236
 
 - A file you add (PDF, document with pages) becomes today's reading on her list, like a pasted text already did; her own pick (the lesson story too) moves to the top of "Or read something else".

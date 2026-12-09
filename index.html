@@ -419,7 +419,7 @@ p.busy{margin:-4px 4px 0}
 .srcform{position:relative;display:flex}
 .bookchip{justify-self:start;margin:-4px 0 0;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:.92rem;cursor:pointer}
 .bookchip b{font-weight:600;color:var(--fg)}.bookchip.on{border-color:var(--accent);color:var(--accent)}.bookchip.on b{color:var(--accent)}
-.lwordrow{font-size:1.5rem;line-height:1.7;margin:4px 0 14px}.lessonskip{display:block;margin:14px auto 0}
+#wordAddPanel{scroll-margin-top:64px}.lwordrow{font-size:1.5rem;line-height:1.7;margin:4px 0 14px}.lessonskip{display:block;margin:14px auto 0}
 .booklinks{display:flex;gap:16px;flex-wrap:wrap}.linkbtn.storylink{display:block;justify-self:start;padding:4px 0 0;font-size:.92rem}.linkbtn.bookfile{color:var(--muted);font-weight:500}.storycard .story{line-height:1.55}.storycard .story.open{color:var(--muted)}.storycard h4{margin:6px 0 0;font-size:.95rem}
 .bpages{display:grid;gap:4px}.bprow{display:flex;align-items:center;gap:6px}.bpgo{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.bpgo b{min-width:1.6em;color:var(--muted);font-weight:500}.bpgo span{flex:1;min-width:0;display:flex;flex-direction:column}.bpgo i{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.bpgo i *{white-space:nowrap}.bpgo small{color:var(--muted);font-size:.8rem}.bpx.on{width:auto;padding:0 10px;border-radius:999px;color:var(--danger,#e66)}.storycard>*{min-width:0}.bpages,.bprow{min-width:0}.bprow .iconbtn:disabled{opacity:.25}
 .storycard .cast{display:grid;gap:6px}.storycard .cast b{font-weight:600;margin-right:6px}.storycard .cast span{color:var(--muted)}
@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v236";
+const APP_VERSION = "v237";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -9258,6 +9258,7 @@ function showPreview(found, source) {
   // and gives them the teacher's English. Other lists skip them.
   const fresh = list.filter(e => found.notes || !findWord(e.word)), have = list.filter(e => findWord(e.word)).length;
   const pv = $("preview"); pv.hidden = false; pv.innerHTML = "";
+  { const ap = $("wordAddPanel"); if (ap) { ap.open = true; setTimeout(() => { if (!$("wordsScreen").hidden) ap.scrollIntoView({ block: "start", behavior: "smooth" }); }, 250); } }  // v237 (David): the words show, not a closed box under her cards
   if (!list.length) {
     pv.append(el("p", "note", `No Chinese words found${source ? " in that file" : ""}.`), btn("Close", "btn ghost small", closePreview));
     return;
