@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v234";
+const APP_VERSION = "v235";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -8349,7 +8349,7 @@ function renderStrip(sizes) {
     // v157 (David): when today's cards are done, no "Today's flash cards / All done" block (it looked tappable): her next
     // cards (the ones coming up soonest, like round 2) or your own choice, side by side
     if (wl) box.append(el("div", "easyhead", `<b>Today's flash cards</b><small>${num(wl)} word${wl === 1 ? "" : "s"}${cl ? ` · ${num(cl)} card${cl === 1 ? "" : "s"}` : ""}</small>`));
-    if (wl && x) box.append(btn(x.sess ? "Resume flash cards" : "Start", "btn wide easygo", () => doRow(x)));
+    if (wl && x) box.append(btn(x.sess ? "Resume flash cards" : "Start", "btn wide easygo", () => doRow(x, "practice")));  // v234: Quit/Done come back to Practice
     const more = !wl && myWords.some(w => !w.skip && practiced(w));
     if (more) { const two = el("div", "easytwo"); two.append(btn(`More of ${esc(conv(guide().zh))}'s cards ›`, "btn easygo", () => { todayRun = "r:more10"; todayFrom = ""; openReview("learning", 10); })); box.append(two); }
     box.append(btn("Choose your own cards ›", "linkbtn easymore", () => { store.set("radical-practice-open", true); renderWords();
@@ -9609,7 +9609,7 @@ $("revEnd").onclick = () => {
     sheet.remove(); store.set(RES_KEY, null);
     // v74: with cards rated, Quit ends on the finish screen (score, what it earned, what's left); the cards not reached stay in Today
     if (rDone) { try { speechSynthesis.cancel(); } catch (e) {} rq.length = 0; showFront.ended = true; showFront(); }
-    else { const back = todayRun && todayFrom; todayRun = null; history.back(); if (back) setTimeout(() => openToday(), 120); }  // v232 (David): cards opened from the daily list quit back to it
+    else { const back = todayRun && todayFrom && todayFrom !== "practice"; todayRun = null; history.back(); if (back) setTimeout(() => openToday(), 120); }  // v232 (David): cards opened from the daily list quit back to it
   });
   row.append(stay, quit); card.append(row); sheet.append(card);
   sheet.onclick = ev => { if (ev.target === sheet) sheet.remove(); };
@@ -13872,7 +13872,7 @@ async function doRow(x, from) {
     if (!x.of && !myWords.length) { deckGuide(); return; }  // v146: she helps you pick; never the bare deck table
     if (x.sess) { todayBack = null; setTab("wordsScreen"); if ($("reviewScreen").hidden) resumeSession(); return; }  // v150: straight back to the card
     const start = async () => { const was = revHow; revHow = howKey(goal); todayRun = "cards"; try { await openReview("today"); } finally { revHow = was; } };
-    if (guideOn() && (x.of > x.n || myWords.length)) { cardsLead(x, start); return; }  // v232 (David): her choice or something else on every cards row
+    if (guideOn() && from !== "practice" && (x.of > x.n || myWords.length)) { cardsLead(x, start); return; }  // v232 (David): her choice or something else on every cards row
     await start();
     return;
   }
@@ -15554,8 +15554,8 @@ function todayFinish(ended, acts, fin, missed = []) {
   if (!ended && tag.startsWith("r:")) roundMark(tag.slice(2));
   if (!guideOn()) return true;
   const toToday = () => { todayJust = tag === "cards" ? "cards" : ""; history.back(); setTimeout(() => openToday(), 80); };
-  if (todayFrom) [...acts.querySelectorAll("button")].forEach(b => { if (b.textContent === "Done") b.onclick = toToday; });  // v232 (David): from the daily list, Done goes back to it
-  if (tag !== "cards" || ended) { [...acts.querySelectorAll("button")].forEach(b => { if (b.textContent === "Done") b.remove(); }); acts.prepend(btn(`‹ ${dlName()}`, "btn wide", toToday)); return true; }
+  if (todayFrom && todayFrom !== "practice") [...acts.querySelectorAll("button")].forEach(b => { if (b.textContent === "Done") b.onclick = toToday; });  // v232 (David): from the daily list, Done goes back to it
+  if (tag !== "cards" || ended) { if (todayFrom && todayFrom !== "practice") [...acts.querySelectorAll("button")].forEach(b => { if (b.textContent === "Done") b.remove(); }); acts.prepend(btn(`‹ ${dlName()}`, "btn wide", toToday)); return true; }
   // v140: cards done, on one screen: the title, her bubble (her line fits how it went), the seals, one stats line. No 完.
   const sc = rScore || {}, tot = (sc.right || 0) + (sc.shaky || 0) + (sc.missed || 0), pct = tot ? ((sc.right || 0) + (sc.shaky || 0) * .5) / tot : 1;
   const mk = fin.querySelector(".finmark"); if (mk) mk.remove();

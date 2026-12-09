@@ -2,6 +2,10 @@
 
 
 
+## v235
+
+- Cards go back to wherever you started them: Start on Practice quits (and Done) back to Practice; from her daily list, back to the list.
+
 ## v234
 
 - A plain "Rename" link next to ✎ Edit text under every text's name (tapping the name still works).
