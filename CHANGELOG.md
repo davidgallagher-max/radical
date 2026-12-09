@@ -2,6 +2,10 @@
 
 
 
+## v238
+
+- A text of your own you haven't finished (opened in the last week) stays her reading row the next day: "Keep reading ..., where you left off", even on a course. The course's lesson story moves to the top of "Or read something else".
+
 ## v237
 
 - "+ Add new words" in Read opens Practice with the Add words box open and scrolled into view, the found words showing (it stayed closed under her cards). Imports do the same.

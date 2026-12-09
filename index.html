@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v237";
+const APP_VERSION = "v238";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13692,13 +13692,22 @@ async function lessonStory(sys, level, lesson, quiet) {
 // lesson when a course is on; else re-read what you read last and go on (the next page, the next story); frozen for
 // the day when Today first opens (radical-today-read), so a row never changes under you.
 const EMPTY = { rows: [] };
+// v238: your own text (not a story or lesson), opened in the last week before today and not finished
+function ownUnread() {
+  const r = readNow(); if (!r || !r.hid || r.story || r.day >= localDay() || r.day < localDay(Date.now() - 7 * DAY)) return null;
+  const h = textHistory.find(x => x.id === r.hid); return h && !h.fin && !h.lesson && h.kind !== "story" ? h : null;
+}
 function readRows() {
   const d = localDay(), fr = store.get("radical-today-read", null);
   if (fr && fr.day === d && fr.v === 157) return fr.rows;
   const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);
   if (c && c.on && c.fresh !== d) {  // v230: a course picked after today's list got going waits for extra credit
     rows.push({ k: "lesson", c: { ...c } });
-    if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
+    // v238 (David: "I want her to keep record that I haven't finished that read yet"): a text of your own you haven't
+    // finished stays today's reading; the lesson story waits under "Or read something else"
+    const own = ownUnread();
+    if (own) rows.push({ k: "read", hid: own.id, title: `Keep reading ${histName(own)}`, sub: `Where you left off ${dayWordOf(r.day)}` });
+    else if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
   } else if (nx && nx.day < d) {
     rows.push(nx.row || { k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
   } else if (r && r.book && books.list[r.book] && !books.list[r.book].ended) {
@@ -15099,6 +15108,7 @@ const READ_ROWS = ["reread", "read", "story", "pick", "nextstory", "did", "more"
 // choices right on the screen: your binder's page, a story at your level, today's Wikipedia pick, something of your own
 function readAlts(x) {
   const out = [], r = readNow(), go = f => async () => { await f(); setTimeout(() => readStarted(curHist()), 60); };
+  { const c = courseNow(); if (x.k === "read" && c && c.on && courseStory(c) && !courseDid(c, "story") && courseDid(c, "quiz")) out.push({ zh: "課", t: `Lesson ${c.lesson} story`, sub: `${courseL(c)} · your next step`, go: async () => { await doRow({ k: "lstory", c: { ...c } }, "lead"); } }); }  // v238: the course's story when your own text comes first
   // v235 (David): your own text took over today's reading row: her pick is the first "something else"
   { const nx = store.get("radical-next-read", null); if (x.sub === "Your pick today" && nx && nx.day === localDay() && nx.row) out.push({ zh: [...conv(guide().zh)][0], t: nx.label || "My pick for you", sub: `${conv(guide().zh)}'s pick`, go: async () => { await doRow(nx.row, "lead"); setTimeout(() => readStarted(curHist()), 60); } }); }
   const bk = [r && r.book, books.last].find(n => n && books.list[n] && !books.list[n].ended);
