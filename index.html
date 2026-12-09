@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v242";
+const APP_VERSION = "v243";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -10991,7 +10991,10 @@ async function showDocPage(i) {
   if (reading) stopReading();  // turning the page stops the voice right away, before any rewrite or loading
   i = Math.max(0, Math.min(doc.pages.length - 1, i));
   if (doc.pages[i] == null) {
-    if (!pdfFile) { busy("Open the PDF again for the rest."); return; }
+    if (!pdfFile) {  // v242 (David, on a plane): unread pages need the file; say so where he is, with a way to pick it
+      gsay("I only saved the pages you've opened. Pick the PDF again and I'll keep every page this time.", { key: "pdfagain", chips: [["Pick the PDF ›", () => { pdfRefill = i; $("fileIn").click(); }]] });
+      return;
+    }
     busy(`Reading page ${i + 1}…`);
     try { const raw = await pdfPageText(i + 1), cut = stripPinyin(raw); doc.pages[i] = cut; if (cut !== raw && !doc._pySaid) { doc._pySaid = true; setTimeout(() => gsay("I took out the pinyin in brackets.", { key: "pystrip", ms: 4000 }), 900); } } catch (e) { busy(e.message); return; }  // v230
     busy("");
@@ -11080,6 +11083,20 @@ async function pageJpeg(page) {
 const garbled = t => (String(t).match(/[\p{Script=Hangul}\uE000-\uF8FF\uFFFD]/gu) || []).length >= 3;
 // v242: a "Chinese character" inside an English word (e?perienced) means the PDF's font mapped a letter to a wrong code.
 const midWord = t => /[a-z]\p{Script=Han}[a-z]/u.test(hanFix(String(t)));
+// v242: read every page of an added PDF right away, in the background, so the whole file is on the phone
+// (Next page used to read the page from the file only when you got there, which failed once the app restarted).
+let pdfRefill = null;
+async function pdfFillAll() {
+  const d = doc, f = pdfFile; if (!d || !f) return;
+  for (let k = 0; k < d.pages.length; k++) {
+    if (d.pages[k] != null) continue;
+    if (doc !== d || pdfFile !== f) return;
+    try { d.pages[k] = stripPinyin(await pdfPageText(k + 1)); } catch (e) { continue; }
+    const h = typeof textHistory !== "undefined" && textHistory.find(x => x.id === d._hid);
+    if (h && h.doc.pages[k] == null) { h.doc.pages[k] = d.pages[k]; clearTimeout(histTimer); histTimer = setTimeout(saveHistory, 800); }
+    if (doc === d) saveDoc();
+  }
+}
 async function pdfPageText(n) {
   const page = await pdfFile.getPage(n);
   const tc = await page.getTextContent();
@@ -11097,8 +11114,12 @@ $("fileIn").onchange = async e => {
       if (f.size > 60e6) throw new Error("That PDF is over 60 MB. Try a smaller one.");
       busy("Opening the PDF…");
       pdfFile = await loadPdf(f);
+      if (pdfRefill != null && doc && doc.pages.length === pdfFile.numPages && doc.title === f.name.replace(/\.pdf$/i, "")) {  // v242: the same PDF again fills the missing pages
+        const at = pdfRefill; pdfRefill = null; busy(""); await showDocPage(at); pdfFillAll(); return;
+      }
+      pdfRefill = null;
       doc = { title: f.name.replace(/\.pdf$/i, ""), unit: "Page", pages: Array(pdfFile.numPages).fill(null), i: 0 };
-      busy(""); await showDocPage(0); recordDoc("pdf");
+      busy(""); await showDocPage(0); recordDoc("pdf"); pdfFillAll();
     } else if (f.type.startsWith("image/") || /\.(heic|jpe?g|png|webp)$/i.test(f.name)) {
       busy("Reading the photo…");
       const text = await ocr(await imageToJpeg(f));

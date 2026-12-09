@@ -2,6 +2,11 @@
 
 
 
+## v243
+
+- Added PDFs: every page is read and saved on the phone right after you add the file (in the background), so Next page works offline and after the app restarts. Before, a page was only read from the file when you reached it, so after a restart Next page silently did nothing.
+- A PDF saved before this fix: on a page that was never opened, she says so and offers "Pick the PDF ›"; picking the same file fills in every missing page.
+
 ## v242
 
 - Imported text: PDFs that hide lookalike characters in their text layer (⾧ for 長, ⻓ for 长 and other radical or compatibility forms) now come through as the real character, so they get color, pinyin and taps. This also fixes texts already saved, when they're shown.
