@@ -2,6 +2,11 @@
 
 
 
+## v245
+
+- Meet the words: every word shows a sentence like its flash card's. Course words without a built-in sentence take their card's first example (cards load ahead, two at a time; "Getting a sentence…" while one loads).
+- Lesson quiz: each answer is felt (a light tap, a stronger one for a miss), and getting both parts of a word right plays the flash cards' right chime with a success buzz before the word is spoken.
+
 ## v244
 
 - The red number moved from 練 Practice to 今 Daily list: it counts the items on her list still to do, cards and reading alike, and follows the list as you tick things off. A list that is only flash cards counts the cards left instead. The Home Screen icon shows the same number; Settings calls the switch "Red number on 今".

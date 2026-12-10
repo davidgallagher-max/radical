@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v244";
+const APP_VERSION = "v245";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -11544,6 +11544,7 @@ async function pathMeet(id, C) {  // C (v138): a course lesson {es, title, done}
   const ws = lessonWords(es); pathOpen();
   $("pathCard").replaceChildren(el("p", "loading", "Drawing…")); $("pathBar").replaceChildren();
   await ensure(es.map(e => conv(e.w) + conv((e.ex[0] || {}).z || "")).join(""));
+  { let k = 0; const need = es.filter(e => !e.ex[0]).map(e => findWord(e.w) || findWord(conv(e.w))).filter(w => w && !w.card), go = () => { const w = need[k++]; if (w && navigator.onLine !== false) ensureCard(w).catch(() => {}).finally(go); }; go(); go(); }  // v245: their sentences load ahead, two at a time
   let i = 0;
   const show = () => {
     const e = es[i], word = conv(e.w), card = $("pathCard"), ex = e.ex[0];
@@ -11552,6 +11553,11 @@ async function pathMeet(id, C) {  // C (v138): a course lesson {es, title, done}
     $("pathTitle").innerHTML = `${id} · Meet <span class="note">${i + 1}/${es.length}</span>`;
     card.replaceChildren(bigWord(word), el("p", "pathpy", `<span>${pyWordHTML(e.p[starterRI()])}</span>${sayHTML(word)}`), el("p", "pathmean", esc(e.m)));
     if (ex) card.append(miniReader(conv(ex.z), word, ex.e));
+    else {  // v245 (David: "we need a sentence like we would have on the flash card"): course words take their card's first sentence
+      const mw = findWord(e.w) || findWord(word), put = () => { const x = mw && exList(mw)[0]; if (!x || !x.example || !card.isConnected || es[i] !== e) return false;
+        const hold = card.querySelector(".meetwait"); const mr = miniReader(conv(x.example), word, x.example_en || ""); if (hold) hold.replaceWith(mr); else card.append(mr); return true; };
+      if (!put() && mw && navigator.onLine !== false) { card.append(el("p", "note meetwait", "Getting a sentence…")); ensureCard(mw).then(put).catch(() => { const h = card.querySelector(".meetwait"); if (h) h.remove(); }); }
+    }
     $("pathBar").replaceChildren(...[i ? btn("‹ Back", "btn ghost", () => { i--; show(); }) : null,
       btn(i < es.length - 1 ? "Next ›" : "Done", "btn wide", () => { if (i < es.length - 1) { i++; show(); } else C.done(); })].filter(Boolean));
     $("pathScreen").scrollTop = 0;
@@ -11593,7 +11599,7 @@ async function pathQuiz(id, C) {
         b.onclick = () => {
           box.querySelectorAll(".qopt").forEach(x => x.disabled = true);
           const ok = o === right; b.classList.add(ok ? "ok" : "no"); if (!ok) { miss = true; box.children[opts.indexOf(right)].classList.add("ok"); }
-          tick(ok ? "good" : "again"); setTimeout(then, ok ? 500 : 1100);
+          tick(ok ? "good" : "again"); feel(ok ? "tap" : "hold"); setTimeout(then, ok ? 500 : 1100);  // v245 (David: "no haptics"): every answer is felt
         }; box.append(b); });
       card.append(p, box);
     };
@@ -11605,7 +11611,7 @@ async function pathQuiz(id, C) {
       const opts = [py, ...others.filter((x, k) => x !== py && others.indexOf(x) === k).slice(0, 3)];
       for (const x of shuffle(near.map(y => y.p[ri]))) { if (opts.length >= 4) break; if (!opts.includes(x)) opts.push(x); }
       ask("How do you say it?", shuffle(opts), py, x => pyWordHTML(x), () => {
-        sayPaced(word, sayPace);
+        if (!miss) { play("right"); feel("goal"); setTimeout(() => sayPaced(word, sayPace), 650); } else sayPaced(word, sayPace);  // v245 (David: "no happy chimes"): both parts right rings the card's right chime
         q.shift(); if (miss && !it.again) q.push({ e, again: true }); if (!it.again) { done++; if (!miss) right++; }
         // v152: each answer is news; a face tap tells you where you stand (she stays tucked otherwise)
         const n = es.length, left = n - done, v = { i: num(done), n: num(n), r: num(right), left: num(left) };
