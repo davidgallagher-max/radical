@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v243";
+const APP_VERSION = "v244";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -12141,12 +12141,14 @@ function gsay(html, o = {}) {  // v154: a queued line always keeps a screen (a h
   if (!guideOn()) { if (!o.chips) toast(html, o.ms || 3000); return; }
   // v152: the face lesson isn't interrupted; a line meanwhile waits and comes after "I'm back"
   if ((faceLesson.step === 1 || faceLesson.step === 2) && o.key !== "facelesson" && !o.modal) { faceLesson.held = [html, { ...o, scr: undefined, anyScr: o.anyScr }]; faceLesson.heldScr = sayScr(); return; }
-  if (!o.chips && !sayNow && !o.float) { const host = bubbleHost(); if (host) { sayInto(host, html, o.ms); return; } }
+  if (!o.chips && !sayNow && !o.float && !document.getElementById("splash")) { const host = bubbleHost(); if (host) { sayInto(host, html, o.ms); return; } }
   if (o.chips && !o.keepPeek) { const pk = $("peek"); if (pk && pk.classList.contains("gpeek") && !pk.hidden && typeof unpick === "function") unpick(); }
   if (o.key) { for (let i = sayQ.length - 1; i >= 0; i--) if (sayQ[i].key === o.key) sayQ.splice(i, 1); if (sayNow && sayNow._key === o.key) { sayNow._done(true); } }
   sayQ.push({ html, ...o, scr: o.scr || sayScr() }); if (!sayNow) sayNext(); else if (sayNow._t1 && !sayNow._chips) { clearTimeout(sayNow._t1); sayNow._t1 = setTimeout(() => sayNow && sayNow._fade(), 1800); }
 }
 function sayNext() {
+  // v244 (David's screenshot): she never speaks over the start screen; queued lines wait until it's tapped away
+  if (document.getElementById("splash")) { sayNow = null; clearTimeout(sayNext.wait); sayNext.wait = setTimeout(sayNext, 600); return; }
   let x = sayQ.shift(); while (x && x.scr && !x.anyScr && x.scr !== sayScr()) x = sayQ.shift();  // v152: never on another screen
   if (!x) { sayNow = null; paintDock(); roomFor(null); return; }
   const g = guide(), b = el("div", "gsays" + (x.cls ? " " + x.cls : ""));

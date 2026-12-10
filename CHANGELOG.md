@@ -2,6 +2,10 @@
 
 
 
+## v244
+
+- She never speaks over the start screen: a line that comes up while it's showing (like the ticked-lines note when the app reopens on your reading) waits until you tap in, and is dropped if you land on another screen.
+
 ## v243
 
 - Added PDFs: every page is read and saved on the phone right after you add the file (in the background), so Next page works offline and after the app restarts. Before, a page was only read from the file when you reached it, so after a restart Next page silently did nothing.
