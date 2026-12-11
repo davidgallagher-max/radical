@@ -2568,7 +2568,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v245";
+const APP_VERSION = "v246";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -3686,18 +3686,21 @@ function joinNames(toks) {
   return out;
 }
 // Split a line into words both ways (longest match from the front and from the back); keep the one with fewer stray single characters.
+// v246 (David: 印第安那州 split): teachers often write 那 for 納 in place names (印第安那 = 印第安納, Indiana); a 3+ character
+// word that only matches with 納 is taken as that word
+const lookupNa = w => lookup(w) || (w.length >= 3 && w.includes("那") ? lookup(w.replace(/那/g, "納")) || lookup(w.replace(/那/g, "纳")) : null);
 function segment(line) {
   const chars = [...line], n = chars.length, MAX = 8;
   const fwd = [];
   for (let i = 0; i < n;) {
     let hit = null;
-    if (isHan(chars[i])) for (let L = Math.min(MAX, n - i); L > 1; L--) { const e = lookup(chars.slice(i, i + L).join("")); if (e) { hit = [e, L]; break; } }
+    if (isHan(chars[i])) for (let L = Math.min(MAX, n - i); L > 1; L--) { const e = lookupNa(chars.slice(i, i + L).join("")); if (e) { hit = [e, L]; break; } }
     if (hit) { fwd.push(token(hit[0], chars.slice(i, i + hit[1]))); i += hit[1]; } else { fwd.push(token(null, [chars[i]])); i++; }
   }
   const bwd = [];
   for (let j = n; j > 0;) {
     let hit = null;
-    if (isHan(chars[j - 1])) for (let L = Math.min(MAX, j); L > 1; L--) { const e = lookup(chars.slice(j - L, j).join("")); if (e) { hit = [e, L]; break; } }
+    if (isHan(chars[j - 1])) for (let L = Math.min(MAX, j); L > 1; L--) { const e = lookupNa(chars.slice(j - L, j).join("")); if (e) { hit = [e, L]; break; } }
     if (hit) { bwd.unshift(token(hit[0], chars.slice(j - hit[1], j))); j -= hit[1]; } else { bwd.unshift(token(null, [chars[j - 1]])); j--; }
   }
   const singles = s => s.filter(t => t.chars.length === 1 && isHan(t.chars[0])).length;
@@ -4332,6 +4335,8 @@ function holdToPick(b) {
   ["pointerup", "pointercancel"].forEach(ev => b.addEventListener(ev, end));
   b.addEventListener("pointerleave", () => { if (!drag) stop(); });
   b.addEventListener("contextmenu", e => e.preventDefault());
+  // v246 (David: couldn't drag onto the next row): once a hold or drag is picking, the finger doesn't scroll the page, so it can move down a row
+  b.addEventListener("touchmove", e => { if (drag || b._held) e.preventDefault(); }, { passive: false });
 }
 let renderLimit = 1500;
 // Line-breaking rules for Chinese: closing punctuation (，。）」) never starts a line, opening (（「) never ends one.
@@ -6942,8 +6947,11 @@ function readTarget() {
       if (total < g) { const r = readToday(h.id);
         // v185 (David: the chime played before the ticks reached the last line): a short text is done only when every line is ticked
         const ls = [...document.querySelectorAll("#reader .line")], all = ls.length > 0 && ls.every(l => l._counted || !(l._text || l.textContent || "").match(/[\u3400-\u9fff]/));
-        return { short: true, h, w, g: total, left: h.fin || all ? 0 : Math.max(1, total - r) }; }
+        return { short: true, h, w, g: total, left: h.fin || all ? 0 : Math.max(1, total - r), end: !(h.fin || all) && total - r <= 0 }; }
     }
+    // v246 (David: the reading chime and confetti came, then "25 words to go"): on her plan, reading is met once her list's
+    // reading rows are done (a short story can finish under 100 words); the header then counts up like a met goal
+    if (w < g && guideOn() && rulesOn(localDay()).rule === "plan") { const t = Date.now(); if (!readTarget.c || t - readTarget.c.t > 2000) { const it = planNow().items.filter(x => !["cards", "lesson", "tones"].includes(x.k)); readTarget.c = { t, done: it.length > 0 && it.every(x => x.done) }; } if (readTarget.c.done) return { w, g, left: 0 }; }
   } catch (e) {}
   return { w, g, left: Math.max(0, g - w) };
 }
@@ -6959,7 +6967,7 @@ function paintReadGoal() {
   ring.closest("button").setAttribute("aria-label", `Read: ${left ? `${num(left)} words to go today` : "reading goal met"}`);
   const shown = left;  // v151 (David): the exact number, the same count her line uses (was rounded up to 5)
   // v58: once the target is met the line stays and counts up: today's words read
-  document.querySelectorAll("#readScreen .togo").forEach(x => { x.hidden = false; x.classList.toggle("met", !left); x.textContent = left ? `${num(shown)} words to go` : `${num(w)} words read`; });
+  document.querySelectorAll("#readScreen .togo").forEach(x => { x.hidden = false; x.classList.toggle("met", !left); x.textContent = left ? (T.end ? "Read to the end" : `${num(shown)} word${shown === 1 ? "" : "s"} to go`) : `${num(w)} word${w === 1 ? "" : "s"} read`; });  // v246: "1 words to go" (David) was a story read but not ticked to its last line
 }
 // v57: the ring swells and settles, and a dozen gold sparks fly off its rim. v60: slower (about 5 seconds), with
 // three soft rising notes (quieter than Mastered's sweep).
@@ -15866,6 +15874,7 @@ function planDoneOnce() {
 }
 // Something changed (a card, a line read, a page added): repaint Today or the dock, and catch the plan finishing
 function planChanged(reset) {
+  readTarget.c = null;
   if (reset) store.set("radical-today-read", null);
   clearTimeout(planChanged.bt); planChanged.bt = setTimeout(() => { const n = listLeft(); $("dueBadge").textContent = n && store.get("radical-badge", true) ? n : ""; }, 300);  // v244: the 今 number follows her list
   if (!guideOn()) return;

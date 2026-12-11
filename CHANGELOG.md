@@ -2,6 +2,12 @@
 
 
 
+## v246
+
+- Reading header: on her plan, once her list's reading is done (the chime and confetti), the header counts up ("N words read") instead of switching to the 100-word count on the next text. A story read but not ticked to its last line says "Read to the end", not "1 words to go"; "1 word" is singular.
+- 印第安那 (teachers often write 那 for 納 in place names) joins as one word, Indiana.
+- Hold or drag to pick: the page no longer scrolls under your finger, so the pick can carry onto the next row of the same paragraph.
+
 ## v245
 
 - Meet the words: every word shows a sentence like its flash card's. Course words without a built-in sentence take their card's first example (cards load ahead, two at a time; "Getting a sentence…" while one loads).
