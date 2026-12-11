@@ -9,7 +9,7 @@
 
 ## v244
 
-- The red number moved from 練 Practice to 今 Daily list: it counts the items on her list still to do, cards and reading alike, and follows the list as you tick things off. A list that is only flash cards counts the cards left instead. The Home Screen icon shows the same number; Settings calls the switch "Red number on 今".
+- The red number moved from 練 Practice to 今 Daily list: it counts the items on her list still to do, cards and reading alike, and follows the list as you tick things off. It never counts cards. The Home Screen icon shows the same number; Settings calls the switch "Red number on 今".
 - She never speaks over the start screen: a line that comes up while it's showing (like the ticked-lines note when the app reopens on your reading) waits until you tap in, and is dropped if you land on another screen.
 
 ## v243

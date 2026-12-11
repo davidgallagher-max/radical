@@ -7873,7 +7873,7 @@ function dueText(w) {
 }
 // v244 (David): the red number sits on 今 Daily list, not Practice: how many items on her list are still to do
 // (cards and reading alike). Same number on the Home Screen icon.
-function listLeft() { try { if (!todayReady || typeof planNow !== "function") return 0; const it = planNow().items; if (it.length && it.every(x => x.k === "cards")) return it.some(x => !x.done) ? dueCount() : 0;  /* David: a cards-only list counts cards */ return it.filter(x => !x.done).length; } catch (e) { return 0; } }
+function listLeft() { try { if (!todayReady || typeof planNow !== "function") return 0; return planNow().items.filter(x => !x.done).length; }  /* David (Dec 11): assignments only, never cards */ catch (e) { return 0; } }
 function updateCounts() {
   checkGoalToday(); paintReadGoal();
   const n = listLeft();
