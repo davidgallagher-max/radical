@@ -2,6 +2,11 @@
 
 
 
+## v247
+
+- Lesson days: every word met in today's lesson gets its flash card that day, even if the day's set was fixed before the lesson, plus reviews worth half as many (10 new + 5 review: 2/3 new, 1/3 review), most overdue first. Other due reviews wait for tomorrow or the extra-credit "10 more". Days without a lesson are unchanged.
+- Write cards: the first-time trace screen has I know it, which skips the tracing and the from-memory card (Known for Write, checked in a month).
+
 ## v246
 
 - Reading header: on her plan, once her list's reading is done (the chime and confetti), the header counts up ("N words read") instead of switching to the 100-word count on the next text. A story read but not ticked to its last line says "Read to the end", not "1 words to go"; "1 word" is singular.
