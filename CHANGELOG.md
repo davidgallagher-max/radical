@@ -2,6 +2,11 @@
 
 
 
+## v248
+
+- Today's lesson no longer shows done before you do it: the daily list could freeze at launch (the red number asks for it) before the course moved on to today's lesson, so the row kept yesterday's finished lesson. The list now waits for the course to move on, and a row frozen that way is swapped for today's lesson.
+- Lesson words that were met but never yet on a flash card (yesterday's lesson, if its cards didn't happen) count as lesson-day new: they go first, with reviews worth half as many.
+
 ## v247
 
 - Lesson days: every word met in today's lesson gets its flash card that day, even if the day's set was fixed before the lesson, plus reviews worth half as many (10 new + 5 review: 2/3 new, 1/3 review), most overdue first. Other due reviews wait for tomorrow or the extra-credit "10 more". Days without a lesson are unchanged.
