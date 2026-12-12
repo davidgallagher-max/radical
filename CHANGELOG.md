@@ -2,6 +2,13 @@
 
 
 
+## v249
+
+- Reading: a short story no longer says "finish it" when fewer words are left for today than the story holds; the count goes by words then.
+- When today's reading is met in Read, she says so ("That's today's reading done!"), and her list's story row ticks at the day's word goal.
+- Bookmarks: tapping the gold ribbon offers Move it or Remove it.
+- The "N words to go" countdown is in the accent color, bolder.
+
 ## v248
 
 - Today's lesson no longer shows done before you do it: the daily list could freeze at launch (the red number asks for it) before the course moved on to today's lesson, so the row kept yesterday's finished lesson. The list now waits for the course to move on, and a row frozen that way is swapped for today's lesson.

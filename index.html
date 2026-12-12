@@ -884,6 +884,7 @@ button.calday.on{background:color-mix(in srgb,var(--accent) 30%,transparent)}but
 h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-size:.92rem}
 .minihead .togo{flex:1;text-align:center;font-size:.85rem}
 .togo.met{color:var(--gold2)}
+.togo:not(.met){color:var(--accent);font-weight:600}  /* v249 (David didn't notice the countdown) */
 #splash .splerr{color:var(--muted);font-size:.92rem;max-width:280px;text-align:center;margin:8px 0 0}
 #splash .spstat{opacity:0;animation:fadein .9s ease .5s forwards;color:var(--accent);font-size:.85rem;letter-spacing:.04em;margin:4px 0 0}
 .pvctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px}
@@ -2568,7 +2569,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v248";
+const APP_VERSION = "v249";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -6944,7 +6945,7 @@ function readTarget() {
     const h = typeof curHist === "function" && $("src").value.trim() ? curHist() : null, rows = store.get("radical-today-read", null);
     if (h && w < g && guideOn() && rows && rows.day === localDay() && (rows.rows || []).some(r => rowIs(r, h))) {
       const total = wordsIn(textOf(h));
-      if (total < g) { const r = readToday(h.id);
+      if (total < g && (g - w) > Math.max(0, total - readToday(h.id))) { const r = readToday(h.id);  // v249 (David: 12 words to go, she said finish the whole story): short only when the story's rest is less than what's left today
         // v185 (David: the chime played before the ticks reached the last line): a short text is done only when every line is ticked
         const ls = [...document.querySelectorAll("#reader .line")], all = ls.length > 0 && ls.every(l => l._counted || !(l._text || l.textContent || "").match(/[\u3400-\u9fff]/));
         return { short: true, h, w, g: total, left: h.fin || all ? 0 : Math.max(1, total - r), end: !(h.fin || all) && total - r <= 0 }; }
@@ -6961,7 +6962,7 @@ function paintReadGoal() {
   ring.querySelector(".rr1").setAttribute("stroke-dasharray", `${p} 100`);
   if (!left && ring._painted && !ring.classList.contains("met")) {  // v57: only at the moment the target is crossed
     const d = store.get("radical-days", {}), k = localDay();  // v112: once a day (`rb`), even after an uncount and a recount
-    if (!(d[k] || {}).rb) { d[k] = d[k] || {}; d[k].rb = 1; store.set("radical-days", d); if (rulesOn(k).rule === "plan") ringBurst(ring); else readBurst(ring); setTimeout(dockCheer, 900); }  // v141 (David): no goal bubble in Read; she celebrates (her face hops, confetti) and her face offers the choices
+    if (!(d[k] || {}).rb) { d[k] = d[k] || {}; d[k].rb = 1; store.set("radical-days", d); if (rulesOn(k).rule === "plan") ringBurst(ring); else readBurst(ring); setTimeout(dockCheer, 900); if (tab === "readScreen" && guideOn()) setTimeout(() => { if (tab === "readScreen") gsay(esc(gLine("readmet")), { key: "readmet", list: true }); }, 1600); }  // v249 (David: the music played but she never said I was done)  // v141 (David): no goal bubble in Read; she celebrates (her face hops, confetti) and her face offers the choices
   }
   ring.classList.toggle("met", !left); ring._painted = true;
   ring.closest("button").setAttribute("aria-label", `Read: ${left ? `${num(left)} words to go today` : "reading goal met"}`);
@@ -12579,6 +12580,7 @@ const LINES = {
       lim_trial: ["Your 14 free days are over. Subscribe to keep studying with me."],
       lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],
+      readmet: ["That's today's reading done! Keep going if you like, or stop here."],
       shortdone: ["Well read! {w} words today, and that counts. As you learn more words, you'll build up to {goal}."],
       lessonend: ["That's all you can read with the words you've learned so far. I recommend heading back to my daily list."],
       storydone: ["Story finished! Next on my list: {next}."],
@@ -12627,6 +12629,7 @@ const LINES = {
       lim_trial: ["Your 14 free days are over. Please subscribe to keep studying with me."],
       lim_cap: ["That's today's {n} free words. Please subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],
+      readmet: ["That's today's reading done. Read on if you like, or stop here."],
       shortdone: ["Well read! {w} words today, and that counts. As you learn more words, you'll build up to {goal}."],
       lessonend: ["That's all you can read with the words you've learned so far. I recommend going back to the daily list."],
       storydone: ["Story finished! Next on the list: {next}."],
@@ -12675,6 +12678,7 @@ const LINES = {
       lim_trial: ["Your 14 free days are over. Subscribe and we'll keep going."],
       lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short. Finish it and today's reading counts!"],
+      readmet: ["Reading done for today! Keep going or stop. Your call."],
       shortdone: ["Well read! {w} words today, and that counts. As you learn more words, you'll build up to {goal}."],
       lessonend: ["That's all you can read with the words you know so far. I'd head back to my daily list."],
       storydone: ["Story finished! Next up: {next}."],
@@ -12723,6 +12727,7 @@ const LINES = {
       lim_trial: ["Your 14 free days are over! Subscribe and let's keep rolling!"],
       lim_cap: ["That's today's {n} free words. Subscribe to keep reading."],
       short: ["This story is short! Finish it and today's reading counts!"],
+      readmet: ["That's today's reading done!! Keep going if you like!"],
       shortdone: ["Well read! {w} words today, and that counts! As you learn more words, you'll build up to {goal}!"],
       lessonend: ["That's all you can read with the words you know so far! I'd head back to my daily list."],
       storydone: ["Story finished! Next up: {next}!"],
@@ -13944,7 +13949,7 @@ function rowState(r) {
   else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
   else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) }); }
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
-  else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) }); }
+  else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) || ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() }); }  // v249: 100 words read today = the reading row is done, as the header says
   else if (r.k === "wait") Object.assign(x, { t: r.title, s: r.sub, done: false });
   else if (r.k === "lvstory") Object.assign(x, { t: r.title, s: r.sub, done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else { const h = r.hid && textHistory.find(y => y.id === r.hid), w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g || readEnough(h) || !!(h && h.fin && r.k === "read") }); }
@@ -15471,7 +15476,7 @@ function paintRibbon() {
   const cell = [...line.querySelectorAll(".cell")].find(c => (c._at || 0) >= m.at); if (!cell) return;
   const r = el("button", "ribbon"); r.type = "button"; r.setAttribute("aria-label", "Your bookmark. Tap to move it");
   r.style.left = `${cell.offsetLeft - 7}px`; r.style.top = `${cell.offsetTop - 4}px`; r.style.height = `${cell.offsetHeight + 8}px`;
-  r.onclick = e => { e.stopPropagation(); markStart(); };
+  r.onclick = e => { e.stopPropagation(); gsay("Your bookmark.", { key: "mark", noHide: true, chips: [["Move it", () => { sayClear(); markStart(); }], ["Remove it", () => { const all = store.get("radical-marks", {}) || {}; delete all[h.id]; store.set("radical-marks", all); paintRibbon(); sayClear(); feel("tap"); }]] }); };  // v249 (David: how do you unbookmark?)
   let p = cell.offsetParent; if (p && p !== line && line.contains(p)) { r.style.left = `${cell.getBoundingClientRect().left - line.getBoundingClientRect().left - 7}px`; r.style.top = `${cell.getBoundingClientRect().top - line.getBoundingClientRect().top - 4}px`; }
   line.append(r);
 }
