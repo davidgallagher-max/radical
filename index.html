@@ -2569,7 +2569,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v249";
+const APP_VERSION = "v250";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13788,16 +13788,20 @@ function readRows() {
   // v248 (David: today's lesson showed done though he never did it): the list could freeze before the course moved on
   // to today's lesson (the red number asks for the list at launch), so the row held yesterday's finished lesson. Now the
   // list never freezes while the course still has to move on, and a row frozen that way is swapped for today's lesson.
-  if (c0 && c0.on && c0.day !== d && !readRows.rolling) { readRows.rolling = true; courseRoll().then(() => { readRows.rolling = false; planChanged(); if (!$("todayScreen").hidden) renderToday(); }); }
+  if (c0 && c0.on && c0.day !== d && !readRows.rolling) { readRows.rolling = true; courseRoll().catch(() => {}).finally(() => { readRows.rolling = false; planChanged(); if (!$("todayScreen").hidden) renderToday(); }); }
   if (fr && fr.day === d && fr.v === 157) {
     if (c0 && c0.on && c0.day === d) { let sw = false; const rs = roundState();
       fr.rows = fr.rows.map(r => r.k === "lesson" && (r.c.lesson !== c0.lesson || r.c.level !== c0.level || r.c.sys !== c0.sys) && rs.les !== c0.lesson && !((c0.did || {})[c0.lesson] || {}).quiz ? (sw = true, { k: "lesson", c: { ...c0 } }) : r);
       if (sw) store.set("radical-today-read", fr); }
+    // v250 (David: Lesson 1 already ticked on today's list): a lesson quizzed on an earlier day that only waits for its
+    // story is not today's task; only the story row stays
+    if (c0) { const qd = ((c0.did || {})[c0.lesson] || {}).quiz, same = r => r.k === "lesson" && r.c.lesson === c0.lesson && r.c.level === c0.level && r.c.sys === c0.sys;
+      if (qd && qd < d && fr.rows.some(same)) { fr.rows = fr.rows.filter(r => !same(r)); store.set("radical-today-read", fr); } }
     return fr.rows;
   }
   const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);
   if (c && c.on && c.fresh !== d) {  // v230: a course picked after today's list got going waits for extra credit
-    rows.push({ k: "lesson", c: { ...c } });
+    { const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } }); }  // v250: a lesson quizzed before today only waits for its story
     // v238 (David: "I want her to keep record that I haven't finished that read yet"): a text of your own you haven't
     // finished stays today's reading; the lesson story waits under "Or read something else"
     const own = ownUnread();

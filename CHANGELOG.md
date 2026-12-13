@@ -2,6 +2,11 @@
 
 
 
+## v250
+
+- Daily list: a lesson quizzed on an earlier day that only waits for its story no longer shows as a ticked row; only the story stays.
+- The course move-on at launch can't get stuck if loading the lesson list fails.
+
 ## v249
 
 - Reading: a short story no longer says "finish it" when fewer words are left for today than the story holds; the count goes by words then.
