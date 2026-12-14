@@ -2,6 +2,13 @@
 
 
 
+## v251
+
+- Four paces replace the number settings: 慢 Slow (~10 min), 穩 Steady (~15), 快 Fast (~20), 飛 Fly (~25). Each sets flash card words a day (reviews included: 6/10/15/20, so new words shrink when reviews are due), reading (50/100/150/200 words) and the lesson's daily part (4, 7, then whole lessons). In setup and Settings > Daily goal. Old settings move to the nearest pace.
+- Daily reading switch: off gives more flash cards (9/14/20/26) and no reading rows; a course moves on without its story.
+- Slow and Steady split each 10-word lesson over days; the story comes with the last part, and the days between reread the last lesson story (ticks when read to the end).
+- A lesson day is the pace's size: lesson words first, reviews fill the rest.
+
 ## v250
 
 - Daily list: a lesson quizzed on an earlier day that only waits for its story no longer shows as a ticked row; only the story stays.

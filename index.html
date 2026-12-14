@@ -1575,7 +1575,9 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 .sugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sugrid:has(>:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:6px}
 .sunum{display:grid;justify-items:center;font:inherit;color:var(--fg);padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer}
-.sunum b{font-family:var(--font-num);font-size:1.5rem}.sunum small{color:var(--muted)}
+.sunum b{font-family:var(--font-num);font-size:1.5rem}
+.sugrid.pace{grid-template-columns:repeat(4,1fr);gap:6px}.sugrid.pace .sunum b{font-family:inherit}.sugrid.pace .sunum span{font-weight:600}.suread{margin-top:14px}
+.paceseg button{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 2px}.paceseg button b{font-weight:400;font-size:1.15rem}.sunum small{color:var(--muted)}
 .sunum.on{border:2px solid var(--accent);padding:11px 3px;color:var(--accent)}
 .supic{display:grid;gap:10px;font:inherit;color:var(--fg);text-align:left;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);cursor:pointer}
 .suphead{display:flex;justify-content:space-between;font-family:var(--font-brand)}.suphead i{font-style:normal;color:var(--muted)}
@@ -2331,10 +2333,11 @@ rect.tbar.sel{fill:var(--gold2)}
     </div></details>
     <details class="setsec"><summary><b>Daily goal</b><span class="sum" data-sum="daily"></span></summary>
     <div class="panel">
-      <p class="note">Flash card words per day</p>
-      <div class="seg uiseg" id="dailySeg" role="group" aria-label="Flash card words per day"><button type="button" data-t="10">10</button><button type="button" data-t="20">20</button><button type="button" data-t="30">30</button><button type="button" data-t="50">50</button></div>
-      <p class="note">Words read a day</p>
-      <div class="seg uiseg" id="readGoalSeg" role="group" aria-label="Words read a day"><button type="button" data-t="100">100</button><button type="button" data-t="200">200</button><button type="button" data-t="500">500</button></div>
+      <p class="note">Your pace</p>
+      <div class="seg uiseg paceseg" id="paceSeg" role="group" aria-label="Your pace"></div>
+      <p class="note" id="paceNote"></p>
+      <div class="row" style="justify-content:space-between"><span>Daily reading</span><button type="button" class="switch small" id="readOnSw" role="switch" aria-checked="true"><span class="track"><span class="knob"></span></span></button></div>
+      <p class="note">Off: more flash cards instead.</p>
       <p class="note">A streak day needs</p>
       <div class="seg uiseg" id="ruleSeg" role="group" aria-label="A streak day needs"><button type="button" data-r="cards">Cards</button><button type="button" data-r="read">Reading</button><button type="button" data-r="either">Either</button><button type="button" data-r="both">Both</button></div>
       <div class="row" style="justify-content:space-between"><span>Count rereading</span><button type="button" class="switch small" id="rereadSw" role="switch" aria-checked="false"><span class="track"><span class="knob"></span></span></button></div>
@@ -2569,7 +2572,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v250";
+const APP_VERSION = "v251";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -6890,7 +6893,14 @@ const started = w => !!w.skip || ["srs", "wsrs", "lsrs"].some(k => w[k] && (w[k]
 // v48: the streak counts days the goal was met: Today finished (q) and/or the words-read target (rq), as picked in
 // Settings (Either, the default, or Both; v63 adds Cards and Reading alone). Days before v48 arrived keep the old rule (anything done). The calendar's
 // solid days are goal days too.
-const readGoal = () => store.get("radical-read-goal", 100), streakRule = () => store.get("radical-streak-rule", "either");
+// v251 (David): four paces instead of numbers. Each is a day's size in minutes: flash card words (new and reviews
+// together, so new words shrink when reviews are due), the lesson's daily slice, and reading. Reading off: more cards.
+const DAY_PACES = { slow: { zh: "慢", en: "Slow", min: 10, cards: 6, lesson: 4, read: 50, noread: 9 }, steady: { zh: "穩", en: "Steady", min: 15, cards: 10, lesson: 7, read: 100, noread: 14 }, fast: { zh: "快", en: "Fast", min: 20, cards: 15, lesson: 10, read: 150, noread: 20 }, fly: { zh: "飛", en: "Fly", min: 25, cards: 20, lesson: 10, read: 200, noread: 26 } };
+const PACE_ORDER = ["slow", "steady", "fast", "fly"];
+function paceKey() { const p = store.get("radical-pace", null); if (DAY_PACES[p]) return p; const d = +store.get("radical-daily", 10) || 10; return d <= 6 ? "slow" : d <= 10 ? "steady" : d <= 15 ? "fast" : "fly"; }
+const dayPace = () => DAY_PACES[paceKey()];
+const readOn = () => store.get("radical-reading-on", true) !== false;
+const readGoal = () => dayPace().read, streakRule = () => store.get("radical-streak-rule", "either");
 if (!store.get("radical-streak-from", null)) store.set("radical-streak-from", localDay());
 const STREAK_FROM = store.get("radical-streak-from", "");
 // Days before the marks existed (q from v42, Oct 24 2026; rq from v48) are judged by their tallies: cards reviewed
@@ -6952,6 +6962,7 @@ function readTarget() {
     }
     // v246 (David: the reading chime and confetti came, then "25 words to go"): on her plan, reading is met once her list's
     // reading rows are done (a short story can finish under 100 words); the header then counts up like a met goal
+    if (!readOn() && guideOn() && rulesOn(localDay()).rule === "plan") return { w, g, left: 0 };  // v251: reading off
     if (w < g && guideOn() && rulesOn(localDay()).rule === "plan") { const t = Date.now(); if (!readTarget.c || t - readTarget.c.t > 2000) { const it = planNow().items.filter(x => !["cards", "lesson", "tones"].includes(x.k)); readTarget.c = { t, done: it.length > 0 && it.every(x => x.done) }; } if (readTarget.c.done) return { w, g, left: 0 }; }
   } catch (e) {}
   return { w, g, left: Math.max(0, g - w) };
@@ -7748,7 +7759,7 @@ const howOk = h => typeof h === "string" && h.length > 0 && (h === "mix" || h.sp
 // fewer new words fit. New words start in the first of the modes (Read when it's there). Words practiced today are done
 // for the day (v43): Today shrinks as you go and the badge reaches zero. With `at` (a time), the list as it will stand
 // then: Tomorrow on the finish screen.
-const dailyMax = () => store.get("radical-daily", 10);
+const dailyMax = () => readOn() ? dayPace().cards : dayPace().noread;  // v251: the pace (radical-daily kept only for the move-over)
 // v150 (David): new users start at 10 flash card words and 100 words read a day; someone who used the app before
 // v150 without ever saving these keeps the old defaults (30 and 200)
 (() => { try { if (localStorage.getItem("radical-def150")) return; const used = localStorage.getItem("radical-days") || localStorage.getItem("radical-setup") || localStorage.getItem("radical-words");
@@ -7793,7 +7804,7 @@ function todayList(ms, at) {
   if (!at) { const d = localDay(), met = myWords.filter(w => metFresh(w, ms));
     if (met.length) { const ms0 = new Set(met.map(w => w.word)), rvDone = [...done].filter(x => !ms0.has(x)).length;
       const revs = [...dues(lw), ...dues(other)].filter(w => !ms0.has(w.word) && !done.has(w.word) && (!plan || plan.has(w.word)));
-      return [...met.filter(w => !done.has(w.word)), ...revs.slice(0, Math.max(0, lessonCap(met.length) - met.length - rvDone))]; } }
+      return [...met.filter(w => !done.has(w.word)), ...revs.slice(0, Math.max(0, Math.max(met.length, dailyMax()) - met.length - rvDone))]; } }  // v251: the pace is the day (lesson words first, reviews fill the rest)
   return [...dues(lw), ...news(lw), ...dues(other), ...news(other)].filter(w => !done.has(w.word) && (!plan || plan.has(w.word)) && room-- > 0);
 }
 function todayPlan() { const day = localDay(), s0 = store.get("radical-today-plan", null), r = s0 && s0.day === day ? s0 : planMem; if (!r || r.day !== day) return null; if (r.w) return new Set(r.w); const a = Object.values(r.by || {}).flat(); return a.length ? new Set(a) : null; }
@@ -10946,20 +10957,20 @@ function sayVoice(which) {
 $("regionHost").append(regionPills());
 $("voiceTW").onclick = () => sayVoice("tw"); $("voiceCN").onclick = () => sayVoice("cn");
 // ---- Settings is a list of sections that open on tap; each shows a one-line summary while closed.
-function setSums() {
+function setSums() { try { paintPace(); } catch (e) {}
   const S = { region: (REGIONS.find(x => x[0] === region) || [])[3] || "", acct: session ? session.email : "Signed out",
     theme: (PALETTES[palette] || {}).name || "", appear: ({ dark: "Dark", light: "Light", system: "Match phone" }[store.get("radical-theme", "dark")] || "") + (cvd ? " · red-green safe" : ""),
     modes: goal.map(m => HOW_NAME[m]).join(", ") + (store.get("radical-badge", true) ? "" : " · no red number"),
     sound: `Chimes ${CHIME_NAMES[chimeMode].toLowerCase()} · light ${store.get("radical-light", true) ? "on" : "off"}`,
     speech: `${PACES.find(x => x[0] === sayPace)[1]} · speed ${Math.round(rate * 100)}%`,
-    daily: `${goalRule() === "plan" ? `Plan: ${dailyMax()} card words & ${readGoal()} read` : { cards: `${dailyMax()} card words`, read: `${readGoal()} words` }[streakRule()] || `${dailyMax()} card words ${streakRule() === "both" ? "&" : "or"} ${readGoal()} words`} · ${hourShort(dayEndNow())}`,  // v64: short, so it fits a phone
+    daily: `${conv(dayPace().zh)} ${dayPace().en}${readOn() ? "" : " · no reading"} · ${hourShort(dayEndNow())}`,  // v251: the pace
     tiles: trackTiles().map(k => TILES[k][0]).join(", "),
     guide: typeof guideCfg === "function" && todayReady ? (guideCfg().on ? conv(GUIDES[guideCfg().who].zh) : "Off") : "" };
   document.querySelectorAll("[data-sum]").forEach(x => x.textContent = S[x.dataset.sum] || "");
 }
 document.querySelectorAll("#settingsScreen").forEach(x => ["click", "input", "change"].forEach(ev => x.addEventListener(ev, () => setTimeout(setSums, 50))));
 // ---- settings that go in a backup file and (v58) sync with the account.
-const SETTING_KEYS = ["radical-path", "radical-palette", "radical-decks", "radical-theme", "radical-light", "radical-sound", "radical-chimes", "radical-haptics", "radical-rate", "radical-listen-speed", "radical-daily", "radical-read-goal", "radical-streak-rule", "radical-goal-rules", "radical-day-ends",
+const SETTING_KEYS = ["radical-path", "radical-palette", "radical-decks", "radical-theme", "radical-light", "radical-sound", "radical-chimes", "radical-haptics", "radical-rate", "radical-listen-speed", "radical-daily", "radical-read-goal", "radical-pace", "radical-reading-on", "radical-streak-rule", "radical-goal-rules", "radical-day-ends",
   "radical-grid", "radical-strokes", "radical-script", "radical-size", "radical-py", "radical-lab", "radical-revhow", "radical-revcount", "radical-goal", "radical-cvd", "radical-badge", "radical-reread", "radical-read-speed", "radical-tiles", "radical-common", "radical-region", "radical-levels", "radical-books", "radical-tonecolor", "radical-explore-src", "radical-guide", "radical-course", "radical-setup", "radical-first-name", "radical-know", "radical-mytopics"];
 const SYNC_SETTINGS = SETTING_KEYS.filter(k => k !== "radical-decks");  // v58: decks sync on their own
 // Restore a backup file (v58: the Backup page is gone; a backup chosen with the add box's file icon comes here):
@@ -11781,16 +11792,17 @@ document.querySelectorAll("#cvdSeg [data-cvd]").forEach(b => {
   b.setAttribute("aria-pressed", String(+cvd) === b.dataset.cvd);
   b.onclick = () => { cvd = b.dataset.cvd === "1"; store.set("radical-cvd", cvd); document.querySelectorAll("#cvdSeg [data-cvd]").forEach(x => x.setAttribute("aria-pressed", x === b)); applyPalette(); buildPalettes(); };
 });
-// v150 (David): Sandbox also offers 1 and 5, to test faster
-if (SANDBOX) { const sg = $("dailySeg"); [5, 1].forEach(v => { const b = el("button", "", String(v)); b.type = "button"; b.dataset.t = v; sg.prepend(b); }); }
-document.querySelectorAll("#dailySeg [data-t]").forEach(b => {
-  b.setAttribute("aria-pressed", +b.dataset.t === dailyMax());
-  b.onclick = () => { goalRules(); store.set("radical-daily", +b.dataset.t); store.set("radical-today-plan", null); planMem = null; noteGoal(); document.querySelectorAll("#dailySeg [data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); setSums(); updateCounts(); };
-});
-document.querySelectorAll("#readGoalSeg [data-t]").forEach(b => {
-  b.setAttribute("aria-pressed", +b.dataset.t === readGoal());
-  b.onclick = () => { goalRules(); store.set("radical-read-goal", +b.dataset.t); noteGoal(); checkGoalToday(); paintReadGoal(); document.querySelectorAll("#readGoalSeg [data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); setSums(); };
-});
+// v251 (David): the pace (慢 Slow, 穩 Steady, 快 Fast, 飛 Fly) and Daily reading replace the two number rows
+const paceText = k => { const P = DAY_PACES[k], ro = readOn(); return `About ${P.min} minutes a day: ${ro ? P.cards : P.noread} flash card words (reviews included)${ro ? `, ${P.read} words read` : ""}. Lessons: ${P.lesson >= 10 ? "a whole one a day" : `${P.lesson} new words a day`}.`; };
+function setPace(k) { if (!DAY_PACES[k]) return; goalRules(); store.set("radical-pace", k); store.set("radical-daily", DAY_PACES[k].cards); store.set("radical-today-plan", null); planMem = null; noteGoal(); try { const fr = store.get("radical-today-read", null); if (fr && !(fr.rows || []).some(r => rowState(r).done)) store.set("radical-today-read", null); } catch (e) {}  /* a list not started yet takes the new pace */ paintPace(); setSums(); try { checkGoalToday(); paintReadGoal(); planChanged(); } catch (e) {} updateCounts(); }
+function paintPace() {
+  const sg = $("paceSeg"); if (!sg) return; const cur = paceKey();
+  if (!sg.childElementCount) PACE_ORDER.forEach(k => { const b = el("button", "", `<b lang="zh">${conv(DAY_PACES[k].zh)}</b>${DAY_PACES[k].en}`); b.type = "button"; b.dataset.p = k; b.onclick = () => setPace(k); sg.append(b); });
+  sg.querySelectorAll("[data-p]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.p === cur); b.querySelector("b").textContent = conv(DAY_PACES[b.dataset.p].zh); });
+  $("paceNote").textContent = paceText(cur); $("readOnSw").setAttribute("aria-checked", readOn());
+}
+$("readOnSw").onclick = () => { goalRules(); store.set("radical-reading-on", !readOn()); store.set("radical-today-plan", null); planMem = null; store.set("radical-today-read", null); noteGoal(); paintPace(); setSums(); try { readTarget.c = null; paintReadGoal(); planChanged(); } catch (e) {} updateCounts(); };
+try { paintPace(); } catch (e) {}
 document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
   b.setAttribute("aria-pressed", b.dataset.r === streakRule());
   b.onclick = () => { goalRules(); store.set("radical-streak-rule", b.dataset.r); noteGoal(); checkGoalToday(); document.querySelectorAll("#ruleSeg [data-r]").forEach(x => x.setAttribute("aria-pressed", x === b)); setSums(); };
@@ -13362,7 +13374,7 @@ function setupScreen(existing) {
   if ($("setup")) return;
   const S = el("div", "setup"); S.id = "setup"; S.setAttribute("role", "dialog"); document.body.append(S); nativeOrient("setup");
   const steps = existing ? ["guide", "yours"] : ["guide", "chinese", "know", "skills", "target", "yours"];
-  const ans = { who: guideCfg().who, region, know: store.get("radical-know", ""), goal: goal.slice(), daily: dailyMax(), read: readGoal(), name: firstName() };
+  const ans = { who: guideCfg().who, region, know: store.get("radical-know", ""), goal: goal.slice(), pace: paceKey(), readOn: readOn(), name: firstName() };
   let i = 0;
   const say = {
     guide: existing ? "Hello again. Radical has a new look. Please choose your guide." : "Welcome to Radical. Please choose your guide.",
@@ -13423,9 +13435,10 @@ function setupScreen(existing) {
         choice("寫", "Write", "Draw it from memory", ans.goal.includes("write"), tog("write")),
         choice("聽", "Listen", "Hear it, type what you heard", ans.goal.includes("listen"), tog("listen")));
     } else if (k === "target") {
-      const grid = (vals, cur, mins, set) => { const g = el("div", "sugrid"); vals.forEach((v, j) => { const b = el("button", "sunum" + (v === cur ? " on" : ""), `<b>${v}</b><small>~${mins[j]} min</small>`); b.type = "button"; b.onclick = () => { set(v); paint(); }; g.append(b); }); return g; };
-      body.append(el("h2", "suh", "Your daily target"), el("p", "sulab", "Flash card words per day"), grid(SANDBOX ? [1, 5, 10, 20, 30] : [10, 20, 30], ans.daily, SANDBOX ? [.5, 2, 4, 8, 12] : [4, 8, 12], v => ans.daily = v),
-        el("p", "sulab", "Words read a day"), grid([100, 200, 500], ans.read, [2, 4, 10], v => ans.read = v));
+      // v251 (David): four paces, sized by minutes; reading can be off (more cards instead)
+      const g = el("div", "sugrid pace"); PACE_ORDER.forEach(k => { const P = DAY_PACES[k], b = el("button", "sunum" + (k === ans.pace ? " on" : ""), `<b lang="zh">${conv(P.zh)}</b><span>${P.en}</span><small>~${P.min} min</small>`); b.type = "button"; b.onclick = () => { ans.pace = k; paint(); }; g.append(b); });
+      const rs = el("div", "row suread"); rs.style.justifyContent = "space-between"; const sw = el("button", "switch small"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", ans.readOn); sw.innerHTML = '<span class="track"><span class="knob"></span></span>'; sw.onclick = () => { ans.readOn = !ans.readOn; paint(); }; rs.append(el("span", "", "Daily reading"), sw);
+      body.append(el("h2", "suh", "Your pace"), g, rs, el("p", "sulab", ans.readOn ? `${DAY_PACES[ans.pace].cards} flash card words and ${DAY_PACES[ans.pace].read} words read a day.` : `${DAY_PACES[ans.pace].noread} flash card words a day, no reading.`));
     } else {
       body.append(el("h2", "suh", "Make it yours"));
       const pic = el("div", "supic noink"); pic.setAttribute("aria-hidden", "true");
@@ -13445,7 +13458,7 @@ function setupScreen(existing) {
   const finish = () => {
     if (!existing) {
       store.set("radical-know", ans.know); store.set("radical-goal", ans.goal); goal = ans.goal.slice();
-      goalRules(); store.set("radical-daily", ans.daily); store.set("radical-read-goal", ans.read); noteGoal();
+      goalRules(); store.set("radical-pace", ans.pace); store.set("radical-daily", DAY_PACES[ans.pace].cards); store.set("radical-reading-on", ans.readOn); noteGoal();
       store.set("radical-goal-asked", true); store.set("radical-common-asked", true); store.set("radical-region-asked", true); store.set("radical-tour-seen", true);
       // v146: the deck opens quietly (openLevel jumped to the Practice tab, which is where David's mom landed: "a flashcard page full of decks")
       if (ans.know === "start") { store.set("radical-beginner", true); startCourse({ sys: "starter", level: 1, lesson: 1 }, true); openLevelQuiet("Starter 1"); setList("Starter 1"); }
@@ -13692,7 +13705,7 @@ async function courseNear(c, es) {
 const courseDid = (c, step) => !!((c.did || {})[c.lesson] || {})[step];
 // v154 (David): lessons split to your daily word count: under 10 a day, each day meets and quizzes the next N words of
 // the lesson (c.at = words met so far); its story comes after the last part. 10 or more: a whole lesson a day.
-const lessonSize = () => Math.max(1, Math.min(10, dailyMax()));
+const lessonSize = () => dayPace().lesson;  // v251: Slow 4 and Steady 7 split a lesson over days; its story comes with the last part
 const partDone = c => !!c && c.partDay === localDay();
 function coursePart(c, es) { const n = lessonSize(), a = n >= 10 ? 0 : Math.min(c.at || 0, Math.max(0, es.length - 1)); return { a, es: n >= 10 ? es : es.slice(a, a + n) }; }
 function courseMark(step) {
@@ -13710,7 +13723,7 @@ function lessonStoryCheck(h) {
 async function courseRoll() {
   const c = courseNow(); if (!c || c.day === localDay()) return;
   c.day = localDay();
-  if (courseDid(c, "quiz") && (courseDid(c, "story") || !courseStory(c))) {
+  if (courseDid(c, "quiz") && (courseDid(c, "story") || !courseStory(c) || !readOn())) {
     const n = await courseLessons(c);
     if (c.lesson < n) c.lesson++; else if (c.sys === "starter" && c.level < 5 || c.level < 7) { c.level++; c.lesson = 1; if (c.sys !== "starter") openLevelQuiet(courseL(c)); else openLevelQuiet(`Starter ${c.level}`); }
   }
@@ -13800,13 +13813,18 @@ function readRows() {
     return fr.rows;
   }
   const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);
+  if (!readOn() && !(c && c.on && c.fresh !== d)) { store.set("radical-today-read", { day: d, rows, v: 157 }); return rows; }  // v251: reading off
   if (c && c.on && c.fresh !== d) {  // v230: a course picked after today's list got going waits for extra credit
     { const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } }); }  // v250: a lesson quizzed before today only waits for its story
     // v238 (David: "I want her to keep record that I haven't finished that read yet"): a text of your own you haven't
     // finished stays today's reading; the lesson story waits under "Or read something else"
     const own = ownUnread();
     if (own) rows.push({ k: "read", hid: own.id, title: `Keep reading ${histName(own)}`, sub: `Where you left off ${dayWordOf(r.day)}` });
+    else if (!readOn()) {}  // v251: reading off: the lesson only (more cards instead)
     else if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
+    else { // v251 (David: "splitters will reread more often"): a split day with no new story rereads the last lesson story
+      const ls = y => y.kind === "story" && y.lesson && y.lesson.sys === c.sys && +y.lesson.level === +c.level, prev = textHistory.find(y => ls(y) && +y.lesson.lesson === c.lesson - 1) || textHistory.find(y => ls(y) && +y.lesson.lesson < c.lesson);
+      if (prev) rows.push({ k: "reread", hid: prev.id, title: `Re-read ${histName(prev)}`, sub: `Lesson ${prev.lesson.lesson} story`, lr: d }); }
   } else if (nx && nx.day < d) {
     rows.push(nx.row || { k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
   } else if (r && r.book && books.list[r.book] && !books.list[r.book].ended) {
@@ -13887,7 +13905,7 @@ function planNow() {
   return p;
 }
 function planNow0() {
-  const ws = todayPlan(), done = doneToday(), left = dueCount(), mt = metToday(), total = Math.min(mt ? lessonCap(mt) : dailyMax(), done.size + left);  // v247
+  const ws = todayPlan(), done = doneToday(), left = dueCount(), mt = metToday(), total = Math.min(mt ? Math.max(mt, dailyMax()) : dailyMax(), done.size + left);  // v247
   const t = store.get("radical-days", {})[localDay()] || {};
   const items = [];
   const hasWords = myWords.length || levelsOn().length;
@@ -13949,7 +13967,7 @@ function rowState(r) {
   if (r.k === "lesson") { const c = courseNow() || r.c, n = lessonSize(), a = r.c.at || 0, sp = n < 10, b = Math.min(10, a + n);
     Object.assign(x, { t: sp ? `Lesson ${r.c.lesson} · words ${a + 1}–${b}` : `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · ${sp ? b - a : 10} new word${sp && b - a === 1 ? "" : "s"} · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") || (sp && partDone(c)) }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
-  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) }); }
+  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: r.lr ? !!(h && h.finDay === d) : readEnough(h) || !!(h && h.fin) }); }  // v251: a lesson reread ticks when read to the end today
   else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
   else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) }); }
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
@@ -15319,7 +15337,7 @@ function endCard0(kind, next) {
   const b = h.book && books.list[h.book], last = b && bookPages(h.book).slice(-1)[0], newest = !!b && last && last.id === h.id;
   if (b && b.ended && newest) return cue(esc(`The end of ${h.book}.`), [["Not the end after all", () => { delete b.ended; saveBooks(); planChanged(true); render(); }]]);
   const cr = courseNow();
-  if (isLessonStory(h, cr)) return cue(esc(gLine("lessonend")), [[dlChip(), () => { h.fin = true; saveHistory(); if (!lessonStoryCheck(h)) planChanged(); openToday(); }]]);  // v151 (David): no next-lesson story here
+  if (isLessonStory(h, cr)) return cue(esc(gLine("lessonend")), [[dlChip(), () => { h.fin = true; h.finDay = localDay(); saveHistory(); if (!lessonStoryCheck(h)) planChanged(); openToday(); }]]);  // v151 (David): no next-lesson story here
   const line = esc(b ? `End of page ${h.bn}.` : "The end!") + (newest ? " Is that the whole book?" : "");
   if (newest) return cue(line, [["Yes, I finished it!", () => bookDone(h)], [`＋ Add page ${h.bn + 1}`, () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }], ["I'm done for now", () => readDone(true)]]);
   // v156 (David: "Next: 去買東西" mid-plan, unreadable for a beginner): no next story here, like flash cards never offer the next set
@@ -15360,7 +15378,7 @@ function readFaceDone() {
 // Reading done: 讀, today's numbers, what's next in the plan
 function readDone(fromEnd) {
   sayClear(); saveScroll();
-  const h = curHist(); if (fromEnd && h) { h.fin = true; saveHistory(); }
+  const h = curHist(); if (fromEnd && h) { h.fin = true; h.finDay = localDay(); saveHistory(); }
   // v188 (David: round 2 kept reopening 我的貓): finishing the text ticks round 二's reading even if the end card never showed
   if (roundReading && ["review", "next", "les2s"].includes(roundReading.id)) { const id = roundReading.id; roundReading = null; roundMark(id); }
   if (!lessonStoryCheck(h)) planChanged();
@@ -15516,7 +15534,8 @@ let todayFrom = "", todayRun = null;
 // ---- rounds 二 and 三 after the plan: picks from today, each ticked off when done
 const ROUNDS = ["二", "三"];
 function roundState() { const r = store.get("radical-rounds", null); return r && r.day === localDay() ? r : { day: localDay(), r: {}, done: [] }; }
-function roundItems(n) {
+function roundItems(n) { const it = roundItems0(n); return readOn() ? it : it.filter(x => !["review", "next", "les2s", "read2"].includes(x.id)); }
+function roundItems0(n) {
   const today = [...doneToday()].map(findWord).filter(Boolean), r = readNow(), h = r && textHistory.find(x => x.id === r.hid);
   const tough = today.filter(w => w.srs).sort((a, b) => ((b.srs.lapses || 0) - (a.srs.lapses || 0)) || ((a.srs.ivl || 0) - (b.srs.ivl || 0))).slice(0, 3);
   const items = [];
