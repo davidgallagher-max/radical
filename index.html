@@ -1576,8 +1576,8 @@ body.hasbub .sheetcard{padding-bottom:max(18px, var(--bubroom, 0px))}
 .sugrid:has(>:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:6px}
 .sunum{display:grid;justify-items:center;font:inherit;color:var(--fg);padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer}
 .sunum b{font-family:var(--font-num);font-size:1.5rem}
-.sugrid.pace{grid-template-columns:repeat(4,1fr);gap:6px}.sugrid.pace .sunum b{font-family:inherit}.sugrid.pace .sunum span{font-weight:600}.suread{margin-top:14px}
-.paceseg button{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 2px}.paceseg button b{font-weight:400;font-size:1.15rem}.sunum small{color:var(--muted)}
+.sugrid.pace{grid-template-columns:repeat(4,1fr);gap:6px}.sugrid.pace .sunum b{font-family:inherit}.sugrid.pace .sunum span{font-weight:600;font-size:.92rem;line-height:1.2;text-align:center}.suread{margin-top:14px}
+.paceseg button{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 2px}.paceseg button b{font-weight:400;font-size:1.15rem}.paceseg button{font-size:.85rem}.sunum small{color:var(--muted)}
 .sunum.on{border:2px solid var(--accent);padding:11px 3px;color:var(--accent)}
 .supic{display:grid;gap:10px;font:inherit;color:var(--fg);text-align:left;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);cursor:pointer}
 .suphead{display:flex;justify-content:space-between;font-family:var(--font-brand)}.suphead i{font-style:normal;color:var(--muted)}
@@ -2572,7 +2572,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v251";
+const APP_VERSION = "v252";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -6895,7 +6895,7 @@ const started = w => !!w.skip || ["srs", "wsrs", "lsrs"].some(k => w[k] && (w[k]
 // solid days are goal days too.
 // v251 (David): four paces instead of numbers. Each is a day's size in minutes: flash card words (new and reviews
 // together, so new words shrink when reviews are due), the lesson's daily slice, and reading. Reading off: more cards.
-const DAY_PACES = { slow: { zh: "慢", en: "Slow", min: 10, cards: 6, lesson: 4, read: 50, noread: 9 }, steady: { zh: "穩", en: "Steady", min: 15, cards: 10, lesson: 7, read: 100, noread: 14 }, fast: { zh: "快", en: "Fast", min: 20, cards: 15, lesson: 10, read: 150, noread: 20 }, fly: { zh: "飛", en: "Fly", min: 25, cards: 20, lesson: 10, read: 200, noread: 26 } };
+const DAY_PACES = { slow: { zh: "佛系", en: "Zen mode", min: 10, cards: 6, lesson: 4, read: 50, noread: 9 }, steady: { zh: "打卡", en: "Check‑in", min: 15, cards: 10, lesson: 7, read: 100, noread: 14 }, fast: { zh: "加油", en: "Hit the gas!", min: 20, cards: 15, lesson: 10, read: 150, noread: 20 }, fly: { zh: "拼了", en: "All in", min: 25, cards: 20, lesson: 10, read: 200, noread: 26 } };
 const PACE_ORDER = ["slow", "steady", "fast", "fly"];
 function paceKey() { const p = store.get("radical-pace", null); if (DAY_PACES[p]) return p; const d = +store.get("radical-daily", 10) || 10; return d <= 6 ? "slow" : d <= 10 ? "steady" : d <= 15 ? "fast" : "fly"; }
 const dayPace = () => DAY_PACES[paceKey()];
@@ -10963,7 +10963,7 @@ function setSums() { try { paintPace(); } catch (e) {}
     modes: goal.map(m => HOW_NAME[m]).join(", ") + (store.get("radical-badge", true) ? "" : " · no red number"),
     sound: `Chimes ${CHIME_NAMES[chimeMode].toLowerCase()} · light ${store.get("radical-light", true) ? "on" : "off"}`,
     speech: `${PACES.find(x => x[0] === sayPace)[1]} · speed ${Math.round(rate * 100)}%`,
-    daily: `${conv(dayPace().zh)} ${dayPace().en}${readOn() ? "" : " · no reading"} · ${hourShort(dayEndNow())}`,  // v251: the pace
+    daily: `${dayPace().zh} ${dayPace().en}${readOn() ? "" : " · no reading"} · ${hourShort(dayEndNow())}`,  // v251: the pace
     tiles: trackTiles().map(k => TILES[k][0]).join(", "),
     guide: typeof guideCfg === "function" && todayReady ? (guideCfg().on ? conv(GUIDES[guideCfg().who].zh) : "Off") : "" };
   document.querySelectorAll("[data-sum]").forEach(x => x.textContent = S[x.dataset.sum] || "");
@@ -11797,8 +11797,8 @@ const paceText = k => { const P = DAY_PACES[k], ro = readOn(); return `About ${P
 function setPace(k) { if (!DAY_PACES[k]) return; goalRules(); store.set("radical-pace", k); store.set("radical-daily", DAY_PACES[k].cards); store.set("radical-today-plan", null); planMem = null; noteGoal(); try { const fr = store.get("radical-today-read", null); if (fr && !(fr.rows || []).some(r => rowState(r).done)) store.set("radical-today-read", null); } catch (e) {}  /* a list not started yet takes the new pace */ paintPace(); setSums(); try { checkGoalToday(); paintReadGoal(); planChanged(); } catch (e) {} updateCounts(); }
 function paintPace() {
   const sg = $("paceSeg"); if (!sg) return; const cur = paceKey();
-  if (!sg.childElementCount) PACE_ORDER.forEach(k => { const b = el("button", "", `<b lang="zh">${conv(DAY_PACES[k].zh)}</b>${DAY_PACES[k].en}`); b.type = "button"; b.dataset.p = k; b.onclick = () => setPace(k); sg.append(b); });
-  sg.querySelectorAll("[data-p]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.p === cur); b.querySelector("b").textContent = conv(DAY_PACES[b.dataset.p].zh); });
+  if (!sg.childElementCount) PACE_ORDER.forEach(k => { const b = el("button", "", `<b lang="zh">${DAY_PACES[k].zh}</b>${DAY_PACES[k].en}`); b.type = "button"; b.dataset.p = k; b.onclick = () => setPace(k); sg.append(b); });
+  sg.querySelectorAll("[data-p]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.p === cur); b.querySelector("b").textContent = DAY_PACES[b.dataset.p].zh; });
   $("paceNote").textContent = paceText(cur); $("readOnSw").setAttribute("aria-checked", readOn());
 }
 $("readOnSw").onclick = () => { goalRules(); store.set("radical-reading-on", !readOn()); store.set("radical-today-plan", null); planMem = null; store.set("radical-today-read", null); noteGoal(); paintPace(); setSums(); try { readTarget.c = null; paintReadGoal(); planChanged(); } catch (e) {} updateCounts(); };
@@ -13436,7 +13436,7 @@ function setupScreen(existing) {
         choice("聽", "Listen", "Hear it, type what you heard", ans.goal.includes("listen"), tog("listen")));
     } else if (k === "target") {
       // v251 (David): four paces, sized by minutes; reading can be off (more cards instead)
-      const g = el("div", "sugrid pace"); PACE_ORDER.forEach(k => { const P = DAY_PACES[k], b = el("button", "sunum" + (k === ans.pace ? " on" : ""), `<b lang="zh">${conv(P.zh)}</b><span>${P.en}</span><small>~${P.min} min</small>`); b.type = "button"; b.onclick = () => { ans.pace = k; paint(); }; g.append(b); });
+      const g = el("div", "sugrid pace"); PACE_ORDER.forEach(k => { const P = DAY_PACES[k], b = el("button", "sunum" + (k === ans.pace ? " on" : ""), `<b lang="zh">${P.zh}</b><span>${P.en}</span><small>~${P.min} min</small>`); b.type = "button"; b.onclick = () => { ans.pace = k; paint(); }; g.append(b); });
       const rs = el("div", "row suread"); rs.style.justifyContent = "space-between"; const sw = el("button", "switch small"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", ans.readOn); sw.innerHTML = '<span class="track"><span class="knob"></span></span>'; sw.onclick = () => { ans.readOn = !ans.readOn; paint(); }; rs.append(el("span", "", "Daily reading"), sw);
       body.append(el("h2", "suh", "Your pace"), g, rs, el("p", "sulab", ans.readOn ? `${DAY_PACES[ans.pace].cards} flash card words and ${DAY_PACES[ans.pace].read} words read a day.` : `${DAY_PACES[ans.pace].noread} flash card words a day, no reading.`));
     } else {

@@ -2,6 +2,10 @@
 
 
 
+## v252
+
+- Pace names (David): 佛系 Zen mode, 打卡 Check-in, 加油 Hit the gas!, 拼了 All in (same in both scripts).
+
 ## v251
 
 - Four paces replace the number settings: 慢 Slow (~10 min), 穩 Steady (~15), 快 Fast (~20), 飛 Fly (~25). Each sets flash card words a day (reviews included: 6/10/15/20, so new words shrink when reviews are due), reading (50/100/150/200 words) and the lesson's daily part (4, 7, then whole lessons). In setup and Settings > Daily goal. Old settings move to the nearest pace.
