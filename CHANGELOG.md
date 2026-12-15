@@ -2,6 +2,10 @@
 
 
 
+## v254
+
+- Binders count a PDF or file filed in them (it showed 0 pages): it's listed with the pasted pages, and the binder's notes read all of its pages.
+
 ## v253
 
 - Write cards on words of 2+ characters: "I know this character" skips just the one on the pad (drawn in, counted as written right) and starts the next; "I know it" still skips the whole word. On the first-time tracing card too.

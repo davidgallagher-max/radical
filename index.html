@@ -2572,7 +2572,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v253";
+const APP_VERSION = "v254";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5090,12 +5090,12 @@ async function bookCatchUp(only) {
   bookCatchUp.on = true;
   try {
     for (const name of only ? [only] : Object.keys(books.list)) {
-      const pages = textHistory.filter(x => x.book === name && x.text && !x.doc).sort((a, c) => a.bn - c.bn);
-      for (const p of pages) { const b = books.list[name]; if (!b) break; if ((b.upto || 0) >= p.bn) continue; await bookLearn(name, p.bn, p.text); if ((books.list[name] || {}).upto !== p.bn) break; }
+      const pages = textHistory.filter(x => x.book === name && (x.text || x.doc)).sort((a, c) => a.bn - c.bn);
+      for (const p of pages) { const b = books.list[name]; if (!b) break; if ((b.upto || 0) >= p.bn) continue; await bookLearn(name, p.bn, pageTxt(p)); if ((books.list[name] || {}).upto !== p.bn) break; }
     }
   } finally { bookCatchUp.on = false; }
 }
-const bookBehind = name => { const b = books.list[name]; return !!b && textHistory.some(x => x.book === name && x.text && !x.doc && x.bn > (b.upto || 0)); };
+const bookBehind = name => { const b = books.list[name]; return !!b && textHistory.some(x => x.book === name && (x.text || x.doc) && x.bn > (b.upto || 0)); };
 function bookPicker(done, keep) {
   const sheet = el("div", "sheet"), card = el("div", "sheetcard deckpick"), list = el("div", "dplist"), close = () => sheet.remove();
   const pick = n => { if (!keep) books.last = n; saveBooks(); close(); paintBookChip(); if (done) done(n); };  // keep: filing a page, not changing the add box
@@ -5121,7 +5121,7 @@ function paintBookChip() { const b = $("bookChip"); if (!b) return; const n = bo
 const pageSig = t => String(t || "").replace(/[\s\p{P}\p{S}]/gu, "");
 function sameAs(name, h) {  // the page in this binder with the same text (spaces and punctuation aside), if any
   const a = pageSig(h.text); if (!a) return null;
-  return bookPages(name).find(p => { if (p === h) return false; const b = pageSig(p.text); return b === a || (Math.min(a.length, b.length) / Math.max(a.length, b.length) > .9 && (a.includes(b) || b.includes(a))); }) || null;
+  return bookPages(name).find(p => { if (p === h) return false; const b = pageSig(pageTxt(p)); return b === a || (Math.min(a.length, b.length) / Math.max(a.length, b.length) > .9 && (a.includes(b) || b.includes(a))); }) || null;
 }
 function fileToBook(h) { bookPicker(name => fileMany([h], name), { book: h.book || "" }); }
 function fileMany(hs, name) {
@@ -5140,7 +5140,11 @@ function fileMany(hs, name) {
   if (skipped.length) gsay(skipped.length === 1 ? `That one's already page ${skipped[0]}!` : `${skipped.length} of those were already in it.`, { ms: 3500 });
   if (name && books.list[name]) { bookNumber(name); if (bookPages(name).some(p => p.fresh)) bookSort(name); }
 }
-const bookPages = name => textHistory.filter(x => x.book === name && x.text && !x.doc).sort((a, c) => (a.bn || 0) - (c.bn || 0));
+// v254 (David: his teacher's 8-page PDF in a binder showed 0 pages): a document filed in a binder is one of its
+// pages too (binders only counted pasted texts); its notes read all its pages
+const pageTxt = x => x ? x.text || (x.doc ? (x.doc.pages || []).join("\n") : "") : "";
+const bookPages = name => textHistory.filter(x => x.book === name && (x.text || x.doc)).sort((a, c) => (a.bn || 0) - (c.bn || 0));
+setTimeout(() => { try { if (store.get("radical-binder-docs", false)) return; store.set("radical-binder-docs", true); Object.keys(books.list || {}).forEach(n => { if (textHistory.some(x => x.book === n && x.doc)) bookNumber(n); }); saveHistory(); } catch (e) {} }, 3000);  /* v254: number documents already in binders */
 function bookNumber(name) { const ps = bookPages(name), b = books.list[name]; ps.forEach((x, i) => x.bn = i + 1); if (b) { b.pages = ps.length; b.t = Date.now(); saveBooks(); } return ps; }
 async function bookSort(name) {
   const ps = bookNumber(name), b = books.list[name]; if (!b) return;
@@ -5151,7 +5155,7 @@ async function bookSort(name) {
   try {
     const fixed = b.hand ? ps.filter(p => !p.fresh).map(p => p.id) : [];
     let room = 45000;
-    const pages = ps.map(p => { const t = p.text.trim().slice(0, Math.max(300, Math.min(1500, room / ps.length))); room -= t.length; return { id: p.id, text: t }; });
+    const pages = ps.map(p => { const t = pageTxt(p).trim().slice(0, Math.max(300, Math.min(1500, room / ps.length))); room -= t.length; return { id: p.id, text: t }; });
     const r = await claude({ action: "bookorder", name, pages, fixed });
     const ids = (r.order || []).filter(id => ps.some(p => p.id === id));
     if (new Set(ids).size === ps.length) { ids.forEach((id, i) => { ps.find(p => p.id === id).bn = i + 1; }); ok = true; }
@@ -5162,16 +5166,16 @@ async function bookSort(name) {
   // the old pages kept their order and the new ones came last: only the new ones need reading; else start again
   const kept = now.filter(p => before.split(",").includes(p.id)).map(p => p.id).join();
   if (kept === before && now.slice(0, before ? before.split(",").length : 0).map(p => p.id).join() === before && (b.upto || 0) >= (before ? before.split(",").length : 0)) {
-    for (const p of now.slice(b.upto || 0)) await bookLearn(name, p.bn, p.text);
+    for (const p of now.slice(b.upto || 0)) await bookLearn(name, p.bn, pageTxt(p));
   } else bookRedo(name);
 }
 async function bookRedo(name) {  // the notes again from page 1, one page at a time
   const b = books.list[name]; if (!b) return;
-  const pages = textHistory.filter(x => x.book === name && x.text && !x.doc).sort((a, c) => a.bn - c.bn);
+  const pages = textHistory.filter(x => x.book === name && (x.text || x.doc)).sort((a, c) => a.bn - c.bn);
   b.cast = []; b.story = ""; b.upto = 0; delete b.prev; b.pages = pages.length; saveBooks();
   const run = bookRedo.run = {};
   if (pages.length) gsay(`Rereading ${esc(name)} from page 1…`, { ms: 3000 });
-  for (const p of pages) { if (bookRedo.run !== run) return; await bookLearn(name, p.bn, p.text); if ((books.list[name] || {}).upto !== p.bn) return; }
+  for (const p of pages) { if (bookRedo.run !== run) return; await bookLearn(name, p.bn, pageTxt(p)); if ((books.list[name] || {}).upto !== p.bn) return; }
 }
 // v109: drag a row. With `hold` (ms) it starts after a still press (History rows); without, at once (a ≡ handle).
 // `over(el)` while moving, `drop(el)` at the end with the element under the finger; row._dragged stops the click after.
@@ -5213,7 +5217,7 @@ function storySheet(h) {  // v108: a page, or a binder's name (from History)
     ps.forEach((p, i) => {
       const r = el("div", "bprow"), go = btn("", "bpgo", () => { if (Date.now() - (r._dragged || 0) < 400) return; sheet.remove(); if (moved) bookRedo(name); openHistory(p); });
       const dup = ps.slice(0, i).find(q => q !== p && sameAs(name, p) === q);
-      go.innerHTML = `<b>${p.bn}</b><span><i class="noink" lang="zh">${esc(conv([...p.text.trim().split("\n")[0]].slice(0, 14).join("")))}</i><small>${p.fresh ? '<em class="bptag">new</em> ' : ""}${dup ? `<em class="bptag dup">Same as page ${dup.bn}</em> ` : ""}Added ${esc(whenOf(p))}</small></span>`;
+      go.innerHTML = `<b>${p.bn}</b><span><i class="noink" lang="zh">${esc(conv([...pageTxt(p).trim().split("\n")[0]].slice(0, 14).join("")))}</i><small>${p.fresh ? '<em class="bptag">new</em> ' : ""}${dup ? `<em class="bptag dup">Same as page ${dup.bn}</em> ` : ""}Added ${esc(whenOf(p))}</small></span>`;
       const h = btn("≡", "iconbtn bpdrag"); h.setAttribute("aria-label", "Drag to reorder");
       r._page = p;
       dragRow(r, h, { over: u => list.querySelectorAll(".bprow").forEach(x => x.classList.toggle("dropto", !!u && x !== r && x.contains(u))),
