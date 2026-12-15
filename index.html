@@ -2260,6 +2260,8 @@ rect.tbar.sel{fill:var(--gold2)}
     <h3 class="sec tabsec"><span lang="zh">管</span>Admin tools</h3>
     <h3 class="sec">Sandbox</h3>
     <div class="panel" id="sandPanel"></div>
+    <h3 class="sec">Reading pools</h3>
+    <div class="panel" id="poolPanel"></div>
     <h3 class="sec">Lesson stories</h3>
     <div class="panel" id="lessonPanel"></div>
     <h3 class="sec">AI use</h3>
@@ -2572,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v254";
+const APP_VERSION = "v255";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5477,7 +5479,7 @@ async function signIn(email, code) {
 const PAY_RULE = "daily", PAY_WORDS = 50, FREE_READ = 100;
 const PAY_LOCKS = { daily: ["cards", "ai", "add"], reading: ["cards", "ai", "add"], teaser: ["read", "explore", "cards", "ai", "add"], words: [] };
 const DEMO_AI = { allow: { kind: "paid", base: 2.5, day: .5 }, meter: { chg: .38, dchg: .02 } };  // the still meter on the tour and the card
-const AUTO_AI = ["card", "topics", "rate", "wordset", "example", "title", "book", "bookorder", "blurb"];  // calls the app makes on its own: no card or sheet for them
+const AUTO_AI = ["levelread", "card", "topics", "rate", "wordset", "example", "title", "book", "bookorder", "blurb"];  // calls the app makes on its own: no card or sheet for them
 // v96: on Android the store is Google Play: its subscriptions page, its terms, its refunds
 const STORE = ANDROID ? "Google Play" : "Apple";
 const SUBS_URL = ANDROID ? "https://play.google.com/store/account/subscriptions?package=com.upslopelabs.radical" : "https://apps.apple.com/account/subscriptions";
@@ -6117,7 +6119,7 @@ function aiTally() {
   if (store.get("radical-owner", false)) { b.hidden = false; paintTally(last); }
   fetchUsage().then(j => { b.hidden = !(j && j.owner); if (j && j.owner) paintTally(j.all); });
 }
-function openAdmin() { sandPanel(); paintTally(store.get("radical-ai-tally", null)); noticePanel(); topicPanel(true); giftPanel(); hitsPanel(); judgePanel(); soundPanel(); prebuildPanel(); if (todayReady) lessonPanel(); buildLab(); go("adminScreen"); aiTally(); }
+function openAdmin() { sandPanel(); paintTally(store.get("radical-ai-tally", null)); noticePanel(); topicPanel(true); giftPanel(); hitsPanel(); judgePanel(); soundPanel(); prebuildPanel(); if (todayReady) { lessonPanel(); poolPanel(); } buildLab(); go("adminScreen"); aiTally(); }
 // v44: the owners' notice: everyone sees it once (per notice), a moment after the splash. Owners write it here.
 // v46: asked fresh every time (never a stored answer; the minute in the address lets the CDN share it for a minute),
 // on start and on every return to the app (at most once a minute), and it waits for as long as a sheet, cards or
@@ -10178,7 +10180,10 @@ function writeFront(w) {
   const stats = { strokes: 0, first: 0, hints: 0 };
   // v151 (David): a word's first Write card is Watch + Trace: each character plays its stroke order, then you trace it
   // over the outline. Not graded (no 對半錯, no Recognized/Mastered credit); Write comes back tomorrow, from memory.
-  const trace = !w.wsrs && chars.some(c => cache[c]) && typeof HanziWriter !== "undefined";
+  let trace = !w.wsrs && chars.some(c => cache[c]) && typeof HanziWriter !== "undefined";
+  // v255 (David): the first card watches the whole word drawn (twice), then you trace the whole word. "Skip to tracing"
+  // and "Draw from memory" jump ahead; from memory makes it an ordinary Write card, graded.
+  let phase = trace ? "watch" : "trace", watchRound = 0, watched = false;
   let gen = 0, writer = null, idx = 0, current = 0, hinted = new Set(), curWrap = null, firstHere = 0, showing = false;
   const finishTrace = () => {
     if (!w._tour) { if (!w.wsrs) { w.wsrs = freshSrs(); countNew("wsrs"); }
@@ -10276,7 +10281,7 @@ function writeFront(w) {
     if (trace) {  // v152 (David): watch it drawn twice, then trace; ↻ Replay stays, while tracing too
       // v154 (David): her bubble (when she spoke on this card) follows each stage; else the line under the pad does
       const stage = (m, k) => { if (guideOn() && box.querySelector(".cardcoach")) { cardLine(esc(gLine(k))); coach.innerHTML = lead.replace(/ · $/, ""); } else say(m); };
-      say("Watch how it's drawn."); if (guideOn() && box.querySelector(".cardcoach")) coach.innerHTML = lead.replace(/ · $/, "");
+      say(phase === "trace" ? "Now trace over it." : watchRound ? "Once more." : "Watch how it's drawn."); if (guideOn() && box.querySelector(".cardcoach")) coach.innerHTML = lead.replace(/ · $/, "");
       const play1 = done => { const demo = svgFor(ch, false, true); demo.setAttribute("class", "inkover tracedemo"); demo.style.cssText = ink.style.cssText; pad.append(demo);
         animate(demo, ch, 1, () => setTimeout(() => { demo.remove(); done(); }, 450)); };
       // v203 (David): Replay is an icon in the card's corner tools, under the bin, not on the pad
@@ -10285,16 +10290,25 @@ function writeFront(w) {
       // v154 (David: had to tap Replay; the two plays ran unseen): the first play waits until the pad is on screen and
       // nothing covers the card (a sheet, a lead page, the app in the background), then a breath
       const ready = () => { if (!box.isConnected || revSide || my !== gen) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };
-      const go = () => play1(() => { if (!box.isConnected || revSide || my !== gen) return; stage("Once more.", "tr_once"); play1(() => { rp.disabled = false; if (!box.isConnected || revSide || my !== gen) return; stage("Now trace over it.", "tr_now"); startQuiz(); }); });
+      const go = () => { watched = true;
+        if (phase === "trace") { rp.disabled = false; if (idx === 0 || chars.length < 2) stage("Now trace over it.", "tr_now"); else say("Now trace over it."); startQuiz(); return; }
+        play1(() => { rp.disabled = false; if (!box.isConnected || revSide || my !== gen) return;
+          if (idx + 1 < chars.length) { idx++; nextChar(); return; }  // the next character of the word
+          idx = 0; if (++watchRound < 2) stage("Once more.", "tr_once"); else phase = "trace";
+          nextChar(); }); };
       if (tourCard.on) { coach.innerHTML = lead.replace(/ · $/, ""); return; }  // v157: in a tour the fingertip traces it (traceDemo)
       let waited = 0; const wait = () => { if (!box.isConnected || revSide || my !== gen) return; if (ready() || waited > 6000) { setTimeout(() => { if (ready() || waited > 6000) go(); else wait(); }, 3000); return; } waited += 200; setTimeout(wait, 200); };  // v180 (David): 3 seconds to read her line before the drawing starts
-      wait();
+      if (watched) setTimeout(() => { if (box.isConnected && !revSide && my === gen) go(); }, 400); else wait();
     } else { say("Write it from memory, first stroke first."); startQuiz(); }
   };
   // Show this character: the finished character goes on the pad at once, in its colors, and locks (no ✓, since you didn't
   // write it); all its strokes count as hinted. ▶ Watch it drawn plays the stroke order, as often as you like.
   // v253 (David: "I know this character"): on a word of 2+, skip just this character: it goes on the pad drawn in,
   // counted as written right, and the next character starts at once
+  const toTrace = () => { if (phase !== "watch") return; gen++; phase = "trace"; watched = true; idx = 0; nextChar(); };
+  const toMemory = () => { gen++; if (writer) { try { writer.cancelQuiz(); } catch (e) {} writer = null; }
+    trace = false; phase = "trace"; idx = 0; stats.strokes = 0; stats.first = 0; stats.hints = 0; stats.guided = false;
+    slotEls.forEach(x => { x.classList.remove("done"); x.replaceChildren(); }); cardTools.querySelectorAll(".padreplay").forEach(x => x.remove()); nextChar(); };
   const knowChar = () => {
     if (showing || idx >= chars.length) return;
     showing = true; gen++; if (writer) { try { writer.cancelQuiz(); } catch (e) {} writer = null; }
@@ -10324,8 +10338,10 @@ function writeFront(w) {
     if (writing && trace) { revBar("", null, "", null, [], "guessacts");  // v247 (David): a word you already write skips the tracing and the from-memory test
       const top = $("revBar").querySelector(".revbartop") || $("revBar").appendChild(el("div", "revbartop", '<span class="rl"></span>'));
       const know = btn("", "btn ghost small flipbtn", () => reveal("know")); know.innerHTML = "<i>✓</i>I know it";
-      if (chars.length > 1) { const kc = btn("", "btn ghost small flipbtn", knowChar); kc.innerHTML = "<i>✓</i>I know this character"; top.append(kc); }
-      top.append(know); return; }
+      if (!tourCard.on) { if (phase === "watch") { const sk = btn("", "btn ghost small flipbtn", toTrace); sk.innerHTML = "<i>⏭</i>Skip to tracing ›"; top.append(sk); }
+        const mem = btn("", "btn ghost small flipbtn", toMemory); mem.innerHTML = "<i>✍</i>Draw from memory ›"; top.append(mem); }
+      if (chars.length > 1 && phase === "trace") { const kc = btn("", "btn ghost small flipbtn", knowChar); kc.innerHTML = "<i>✓</i>I know this character"; top.append(kc); }
+      top.append(know); top.classList.toggle("two", top.querySelectorAll(".flipbtn").length > 2); return; }
     if (writing) {
       // v64: names that say which; a one-character word has only Show answer (the two would be the same)
       if (chars.length > 1) revBar("", "Show this character", "⟳", showChar, [], "guessacts");  // the coach line already says what to do
@@ -13815,6 +13831,44 @@ function ownUnread() {
   const r = readNow(); if (!r || !r.hid || r.story || r.day >= localDay() || r.day < localDay(Date.now() - 7 * DAY)) return null;
   const h = textHistory.find(x => x.id === r.hid); return h && !h.fin && !h.lesson && h.kind !== "story" ? h : null;
 }
+// v255 (David: "we need a huge database of readings at level 3"): each TOCFL/HSK level from 2 up has a shared pool of
+// readings (server action readings / levelread). Every day her list has the next unread one, picked by the share of
+// characters you know; a pool running low (< 30 unread) gets 2 more in the background.
+const lvOn = c => !!c && c.on && c.sys !== "starter" && +c.level >= 2 && readOn();
+const lvKey = c => `${c.sys}-${c.level}`;
+const lvHas = c => { const x = (store.get("radical-lvreads", {}) || {})[lvKey(c)]; return !!(x && (x.list || []).length); };
+setTimeout(() => { try { const c = courseNow(); if (lvOn(c)) lvPool(c); } catch (e) {} }, 1200);  // the pool is on hand before her list is made
+function lvToday() { const t = store.get("radical-lvread-today", null); return t && t.day === localDay() ? t : null; }
+async function lvPool(c, fresh) {
+  const k = lvKey(c), all = store.get("radical-lvreads", {}) || {}, have = all[k];
+  if (have && !fresh && have.day === localDay() && (have.list || []).length) return have.list;
+  try { const r = await fetch(`${API}/api/claude?action=readings&sys=${c.sys}&level=${c.level}&m=${Math.floor(Date.now() / 6e4)}`).then(x => x.json());
+    all[k] = { day: localDay(), list: (r.list || []).map(x => ({ id: x.id, title: x.title, en: x.en, text: x.text })) }; store.set("radical-lvreads", all); return all[k].list; }
+  catch (e) { return (have && have.list) || []; }
+}
+async function lvChoose(x) {
+  const t = lvToday(); if (t && t.y) return t.y;
+  const c = courseNow(); if (!lvOn(c)) return null;
+  const list = await lvPool(c), seen = new Set(textHistory.filter(h => h.lv).map(h => h.lv)), unread = list.filter(y => !seen.has(y.id));
+  if (unread.length < 30) lvTopUp(c);
+  if (!unread.length) return null;
+  const kc = new Set(); try { knownWords().forEach(w => [...String(w)].forEach(ch => kc.add(ch))); } catch (e) {}
+  const score = y => { const h = [...y.text].filter(isHan); return h.length ? h.filter(ch => kc.has(ch) || kc.has(conv(ch))).length / h.length : 0; };
+  const y = unread.slice(0, 15).map(y => [y, score(y)]).sort((a, b) => b[1] - a[1])[0][0];
+  store.set("radical-lvread-today", { day: localDay(), y: { ...y, text: conv(y.text), title: conv(y.title) } }); return lvToday().y;
+}
+function lvTopUp(c) {
+  const k = "radical-lvtop", d = store.get(k, {}) || {}; if (d[lvKey(c)] === localDay()) return; d[lvKey(c)] = localDay(); store.set(k, d);
+  claude({ action: "levelread", sys: c.sys, level: c.level, n: 2 }).catch(() => {});
+}
+async function lvOpen(x) {
+  const y = await lvChoose(x);
+  if (!y) { runPick(beginnerish() ? "story" : "wiki"); return; }
+  const t = lvToday(), was = t && t.hid && textHistory.find(h => h.id === t.hid);
+  if (was) { openHistory(was); return; }
+  setText(y.text, false, "story", y.title);
+  const h = curHist(); if (h) { h.lv = y.id; if (y.en && !h.en) h.en = y.en; saveHistory(); store.set("radical-lvread-today", { ...lvToday(), hid: h.id }); planChanged(); }
+}
 function readRows() {
   const d = localDay(), fr = store.get("radical-today-read", null), c0 = courseNow();
   // v248 (David: today's lesson showed done though he never did it): the list could freeze before the course moved on
@@ -13841,6 +13895,9 @@ function readRows() {
     if (own) rows.push({ k: "read", hid: own.id, title: `Keep reading ${histName(own)}`, sub: `Where you left off ${dayWordOf(r.day)}` });
     else if (!readOn()) {}  // v251: reading off: the lesson only (more cards instead)
     else if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
+    if (own || !readOn()) {}
+    else if (lvOn(c) && lvHas(c)) rows.push({ k: "lvread", title: "Today's reading", sub: `${courseL(c)} · a reading at your level` });  // v255 (David): a new reading every day from level 2
+    else if (rows.some(r => r.k === "lstory")) {}
     else { // v251 (David: "splitters will reread more often"): a split day with no new story rereads the last lesson story
       const ls = y => y.kind === "story" && y.lesson && y.lesson.sys === c.sys && +y.lesson.level === +c.level, prev = textHistory.find(y => ls(y) && +y.lesson.lesson === c.lesson - 1) || textHistory.find(y => ls(y) && +y.lesson.lesson < c.lesson);
       if (prev) rows.push({ k: "reread", hid: prev.id, title: `Re-read ${histName(prev)}`, sub: `Lesson ${prev.lesson.lesson} story`, lr: d }); }
@@ -13873,7 +13930,7 @@ function readRows() {
     }
   }
   // v157 (David): in the Sandbox her list always has a reading row, so the reading part can be tested on day one
-  if (SANDBOX && !rows.some(x => ["reread", "read", "story", "pick", "nextstory", "lvstory", "next", "lstory"].includes(x.k)) && storyCache) {
+  if (SANDBOX && !rows.some(x => ["reread", "read", "story", "pick", "nextstory", "lvstory", "lvread", "next", "lstory"].includes(x.k)) && storyCache) {
     const had = new Set(textHistory.map(h => h.title)), i = Math.max(0, storyCache.findIndex(x => !had.has(conv(x.t)) && !had.has(x.t))), x = storyCache[i];
     if (x) rows.push({ k: "story", i, title: conv(x.t), en: x.en || "", sub: `${x.en ? x.en + " · " : ""}Starter ${x.deck} story · Sandbox` });
   }
@@ -13908,7 +13965,7 @@ function nextStory(st) {
 function rowIs(r, h) {
   if (!r || !h) return false;
   return r.hid === h.id || (r.book && h.book === r.book) || (r.k === "story" && h.kind === "story" && h.title === r.title) || (r.k === "pick" && h.kind === "wiki" && (h.title === r.t || h.title === r.title))
-    || (r.k === "nextstory" && h.kind === "story" && sameStory(storyOf(h), r.st)) || (["lesson", "lstory", "lvstory"].includes(r.k) && h.kind === "story");
+    || (r.k === "nextstory" && h.kind === "story" && sameStory(storyOf(h), r.st)) || (["lesson", "lstory", "lvstory"].includes(r.k) && h.kind === "story") || (r.k === "lvread" && !!h.lv);
 }
 function noteOpened(h) {
   if (!h || h.kind === "list" || !guideOn() || performance.now() < 6000) return;  // the text you were on at launch doesn't count
@@ -13946,21 +14003,21 @@ function planNow0() {
   if (les) { const cd = items.shift(); items.splice(items.indexOf(les) + 1, 0, cd); if (!les.done && !cd.of && !t.q) Object.assign(cd, { s: "After your lesson: the words you just met", done: false, wait: true }); }
   if (tonesOn()) { const T = tonesState(); items.unshift({ k: "tones", t: T.met ? "Tone listening" : "Meet the four tones", s: T.met ? "12 tries, 3 per tone" : "5 short screens, then a listening try", done: T.day === localDay() }); }  // v150: first on the list
   // v139: off script. You read something else: the reading row becomes what you read (✓) and her pick waits for tomorrow
-  const mine = items.filter(x => ["read", "story", "lvstory", "pick", "nextstory", "reread", "next", "wait", "lstory"].includes(x.k));  // v232: your own text stands in for the lesson story too
+  const mine = items.filter(x => ["read", "story", "lvstory", "lvread", "pick", "nextstory", "reread", "next", "wait", "lstory"].includes(x.k));  // v232: your own text stands in for the lesson story too
   if (mine.length && !mine.some(x => x.done)) {
     const by = (store.get("radical-read-by", null) || {}), ids = by.day === localDay() ? Object.keys(by.by || {}) : [], planned = new Set(rows.map(r => r.hid).filter(Boolean));
     const h = ids.map(id => textHistory.find(y => y.id === id)).find(y => y && !planned.has(y.id) && !rows.some(r => rowIs(r, y)) && readEnough(y));
     const op = store.get("radical-today-open", null), oh = !h && op && op.day === localDay() && textHistory.find(y => y.id === op.hid);
     if (oh && !rows.some(r => rowIs(r, oh))) {  // v142: opened, not read yet: it's today's reading now
       off = { title: histName(oh), pick: mine[0].t };
-      const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next", "lstory"].includes(r.k)), nx = store.get("radical-next-read", null);
+      const pk = rows.find(r => ["story", "lvstory", "lvread", "pick", "nextstory", "next", "lstory"].includes(r.k)), nx = store.get("radical-next-read", null);
       if (pk && !(nx && nx.day === localDay())) store.set("radical-next-read", { day: localDay(), row: pk, label: pk.title || pk.label || (pk.k === "lstory" ? `Lesson ${pk.c.lesson} story` : "") });
       const at = items.indexOf(mine[0]); mine.forEach(x => items.splice(items.indexOf(x), 1));
       items.splice(Math.max(1, at), 0, rowState({ k: "read", hid: oh.id, title: off.title, sub: "Your pick today" }));
     }
     if (h) {
       off = { title: histName(h), pick: mine[0].t };
-      const pk = rows.find(r => ["story", "lvstory", "pick", "nextstory", "next"].includes(r.k)), nx = store.get("radical-next-read", null);
+      const pk = rows.find(r => ["story", "lvstory", "lvread", "pick", "nextstory", "next"].includes(r.k)), nx = store.get("radical-next-read", null);
       if (pk && !(nx && nx.day === localDay())) store.set("radical-next-read", { day: localDay(), row: pk, label: pk.title || pk.label });
       mine.forEach(x => items.splice(items.indexOf(x), 1));
       items.splice(1, 0, { k: "did", hid: h.id, t: off.title + (h.en && h.en !== off.title ? ` ${h.en}` : ""), s: "Done · your own pick, and it counts!", done: true });
@@ -13992,6 +14049,7 @@ function rowState(r) {
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) || ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() }); }  // v249: 100 words read today = the reading row is done, as the header says
   else if (r.k === "wait") Object.assign(x, { t: r.title, s: r.sub, done: false });
+  else if (r.k === "lvread") { const t = lvToday(), h = t && textHistory.find(y => y.id === t.hid); Object.assign(x, { t: h ? histName(h) : r.title, s: r.sub, done: !!h && (h.finDay === d || readToday(h.id) >= Math.min(readGoal(), wordsIn(textOf(h)) * .9)) }); }  // v255: ticks at the pace's words
   else if (r.k === "lvstory") Object.assign(x, { t: r.title, s: r.sub, done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else { const h = r.hid && textHistory.find(y => y.id === r.hid), w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g || readEnough(h) || !!(h && h.fin && r.k === "read") }); }
   // v140 (David): a done reading row names what you read ("電影 Film · Done"), never "Read 100 words"
@@ -14033,6 +14091,7 @@ async function doRow(x, from) {
   if (x.k === "pick") { openArticle(x.t); return; }
   if (x.k === "wait") { openExplore("wiki"); return; }
   if (x.k === "lvstory") { runPick("story"); return; }
+  if (x.k === "lvread") { await lvOpen(x); return; }
   if (x.k === "did") { const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); return; }
   if (x.k === "more" || x.k === "read") { const h = x.hid && textHistory.find(y => y.id === x.hid); if (h) openHistory(h); else if (beginnerish()) openExplore("beg"); else newText(); }
 }
@@ -15239,7 +15298,7 @@ function cardsAlts(o) {
 }
 // ---- v139 reading with the guide: a handoff before, one tip in, an end card, done screens, and a bookmark you place
 let readOpenAt = 0;
-const READ_ROWS = ["reread", "read", "story", "pick", "nextstory", "did", "more", "lvstory", "next"];
+const READ_ROWS = ["reread", "read", "story", "pick", "nextstory", "did", "more", "lvstory", "lvread", "next"];
 // v140 (David: "I feel abandoned"): the lead-in always names one text (her pick, a big Start) AND lists the other
 // choices right on the screen: your binder's page, a story at your level, today's Wikipedia pick, something of your own
 function readAlts(x) {
@@ -15276,6 +15335,7 @@ async function readLead(x) {
   if (x.k === "addpage") { title = `Page ${x.n} of ${x.book}`; en = "Add your next page"; }  // v232
   try {
     if (x.k === "story") { const ss = (await loadStories()).stories || [], y = ss[x.i]; if (y) { text = conv(y.text); title = conv(y.t); en = y.en || en; } }
+    if (x.k === "lvread") { const y = await lvChoose(x); if (y) { text = y.text; title = y.title; en = y.en || en; } }
     if (x.k === "pick") { const c = store.get("radical-picks", null), it = c && (c.items || []).find(i => i.t === x.t); if (it) { text = conv(it.intro || ""); sc = it.sc; } title = conv(x.t); }
   } catch (e) {}
   const alts = readAlts(x);
@@ -15286,7 +15346,7 @@ async function readLead(x) {
   const o = leadScreen("readlead");
   o.append(el("h2", "leadh", "Today's reading"), gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: niceMin(min || 5) }))));
   const card = el("div", "rlcard");
-  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "lstory" ? `${esc(courseL(x.c))} · your next step` : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
+  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "lstory" ? `${esc(courseL(x.c))} · your next step` : x.k === "lvread" ? `${esc(courseL(courseNow() || {}))} · a reading at your level` : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
     el("h2", "rltitle", `<span lang="zh">${esc(title)}</span>${en ? `<small>${esc(en)}</small>` : ""}`));
   if (b && b.story) card.append(el("p", "rlstory", `<b>Story so far:</b> ${esc(String(b.story).split(/(?<=[.!?])\s/)[0].slice(0, 180))}`));
   if (text) card.append(el("p", "rlprev", esc([...text.replace(/\s+/g, "")].slice(0, 64).join("") + "…")));
@@ -15356,7 +15416,7 @@ function endCard0(kind, next) {
   const b = h.book && books.list[h.book], last = b && bookPages(h.book).slice(-1)[0], newest = !!b && last && last.id === h.id;
   if (b && b.ended && newest) return cue(esc(`The end of ${h.book}.`), [["Not the end after all", () => { delete b.ended; saveBooks(); planChanged(true); render(); }]]);
   const cr = courseNow();
-  if (isLessonStory(h, cr)) return cue(esc(gLine("lessonend")), [[dlChip(), () => { h.fin = true; h.finDay = localDay(); saveHistory(); if (!lessonStoryCheck(h)) planChanged(); openToday(); }]]);  // v151 (David): no next-lesson story here
+  if (isLessonStory(h, cr)) return cue(esc(cr.sys === "starter" || +cr.level < 2 ? gLine("lessonend") : "Lesson story done! Your reading is next on my list."), [[dlChip(), () => { h.fin = true; h.finDay = localDay(); saveHistory(); if (!lessonStoryCheck(h)) planChanged(); openToday(); }]]);  // v151 (David): no next-lesson story here
   const line = esc(b ? `End of page ${h.bn}.` : "The end!") + (newest ? " Is that the whole book?" : "");
   if (newest) return cue(line, [["Yes, I finished it!", () => bookDone(h)], [`＋ Add page ${h.bn + 1}`, () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }], ["I'm done for now", () => readDone(true)]]);
   // v156 (David: "Next: 去買東西" mid-plan, unreadable for a beginner): no next story here, like flash cards never offer the next set
@@ -16320,6 +16380,26 @@ function addTopicChip(box) {
   box.append(b);
 }
 
+// v255: Admin tools, Reading pools: fill each TOCFL/HSK level 2-4 pool to 150 readings (about 3-4 cents each). Safe to
+// stop and run again. Pools below 30 unread for a learner also top themselves up, 2 at a time.
+const POOL_GOAL = 150, POOLS = [["tocfl", 2], ["tocfl", 3], ["tocfl", 4], ["hsk", 2], ["hsk", 3], ["hsk", 4]];
+async function poolPanel() {
+  const box = $("poolPanel"); if (!box) return;
+  const sizes = await Promise.all(POOLS.map(([sys, level]) => fetch(`${API}/api/claude?action=readings&sys=${sys}&level=${level}&m=${Date.now()}`).then(r => r.json()).then(j => (j.list || []).length).catch(() => 0)));
+  const left = POOLS.map((p, i) => [p, Math.max(0, POOL_GOAL - sizes[i])]).filter(x => x[1] > 0), total = left.reduce((a, x) => a + x[1], 0);
+  box.replaceChildren(el("p", "note", POOLS.map(([sys, level], i) => `${LEVELS[sys].name(level)}: ${sizes[i]}`).join(" · ") + `. About 3–4 cents a reading.`));
+  if (poolPanel.run) { box.append(btn("Stop", "btn ghost small", () => { poolPanel.run = false; })); return; }
+  if (!total) return;
+  box.append(btn(`Build the ${num(total)} left`, "btn small", async () => {
+    poolPanel.run = true; poolPanel();
+    const q = [], per = left.map(([pl, n]) => [pl, Math.ceil(n / 4)]); while (per.some(x => x[1] > 0)) per.forEach(x => { if (x[1]-- > 0) q.push(x[0]); });  /* round robin: workers never write the same pool at once */
+    const busy = new Set(), work = async () => { while (q.length && poolPanel.run) { const at = q.findIndex(x => !busy.has(x.join())); if (at < 0) { await new Promise(z => setTimeout(z, 500)); continue; }
+      const [sys, level] = q.splice(at, 1)[0], k = sys + level; busy.add(`${sys},${level}`);
+      try { await claude({ action: "levelread", sys, level, n: 4 }); } catch (e) { toast(esc(e.message), 3000); poolPanel.run = false; } finally { busy.delete(`${sys},${level}`); }
+      if (!$("adminScreen").hidden) poolPanel(); } };
+    await Promise.all([work(), work(), work()]); poolPanel.run = false; poolPanel();
+  }));
+}
 // v138: Admin tools, Lesson stories: make every TOCFL and HSK lesson story for levels 1 to 4 once (stored on the
 // server and shared; each checked to use only words taught by then). Safe to stop and run again: made ones are skipped.
 async function lessonPanel() {

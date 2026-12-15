@@ -274,6 +274,16 @@ The learner knows ONLY these words, so use only words from this list (plus Chine
 Rules: no other words or characters at all, no names (use 我, 你, 他, 她 or words from the list for people), no numbers in digits. ${level <= 2 ? "4 to 8 short sentences." : "6 to 12 sentences."} Simple, natural, a small story with a point, not a list of sentences. A title of 2 to 8 characters, also only from the list.${avoid.length ? `\nA draft used these characters the learner doesn't know; avoid them: ${avoid.join(" ")}` : ""}
 Return ONLY JSON: {"title":"...","en":"the title in English","text":"the story"}`;
 
+// v255 (David: "by level 3 there should be reading every day"): a pool of readings per course level, shared by
+// everyone. Level 2 and up: mostly words of the level and below; about 1 word in 20 may be new (common, never rare).
+const READ_TOPICS = ["a day at the market", "a train trip", "a rainy weekend", "cooking dinner with friends", "a new job", "moving house", "a birthday", "learning to swim", "a lost phone", "a visit to grandparents", "the night market", "a hiking trip", "a cat that won't come home", "a school festival", "a bus ride", "a coffee shop", "a typhoon day", "a doctor's visit", "a wedding", "a small shop owner", "a football match", "a library", "a phone call from an old friend", "the first snow", "a bike ride", "a cooking mistake", "a long queue", "a neighbor's dog", "a holiday plan", "a broken umbrella", "an exam week", "a concert", "a farmer's morning", "a fishing village", "a museum visit", "a new roommate", "a gift that went wrong", "the Lunar New Year", "the Moon Festival", "a hospital night shift", "a temple visit", "a mountain tea farm", "a street musician", "a child's first day at school", "a picnic", "a power cut", "a job interview", "a game of chess", "a garden", "a delivery driver", "a taxi ride", "an old photo", "a letter", "the beach", "a lost wallet", "a hotel", "a bakery", "a running race", "a group project", "a recipe from mom"];
+const LEVELREAD_PROMPT = (sys, level, known, cn, topic, avoid) => `Write a short reading for a learner of Chinese at ${sys === "tocfl" ? "TOCFL" : "HSK"} level ${level}, in ${cn ? "Simplified Chinese (mainland usage)" : "Traditional Chinese (Taiwan usage)"}.
+Topic: ${topic}. ${avoid.length ? `Not these titles: ${avoid.join("、")}.` : ""}
+Words the learner knows: ${[...known].join(" ")}
+Rules: use mostly words from that list. About one word in twenty may be outside it, but only common, everyday words, never rare or literary ones. No names of people (use 我, 你, 他, 她, 朋友, 老師 and so on). No numbers in digits. 150 to 250 words in 2 to 4 short paragraphs (separate them with a blank line). A real little story or account with a point, natural and warm, not a list of sentences. A title of 2 to 10 characters.
+Return ONLY JSON: {"title":"...","en":"the title in English","text":"the reading"}`;
+const readPath = (sys, level) => `readings/${sys}-${level}.json`;
+
 const ANON_ACTIONS = new Set(["explain", "translate", "words", "zhquery", "simplify", "ocr", "notes", "tozh"]);
 // v54: the iPhone app's page runs at capacitor://localhost, so it may call here across origins (only that origin).
 // v96: the Android app's page runs at https://localhost.
@@ -335,6 +345,13 @@ module.exports = async (req, res) => {
       const words = await topics.topic(body.theme, body.r);
       return words ? res.status(200).json({ words }) : res.status(404).json({ error: "That deck isn't ready." });
     } catch (e) { return res.status(500).json({ error: e.message }); }
+  }
+  if (body.action === "readings" && req.method === "GET") {  // v255: a level's reading pool (CDN a minute)
+    res.setHeader("Vercel-CDN-Cache-Control", "max-age=60"); res.setHeader("Cache-Control", "public, max-age=0");
+    const sys = LEVEL_FILE[body.sys] ? body.sys : "", level = Math.max(1, Math.min(7, parseInt(body.level, 10) || 1));
+    if (!sys || !account.status().ok) return res.status(200).json({ list: [] });
+    const r = await account.storage.getJSON(readPath(sys, level)).catch(() => null);
+    return res.status(200).json({ list: (r && r.list) || [] });
   }
   if (body.action === "status") {
     const st = account.status();
@@ -512,9 +529,9 @@ module.exports = async (req, res) => {
   const OUT = { day: "Today's AI is used up. It comes back tomorrow; reading, saving and flash cards still work.",
     month: "This month's AI is used up. It comes back on the 1st; reading, saving and flash cards still work.",
     trial: "The trial's AI is used up. Reading, saving and flash cards still work." };
-  let rate = ["topics", "blurb", "lessonstory"].includes(body.action) ? 0 : .5;  // v138: pick blurbs and lesson stories are on us
+  let rate = ["topics", "blurb", "lessonstory", "levelread"].includes(body.action) ? 0 : .5;  // v138: pick blurbs and lesson stories are on us
   const askClaude = async (model, prompt, maxTokens) => {
-    if (!["topics", "blurb", "lessonstory"].includes(body.action)) {  // v138: ours to pay for, so no stop
+    if (!["topics", "blurb", "lessonstory", "levelread"].includes(body.action)) {  // v138: ours to pay for, so no stop
       if (pc) { const why = pay.room(pc, await pay.meter(user, today)); if (why) { await pay.hit(user, why, today).catch(() => {}); throw Object.assign(new Error(OUT[why]), { aiout: why }); } }
       else if (await account.spentToday(who, today) >= account.capFor(user, who)) throw Object.assign(new Error(OUT.day), { aiout: "day" });
     }
@@ -830,6 +847,28 @@ module.exports = async (req, res) => {
       if (!title || !text) return res.status(400).json({ error: "Nothing to describe." });
       const blurb = await kept("blurb", title, async () => { const o = parseJSON(await askClaude(FAST_MODEL, BLURB_PROMPT(title, text), 100)); return o && String(o.blurb || "").trim().slice(0, 140) || null; });
       return res.status(200).json({ blurb: blurb || "" });
+    }
+    if (body.action === "levelread") {  // v255: add readings to a level's pool (signed in; owners build in bulk, anyone tops up a pool under 400)
+      const sys = LEVEL_FILE[body.sys] ? body.sys : "", level = Math.max(2, Math.min(7, parseInt(body.level, 10) || 2)), cn = sys === "hsk";
+      if (!sys || !user) return res.status(400).json({ error: "Which course?" });
+      const path = readPath(sys, level), cur = (await account.storage.getJSON(path).catch(() => null)) || { list: [] };
+      if (cur.list.length >= (account.isOwner(user) ? 600 : 400)) return res.status(200).json({ added: 0, total: cur.list.length });
+      const by = levelWords(sys), known = new Set(); for (let n = 1; n <= level; n++) (by[n] || []).forEach(w => known.add(w));
+      const n = Math.max(1, Math.min(account.isOwner(user) ? 4 : 2, parseInt(body.n, 10) || 1)), avoid = cur.list.slice(-30).map(x => x.title);
+      const made = await Promise.all(Array.from({ length: n }, async (_, k) => {
+        const topic = READ_TOPICS[(cur.list.length + k * 7 + Math.floor(Math.random() * READ_TOPICS.length)) % READ_TOPICS.length];
+        for (let tr = 0; tr < 2; tr++) {
+          try { const o = parseJSON(await askClaude(CARD_MODEL, LEVELREAD_PROMPT(sys, level, known, cn, topic, avoid), 1600));
+            if (!o || !o.text || !/\p{Script=Han}/u.test(o.text)) continue;
+            const text = String(o.text).trim().slice(0, 2400), han = [...text].filter(c => /\p{Script=Han}/u.test(c)).length, st = [...new Set(strays(text, known))];
+            if (han < 150 || st.length > Math.max(6, han / 25)) continue;  // too short, or too many new words
+            return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(o.title || "").trim().slice(0, 20), en: String(o.en || "").trim().slice(0, 60), text, topic, at: Date.now() };
+          } catch (e) { if (e.aiout) throw e; }
+        }
+        return null; }));
+      const fresh = (await account.storage.getJSON(path).catch(() => null)) || { list: [] }, add = made.filter(Boolean);
+      fresh.list.push(...add); await account.storage.putJSON(path, fresh);
+      return res.status(200).json({ added: add.length, total: fresh.list.length });
     }
     if (body.action === "lessonstory") {  // v138: a course lesson's story, made once (checked to use only taught words) and shared
       const sys = LEVEL_FILE[body.sys] ? body.sys : "", level = Math.max(1, Math.min(4, parseInt(body.level, 10) || 1)), lesson = Math.max(1, Math.min(200, parseInt(body.lesson, 10) || 1));

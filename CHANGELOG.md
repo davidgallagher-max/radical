@@ -2,6 +2,12 @@
 
 
 
+## v255
+
+- Reading pools (David: a new reading every day past level 1): each TOCFL/HSK level 2-4 gets a shared pool of readings (150-250 words, mostly words of that level and below, about 1 in 20 new). Her daily list on such a course has "Today's reading" every day: the unread one with the most characters you know; it ticks at your pace's words. Admin tools > Reading pools > Build fills each to 150; a pool under 30 unread for a learner adds 2 more in the background. Server: GET action=readings, POST action=levelread (readings/<sys>-<level>.json).
+- The lesson story's "That's all you can read" line is for Starter and level 1 only; elsewhere: "Lesson story done! Your reading is next on my list."
+- First Write card: watch the whole word drawn (twice), then trace the whole word. "Skip to tracing ›" while it plays, "Draw from memory ›" makes it an ordinary graded Write card.
+
 ## v254
 
 - Binders count a PDF or file filed in them (it showed 0 pages): it's listed with the pasted pages, and the binder's notes read all of its pages.
