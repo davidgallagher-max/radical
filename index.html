@@ -2574,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v255";
+const APP_VERSION = "v256";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13837,7 +13837,7 @@ function ownUnread() {
 const lvOn = c => !!c && c.on && c.sys !== "starter" && +c.level >= 2 && readOn();
 const lvKey = c => `${c.sys}-${c.level}`;
 const lvHas = c => { const x = (store.get("radical-lvreads", {}) || {})[lvKey(c)]; return !!(x && (x.list || []).length); };
-setTimeout(() => { try { const c = courseNow(); if (lvOn(c)) lvPool(c); } catch (e) {} }, 1200);  // the pool is on hand before her list is made
+setTimeout(() => { try { const c = courseNow(); if (lvOn(c)) lvPool(c).then(l => { if (!l.length) lvTopUp(c); }).catch(() => {}); } catch (e) {} }, 1200);  /* v256: an empty pool starts filling itself */  // the pool is on hand before her list is made
 function lvToday() { const t = store.get("radical-lvread-today", null); return t && t.day === localDay() ? t : null; }
 async function lvPool(c, fresh) {
   const k = lvKey(c), all = store.get("radical-lvreads", {}) || {}, have = all[k];

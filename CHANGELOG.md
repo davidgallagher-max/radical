@@ -2,6 +2,10 @@
 
 
 
+## v256
+
+- Level readings: a course whose reading pool is empty asks for its first 2 readings at launch, so pools fill as people use them.
+
 ## v255
 
 - Reading pools (David: a new reading every day past level 1): each TOCFL/HSK level 2-4 gets a shared pool of readings (150-250 words, mostly words of that level and below, about 1 in 20 new). Her daily list on such a course has "Today's reading" every day: the unread one with the most characters you know; it ticks at your pace's words. Admin tools > Reading pools > Build fills each to 150; a pool under 30 unread for a learner adds 2 more in the background. Server: GET action=readings, POST action=levelread (readings/<sys>-<level>.json).
