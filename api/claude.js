@@ -539,8 +539,10 @@ module.exports = async (req, res) => {
     const r = await askAI(model, prompt, maxTokens); lap.ai = Date.now() - a0;
     // v70: the usage log and the meter are written side by side (they were one after the other)
     const cost = account.costOf(model, r.usage);
-    await Promise.all([account.logUse(who, body.action, model, r.usage, user && user.email, today).catch(() => {}),
-      user ? pay.charge(user, pc, cost, cost * rate, today).catch(() => {}) : null]);
+    // v256 (David): readings and other app-made content are the app's cost, logged under "app", never the user's
+    const ours = ["topics", "blurb", "lessonstory", "levelread"].includes(body.action);
+    await Promise.all([account.logUse(ours ? "app" : who, body.action, model, r.usage, user && user.email, today).catch(() => {}),
+      user && !ours ? pay.charge(user, pc, cost, cost * rate, today).catch(() => {}) : null]);
     clock("logged");
     return r.text;
   };

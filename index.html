@@ -5342,7 +5342,7 @@ const AI_WHY = { explain: "use Explain", translate: "see the English", words: "f
   notes: "read class notes", tozh: "read it in Chinese", card: "make cards", wordset: "start a Word Deck", example: "get new sentences", judge: "check meanings", friends: "add friends" };
 function deviceId() { let id = store.get("radical-device", ""); if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set("radical-device", id); } return id; }
 // v58: how long each AI action normally takes; a call running over twice that counts as stuck
-const aiLive = new Set(), AI_NORMAL = { card: 2e4, notes: 4e4, ocr: 25e3, wordset: 2e4, words: 15e3, explain: 12e3, topics: 15e3, simplify: 2e4, example: 12e3, translate: 25e3, bookorder: 4e4, book: 2e4 };
+const aiLive = new Set(), AI_NORMAL = { card: 2e4, notes: 4e4, ocr: 25e3, wordset: 2e4, words: 15e3, explain: 12e3, topics: 15e3, simplify: 2e4, example: 12e3, translate: 25e3, levelread: 6e4, bookorder: 4e4, book: 2e4 };
 const aiStuck = j => Date.now() - j.t0 > 2 * (AI_NORMAL[j.action] || 1e4);
 function aiRestart() { let n = 0; aiLive.forEach(j => { if (aiStuck(j) && j.ctrl) { j.again = true; j.ctrl.abort(); n++; } }); return n; }
 // Failures shown on screen can leave a way to try again: a pull to refresh runs it while the message is still showing
@@ -13837,7 +13837,7 @@ function ownUnread() {
 const lvOn = c => !!c && c.on && c.sys !== "starter" && +c.level >= 2 && readOn();
 const lvKey = c => `${c.sys}-${c.level}`;
 const lvHas = c => { const x = (store.get("radical-lvreads", {}) || {})[lvKey(c)]; return !!(x && (x.list || []).length); };
-setTimeout(() => { try { const c = courseNow(); if (lvOn(c)) lvPool(c).then(l => { if (!l.length) lvTopUp(c); }).catch(() => {}); } catch (e) {} }, 1200);  /* v256: an empty pool starts filling itself */  // the pool is on hand before her list is made
+setTimeout(() => { try { const c = courseNow(); if (lvOn(c)) lvPool(c); } catch (e) {} }, 1200);  // the pool is on hand before her list is made
 function lvToday() { const t = store.get("radical-lvread-today", null); return t && t.day === localDay() ? t : null; }
 async function lvPool(c, fresh) {
   const k = lvKey(c), all = store.get("radical-lvreads", {}) || {}, have = all[k];
@@ -13850,7 +13850,7 @@ async function lvChoose(x) {
   const t = lvToday(); if (t && t.y) return t.y;
   const c = courseNow(); if (!lvOn(c)) return null;
   const list = await lvPool(c), seen = new Set(textHistory.filter(h => h.lv).map(h => h.lv)), unread = list.filter(y => !seen.has(y.id));
-  if (unread.length < 30) lvTopUp(c);
+  if (unread.length < 2) lvTopUp(c);  /* v256 (David: "we build in real time"): one spare reading is kept ready for tomorrow */
   if (!unread.length) return null;
   const kc = new Set(); try { knownWords().forEach(w => [...String(w)].forEach(ch => kc.add(ch))); } catch (e) {}
   const score = y => { const h = [...y.text].filter(isHan); return h.length ? h.filter(ch => kc.has(ch) || kc.has(conv(ch))).length / h.length : 0; };
@@ -13859,10 +13859,13 @@ async function lvChoose(x) {
 }
 function lvTopUp(c) {
   const k = "radical-lvtop", d = store.get(k, {}) || {}; if (d[lvKey(c)] === localDay()) return; d[lvKey(c)] = localDay(); store.set(k, d);
-  claude({ action: "levelread", sys: c.sys, level: c.level, n: 2 }).catch(() => {});
+  claude({ action: "levelread", sys: c.sys, level: c.level, n: 1 }).catch(() => {});
 }
 async function lvOpen(x) {
-  const y = await lvChoose(x);
+  let y = await lvChoose(x);
+  // v256 (David: "call the one reading build as needed"): no unread reading at this level -> write one now, into the shared pool
+  if (!y) { const c = courseNow(); if (lvOn(c) && !lvOpen.busy) { lvOpen.busy = true; gsay("I'm writing today's reading for you. One moment...", { ms: 30000 });
+    try { await claude({ action: "levelread", sys: c.sys, level: c.level, n: 1 }); await lvPool(c, true); y = await lvChoose(x); } catch (e) {} finally { lvOpen.busy = false; sayClear(); } } }
   if (!y) { runPick(beginnerish() ? "story" : "wiki"); return; }
   const t = lvToday(), was = t && t.hid && textHistory.find(h => h.id === t.hid);
   if (was) { openHistory(was); return; }
@@ -13896,7 +13899,7 @@ function readRows() {
     else if (!readOn()) {}  // v251: reading off: the lesson only (more cards instead)
     else if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
     if (own || !readOn()) {}
-    else if (lvOn(c) && lvHas(c)) rows.push({ k: "lvread", title: "Today's reading", sub: `${courseL(c)} · a reading at your level` });  // v255 (David): a new reading every day from level 2
+    else if (lvOn(c)) rows.push({ k: "lvread", title: "Today's reading", sub: `${courseL(c)} · a reading at your level` });  // v255 (David): a new reading every day from level 2
     else if (rows.some(r => r.k === "lstory")) {}
     else { // v251 (David: "splitters will reread more often"): a split day with no new story rereads the last lesson story
       const ls = y => y.kind === "story" && y.lesson && y.lesson.sys === c.sys && +y.lesson.level === +c.level, prev = textHistory.find(y => ls(y) && +y.lesson.lesson === c.lesson - 1) || textHistory.find(y => ls(y) && +y.lesson.lesson < c.lesson);

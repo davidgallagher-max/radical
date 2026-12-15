@@ -4,7 +4,8 @@
 
 ## v256
 
-- Level readings: a course whose reading pool is empty asks for its first 2 readings at launch, so pools fill as people use them.
+- Level readings are written as needed: when your level has no unread reading, she writes one on the spot (shared with everyone at that level) and keeps one spare ready for tomorrow. Today's reading row always shows from level 2.
+- Readings, lesson stories, pick blurbs and topic chips are the app's cost: logged under "app", never on your AI meter or daily stop.
 
 ## v255
 
