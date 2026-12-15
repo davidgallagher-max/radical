@@ -2,6 +2,10 @@
 
 
 
+## v253
+
+- Write cards on words of 2+ characters: "I know this character" skips just the one on the pad (drawn in, counted as written right) and starts the next; "I know it" still skips the whole word. On the first-time tracing card too.
+
 ## v252
 
 - Pace names (David): 佛系 Zen mode, 打卡 Check-in, 加油 Hit the gas!, 拼了 All in (same in both scripts).

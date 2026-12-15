@@ -386,7 +386,7 @@ p.busy{margin:-4px 4px 0}
 .revbartop .rl{flex:1;display:grid;line-height:1.25}.revbartop .rl b{font-size:.92rem}.revbartop .rl small{font-size:.92rem;color:var(--muted)}
 .revbartop .flipbtn{flex:none;display:inline-flex;align-items:center;gap:6px}
 .revbartop .flipbtn i{font-style:normal;font-size:1.05rem}
-.revbartop.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.revbartop.two .rl{display:none}.revbartop.two .flipbtn{justify-content:center;padding-left:4px;padding-right:4px;text-align:center;line-height:1.15;min-width:0;width:100%}
+.revbartop.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.revbartop.two:has(>.flipbtn:nth-of-type(4)){grid-template-columns:1fr 1fr}.revbartop.two .rl{display:none}.revbartop.two .flipbtn{justify-content:center;padding-left:4px;padding-right:4px;text-align:center;line-height:1.15;min-width:0;width:100%}
 #reviewScreen.screen.sub{padding-bottom:calc(var(--bot) + max(170px, var(--barh, 0px) + 24px))}
 .resdetail{grid-column:2;display:grid;gap:4px;margin-top:2px}
 .sylrow{display:flex;gap:6px;flex-wrap:wrap}
@@ -2572,7 +2572,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v252";
+const APP_VERSION = "v253";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -10175,7 +10175,7 @@ function writeFront(w) {
   // v151 (David): a word's first Write card is Watch + Trace: each character plays its stroke order, then you trace it
   // over the outline. Not graded (no 對半錯, no Recognized/Mastered credit); Write comes back tomorrow, from memory.
   const trace = !w.wsrs && chars.some(c => cache[c]) && typeof HanziWriter !== "undefined";
-  let writer = null, idx = 0, current = 0, hinted = new Set(), curWrap = null, firstHere = 0, showing = false;
+  let gen = 0, writer = null, idx = 0, current = 0, hinted = new Set(), curWrap = null, firstHere = 0, showing = false;
   const finishTrace = () => {
     if (!w._tour) { if (!w.wsrs) { w.wsrs = freshSrs(); countNew("wsrs"); }
       const s = w.wsrs; s.ivl = 1; s.due = midnight() + DAY; logDay("c"); markDone(w, "wsrs"); chainW.delete(w); saveWords(); }
@@ -10211,7 +10211,7 @@ function writeFront(w) {
   const nextChar = () => {
     if (!box.isConnected || revSide) return;
     if (idx >= chars.length) { setBar(false, false); return; }
-    const ch = chars[idx], d = cache[ch];
+    const ch = chars[idx], d = cache[ch], my = ++gen;  // v253: a character skipped with I know this character stops its old trace demo
     slotEls.forEach((x, i) => x.classList.toggle("now", i === idx));
     if (!d || typeof HanziWriter === "undefined") { fill(idx++); nextChar(); return; }  // nothing to write (no stroke data)
     padHost.innerHTML = ""; hinted = new Set(); current = 0; firstHere = 0; showing = false;
@@ -10280,15 +10280,27 @@ function writeFront(w) {
       const rp = btn("↻", "revdel cardico padreplay", e => { e.stopPropagation(); if (rp.disabled || !box.isConnected) return; rp.disabled = true; play1(() => { rp.disabled = false; }); }); rp.setAttribute("aria-label", "Watch it drawn again"); rp.disabled = true; cardTools.insertBefore(rp, cardBrush);
       // v154 (David: had to tap Replay; the two plays ran unseen): the first play waits until the pad is on screen and
       // nothing covers the card (a sheet, a lead page, the app in the background), then a breath
-      const ready = () => { if (!box.isConnected || revSide) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };
-      const go = () => play1(() => { if (!box.isConnected || revSide) return; stage("Once more.", "tr_once"); play1(() => { rp.disabled = false; if (!box.isConnected || revSide) return; stage("Now trace over it.", "tr_now"); startQuiz(); }); });
+      const ready = () => { if (!box.isConnected || revSide || my !== gen) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };
+      const go = () => play1(() => { if (!box.isConnected || revSide || my !== gen) return; stage("Once more.", "tr_once"); play1(() => { rp.disabled = false; if (!box.isConnected || revSide || my !== gen) return; stage("Now trace over it.", "tr_now"); startQuiz(); }); });
       if (tourCard.on) { coach.innerHTML = lead.replace(/ · $/, ""); return; }  // v157: in a tour the fingertip traces it (traceDemo)
-      let waited = 0; const wait = () => { if (!box.isConnected || revSide) return; if (ready() || waited > 6000) { setTimeout(() => { if (ready() || waited > 6000) go(); else wait(); }, 3000); return; } waited += 200; setTimeout(wait, 200); };  // v180 (David): 3 seconds to read her line before the drawing starts
+      let waited = 0; const wait = () => { if (!box.isConnected || revSide || my !== gen) return; if (ready() || waited > 6000) { setTimeout(() => { if (ready() || waited > 6000) go(); else wait(); }, 3000); return; } waited += 200; setTimeout(wait, 200); };  // v180 (David): 3 seconds to read her line before the drawing starts
       wait();
     } else { say("Write it from memory, first stroke first."); startQuiz(); }
   };
   // Show this character: the finished character goes on the pad at once, in its colors, and locks (no ✓, since you didn't
   // write it); all its strokes count as hinted. ▶ Watch it drawn plays the stroke order, as often as you like.
+  // v253 (David: "I know this character"): on a word of 2+, skip just this character: it goes on the pad drawn in,
+  // counted as written right, and the next character starts at once
+  const knowChar = () => {
+    if (showing || idx >= chars.length) return;
+    showing = true; gen++; if (writer) { try { writer.cancelQuiz(); } catch (e) {} writer = null; }
+    const ch = chars[idx], d = cache[ch], wrap = curWrap;
+    if (d) { stats.first += d.s.length - firstHere; if (inkSvg) inkSvg.querySelectorAll("g.strokes path").forEach(x => { x.style.transition = "none"; x.style.opacity = 1; }); }
+    if (wrap) { wrap.classList.add("shown"); padDone(wrap, "ok"); } play("right");
+    fill(idx++);
+    if (idx < chars.length) setTimeout(() => { showing = false; nextChar(); }, 500);
+    else { showing = false; setBar(false, false); }
+  };
   const showChar = () => {
     if (!writer || showing) return;
     showing = true; try { writer.cancelQuiz(); } catch (e) {} writer = null;
@@ -10307,7 +10319,9 @@ function writeFront(w) {
   function setBar(writing, more) {
     if (writing && trace) { revBar("", null, "", null, [], "guessacts");  // v247 (David): a word you already write skips the tracing and the from-memory test
       const top = $("revBar").querySelector(".revbartop") || $("revBar").appendChild(el("div", "revbartop", '<span class="rl"></span>'));
-      const know = btn("", "btn ghost small flipbtn", () => reveal("know")); know.innerHTML = "<i>✓</i>I know it"; top.append(know); return; }
+      const know = btn("", "btn ghost small flipbtn", () => reveal("know")); know.innerHTML = "<i>✓</i>I know it";
+      if (chars.length > 1) { const kc = btn("", "btn ghost small flipbtn", knowChar); kc.innerHTML = "<i>✓</i>I know this character"; top.append(kc); }
+      top.append(know); return; }
     if (writing) {
       // v64: names that say which; a one-character word has only Show answer (the two would be the same)
       if (chars.length > 1) revBar("", "Show this character", "⟳", showChar, [], "guessacts");  // the coach line already says what to do
@@ -10316,7 +10330,8 @@ function writeFront(w) {
       const top = $("revBar").querySelector(".revbartop") || $("revBar").appendChild(el("div", "revbartop", '<span class="rl"></span>'));
       // v126: I know it, as on Read cards (Known when the word is new to Write; Mastered needs it again a month on)
       const know = btn("", "btn ghost small flipbtn", () => reveal("know")); know.innerHTML = "<i>✓</i>I know it";
-      top.append(all, know); top.classList.toggle("two", chars.length > 1);
+      if (chars.length > 1) { const kc = btn("", "btn ghost small flipbtn", knowChar); kc.innerHTML = "<i>✓</i>I know this character"; top.append(all, kc, know); } else top.append(all, know);
+      top.classList.toggle("two", chars.length > 1);
     } else if (more) revBar("", null, "", null, [btn("Next character ›", "btn", nextChar)], "guessacts one");
     else {  // v151 (David): the last character is done: a moment to see the pad's edge, then the result on its own
       revBar("", null, "", null, [], "guessacts one");
