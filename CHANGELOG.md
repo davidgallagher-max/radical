@@ -5,6 +5,7 @@
 ## v257
 
 - A daily list made before level readings existed swaps its unfinished reread for today's level reading.
+- Count to here counts every skipped line up to the tapped one (it stopped at the page's time budget and ticked scattered lines), and its Yes/No pill sits under the row instead of over it.
 
 ## v256
 

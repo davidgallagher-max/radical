@@ -582,7 +582,7 @@ g.strokes path{stroke-width:var(--sw,0px);stroke-linejoin:round}
 .rtick.on::after{opacity:1}
 .rtick.empty::after{left:8px;top:8px;width:7px;height:7px;border:1px solid var(--muted);border-radius:50%;transform:none;opacity:.4}
 .rtick{transition:opacity .4s}
-.rtickask{position:absolute;right:10px;z-index:3;transform:translateY(-50%);display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px);font:600 .92rem/1.25 var(--ui,system-ui);color:var(--fg);background:var(--card,var(--bg));border:1px solid var(--gold2);border-radius:14px;padding:8px 10px 8px 12px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.rtickask{position:absolute;right:10px;z-index:3;transform:translateY(22px);display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px);font:600 .92rem/1.25 var(--ui,system-ui);color:var(--fg);background:var(--card,var(--bg));border:1px solid var(--gold2);border-radius:14px;padding:8px 10px 8px 12px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 .rtickask button{font:600 .92rem/1 var(--ui,system-ui);border-radius:999px;padding:7px 14px;cursor:pointer}
 .rtickask .rty{background:var(--gold2);color:var(--metal-ink,#1a1206);border:0}
 .rtickask .rtn{background:none;color:var(--fg);border:1px solid var(--line,rgba(127,127,127,.4))}
@@ -2827,7 +2827,7 @@ function countAsk(line, t, y, end) {
     close();
     const today = () => store.get("radical-days", {})[localDay()] || {}, day = () => today().w || 0, w0 = day(), rb0 = !!today().rb;
     creditTo(line, end, true);
-    const n = day() - w0, left = pageRoom() < 1, burst = !rb0 && !!today().rb;  // v112: the goal burst went off: the note waits for it
+    const n = day() - w0, left = false, burst = !rb0 && !!today().rb;  // v112: the goal burst went off: the note waits for it
     setTimeout(() => gsay(left ? `Counted ${n} word${n === 1 ? "" : "s"}! The rest went by too fast.` : n ? `Counted ${n} word${n === 1 ? "" : "s"}!` : "Already counted.", { ms: 3500, key: "count" }), burst ? 3800 : 0);
   };
   no.onclick = close;
@@ -4285,7 +4285,9 @@ function fillSkips(line, to, budget) {
 function creditTo(line, at, fill) {
   if (tourRead) return 0;
   readArm.on = true;
-  let budget = pageRoom(), gave = 0;
+  // v257 (David: Count to here ticked scattered lines, 45 -> 53 words): it's your word, so it counts everything up to
+  // there; only a plain word tap stays inside the page's clock
+  let budget = fill ? Infinity : pageRoom(), gave = 0;
   for (const l of document.querySelectorAll("#reader .line")) {
     if (budget <= 0) break;
     if (!l._counted && !(l._ready && readBefore(l))) {
