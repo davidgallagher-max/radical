@@ -2574,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v256";
+const APP_VERSION = "v257";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13886,6 +13886,10 @@ function readRows() {
     // story is not today's task; only the story row stays
     if (c0) { const qd = ((c0.did || {})[c0.lesson] || {}).quiz, same = r => r.k === "lesson" && r.c.lesson === c0.lesson && r.c.level === c0.level && r.c.sys === c0.sys;
       if (qd && qd < d && fr.rows.some(same)) { fr.rows = fr.rows.filter(r => !same(r)); store.set("radical-today-read", fr); } }
+    // v257 (David: on TOCFL 3 his list kept yesterday's reread, not a new reading): a list frozen before level readings
+    // existed gets today's level reading in place of a reread not finished today
+    if (lvOn(c0) && !fr.rows.some(r => r.k === "lvread")) { const i = fr.rows.findIndex(r => r.k === "reread" && !((textHistory.find(y => y.id === r.hid) || {}).finDay === d));
+      if (i >= 0) { fr.rows[i] = { k: "lvread", title: "Today's reading", sub: `${courseL(c0)} · a reading at your level` }; store.set("radical-today-read", fr); } }
     return fr.rows;
   }
   const rows = [], c = courseNow(), r = readNow(), nx = store.get("radical-next-read", null);

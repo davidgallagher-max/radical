@@ -2,6 +2,10 @@
 
 
 
+## v257
+
+- A daily list made before level readings existed swaps its unfinished reread for today's level reading.
+
 ## v256
 
 - Level readings are written as needed: when your level has no unread reading, she writes one on the spot (shared with everyone at that level) and keeps one spare ready for tomorrow. Today's reading row always shows from level 2.
