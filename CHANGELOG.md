@@ -2,6 +2,14 @@
 
 
 
+## v259
+
+- I'm done on a text with under 60% of its lines read asks first: "Stop for today" keeps your place and leaves it unfinished; "I read it all" counts the rest and finishes it.
+- Your own text never replaces her reading pick: her reading row gets a small link, "or keep reading: X, page N" (unfinished) or "or reread X" (finished), for the text of yours you read last within a week.
+- Rereading counts toward today's reading in full (lines read at pace, new or not); only lines already read today tick at once. Lifetime words read (Track, milestones, this week, the 30-day chart) still count a line once a month (`wa` = reread words, taken back out).
+- Binder sheet counts every page, documents too (it said 0 pages).
+- Her morning greeting lost its lesson sentence to a screen line ("早安！ ."); the lesson line only shows on a day with a lesson row.
+
 ## v258
 
 - Read: the add box (paste, Photo, File, Stories, Wikipedia, History) reads "＋ Read something else" with a text open, "＋ Find something to read" with none.

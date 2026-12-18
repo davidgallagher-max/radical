@@ -2342,7 +2342,7 @@ rect.tbar.sel{fill:var(--gold2)}
       <p class="note">Off: more flash cards instead.</p>
       <p class="note">A streak day needs</p>
       <div class="seg uiseg" id="ruleSeg" role="group" aria-label="A streak day needs"><button type="button" data-r="cards">Cards</button><button type="button" data-r="read">Reading</button><button type="button" data-r="either">Either</button><button type="button" data-r="both">Both</button></div>
-      <div class="row" style="justify-content:space-between"><span>Count rereading</span><button type="button" class="switch small" id="rereadSw" role="switch" aria-checked="false"><span class="track"><span class="knob"></span></span></button></div>
+      <div class="row" style="display:none"><span>Count rereading</span><button type="button" class="switch small" id="rereadSw" role="switch" aria-checked="false"><span class="track"><span class="knob"></span></span></button></div>
       <p class="note">Lines read again within a month count toward your target.</p>
       <p class="note">Reading speed</p>
       <div class="seg uiseg" id="readSpeedSeg" role="group" aria-label="Reading speed"><button type="button" data-p="auto">Auto</button><button type="button" data-p="slow">Slow</button><button type="button" data-p="normal">Normal</button><button type="button" data-p="fast">Fast</button></div>
@@ -2574,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v258";
+const APP_VERSION = "v259";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2740,10 +2740,12 @@ function markRead(k) {
   if (session && !readSync) readSync = setTimeout(() => { readSync = 0; syncNow(true); }, 30000);  // goes up within half a minute, not per line
 }
 let readSync = 0;
-const readBefore = line => {
-  const d = readLines()[lineKey(line._text || "")]; if (!d) return false;
-  return store.get("radical-reread", false) ? d === localDay() : dayGap(d, localDay()) < READ_DAYS;
-};
+// v259 (David: "That sounds absolutely perfect"): a reread counts in full toward TODAY's reading (lines read at pace,
+// new or not); only a line already read today is ticked at once. Words reread within a month also go to `wa`, which
+// lifetime totals (Track, milestones, this week, the chart) take back out, so rereading never puffs up growth.
+const readBefore = line => readLines()[lineKey(line._text || "")] === localDay();
+const readAgain = line => { const d = readLines()[lineKey(line._text || "")]; return !!d && d !== localDay() && dayGap(d, localDay()) < READ_DAYS; };
+const lifeW = v => Math.max(0, ((v || {}).w || 0) - ((v || {}).wa || 0));
 // a faint gold tick in the margin shows a line has counted (now or earlier this month)
 // v69: one tick per row on screen, in the right margin, as the reading credit passes the end of that row; redrawn
 // when the rows change (text size, rotation, a narrower screen) through a ResizeObserver on each line.
@@ -2927,7 +2929,7 @@ function payLine(line, upTo) {
   line._wi = i; line._ci = at;
   keepPart(line, t);
   if (chars) { logDay("r", chars); readArm.paid += chars; }
-  if (words) logDay("w", words);
+  if (words) { if (line._again == null) line._again = readAgain(line); if (line._again) logDay("wa", words); logDay("w", words); }
   if (line._got < n) paintTicks(line);
   if (line._got >= n && (line._skip || []).length) { line._tickSig = null; paintTicks(line); }  // v90: rows were skipped: not read through
   else if (line._got >= n) {
@@ -3005,7 +3007,7 @@ setInterval(() => {
     const k = lineKey((document.querySelector("#reader .line") || {})._text || "");
     if (!readNoted.has(k)) { readNoted.add(k);  // v155 (David): say "all" only when it's all
       const ls = [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l._text || "")), all = ls.length && ls.every(l => readBefore(l));
-      if (!all && !roundReading) gsay("The ticked lines are ones you've read this month. The new lines add to your count.", { ms: 6000 }); }  // v220: a full reread says nothing here (her reread line covers it)
+      if (!all && !roundReading) gsay("The ticked lines are ones you've read today. The rest add to your count.", { ms: 6000 }); }  // v220: a full reread says nothing here (her reread line covers it)
   }
   if (!readArm.on) { readBank = 0; readTop = null; return; }
   const band = readBand(), st = $("readScreen").scrollTop, moved = readTop == null ? 0 : Math.abs(st - readTop); readTop = st;
@@ -4097,7 +4099,7 @@ async function render() {
   }
   const endRow = el("div", "endrow"); endRow.append(btn("+ Add new words", "btn ghost small addnew", addNewWords), iconBtn(PEN, "Edit text", "btn ghost small editbtn endedit", editText));  // v102: no bin (it only cleared the reader)
   if (!tourRead) reader.append(endRow);
-  if (!tourRead && todayReady && guideOn()) { const dn = btn("I'm done", "btn small imdone", () => readDone(true)); endRow.prepend(dn); }  // v156 (David): never a dead end at the bottom
+  if (!tourRead && todayReady && guideOn()) { const dn = btn("I'm done", "btn small imdone", () => imDone()); endRow.prepend(dn); }  // v156 (David): never a dead end at the bottom
   // v138: a binder's newest page ends with Add page N / That was the last page; a story in a series with the next one
   // v140: she always ends whatever is shown with a next step: before Show more, at the end of a document page, at the end
   if (tourRead) {}
@@ -4278,7 +4280,7 @@ function fillSkips(line, to, budget) {
   line._cred.sort((x, y) => x[0] - y[0]);
   // what's left of each skipped range once the credited words are taken out
   line._skip = sk.flatMap(([p, q]) => { const out = []; let from = p; cover.filter(([a, b]) => a >= p && b <= q).sort((x, y) => x[0] - y[0]).forEach(([a, b]) => { if (a > from) out.push([from, a]); from = Math.max(from, b); }); if (from < q) out.push([from, q]); return out; });
-  logDay("r", used); readArm.paid += used; logDay("w", words);
+  logDay("r", used); readArm.paid += used; if (line._again == null) line._again = readAgain(line); if (line._again) logDay("wa", words); logDay("w", words);
   keepPart(line, t); line._tickSig = null; paintTicks(line);
   if ((line._got || 0) >= hanIn(t) && !line._skip.length) { markCounted(line); markRead(lineKey(t)); }
   return used;
@@ -5108,7 +5110,7 @@ function bookPicker(done, keep) {
   const row = (label, on, fn, cls = "") => { const b = btn("", "dprow" + cls + (on ? " on" : ""), fn); b.innerHTML = `<span>${label}</span><i aria-hidden="true">${on ? "✓" : ""}</i>`; list.append(b); return b; };
   const cur = keep ? keep.book || "" : bookNow();
   row("None<small>not in a binder</small>", !cur, () => pick(""));
-  Object.keys(books.list).sort((a, b) => (books.list[b].t || 0) - (books.list[a].t || 0)).forEach(n => row(`${esc(n)}<small>${books.list[n].pages || 0} page${books.list[n].pages === 1 ? "" : "s"}</small>`, n === cur, () => pick(n)));
+  Object.keys(books.list).sort((a, b) => (books.list[b].t || 0) - (books.list[a].t || 0)).forEach(n => row(`${esc(n)}<small>${bookPages(n).length} page${bookPages(n).length === 1 ? "" : "s"}</small>`, n === cur, () => pick(n)));
   const add = row("＋ New binder", false, () => {
     const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 40; inp.placeholder = "Binder name"; inp.autocomplete = "off";
     const go = () => { const v = inp.value.trim(); if (!v) return; if (!books.list[v]) books.list[v] = { pages: 0, cast: [], story: "", upto: 0, t: Date.now() }; pick(v); };
@@ -6896,7 +6898,7 @@ function weekStats() {
   const sum = f => days.reduce((a, k) => a + ((d[k] || {})[f] || 0), 0);
   const studied = days.map(k => dayUsed(d[k]));
   const total = Object.keys(learned).length, week = Object.values(learned).filter(v => days.includes(String(v))).length;
-  return { studied, n: studied.filter(Boolean).length, cards: sum("c"), read: sum("w"), added: sum("n"), back: sum("u"), learned: total, learnedWeek: week, today: (d[localDay()] || {}).c || 0 };
+  return { studied, n: studied.filter(Boolean).length, cards: sum("c"), read: days.reduce((a, k) => a + lifeW(d[k]), 0), added: sum("n"), back: sum("u"), learned: total, learnedWeek: week, today: (d[localDay()] || {}).c || 0 };
 }
 const num = n => n.toLocaleString("en-US");
 const started = w => !!w.skip || ["srs", "wsrs", "lsrs"].some(k => w[k] && (w[k].reps || w[k].ivl || w[k].lapses));
@@ -7106,7 +7108,7 @@ function trackTiles() { let t = store.get("radical-tiles", TILES0); if (Array.is
 function setTile(i, k) { const t = [...trackTiles()]; t[i] = k; store.set("radical-tiles", t); paintTileSel(); updateRing(); }
 function tileValue(k, st = wordStages()) {
   const d = store.get("radical-days", {}), sum = f => Object.values(d).reduce((a, v) => a + ((v || {})[f] || 0), 0);
-  return { seen: st.seen.size, familiar: st.familiar.size, learned: st.learned.size, read: sum("w"), cards: sum("c"), days: Object.values(d).filter(dayUsed).length }[k];
+  return { seen: st.seen.size, familiar: st.familiar.size, learned: st.learned.size, read: Object.values(d).reduce((a, v) => a + lifeW(v), 0), cards: sum("c"), days: Object.values(d).filter(dayUsed).length }[k];
 }
 // A tap and a touch and hold do different things on the same box.
 function holdOrTap(node, onHold, onTap) {
@@ -7224,7 +7226,7 @@ function renderTrack() {
   cal.append(head, grid, dayLine, el("p", "trs", `${usedMonth} day${usedMonth === 1 ? "" : "s"} this month · streak ${num(s.now)} day${s.now === 1 ? "" : "s"} · best ${num(s.best)}`), el("p", "trs", `<span class="kdi"><i class="kd hit"></i> ${goalRule() === "plan" ? "daily list done" : "goal met"}</span> ${halves || goalRule() === "both" ? '<span class="kdi"><i class="kd half"></i> reading</span> <span class="kdi"><i class="kd half cards"></i> cards</span> ' : ""}<span class="kdi"><i class="kd on"></i> studied</span>`), el("p", "trs calrule", `Streak: ${REST_DAYS} rest days allowed in any ${REST_WINDOW}.`));
   box.append(cal);
   // chart 2: the last 30 days
-  const last30 = []; for (let i = 29; i >= 0; i--) { const k = localDay(Date.now() - i * DAY); last30.push({ k, c: (d[k] || {}).c || 0, r: (d[k] || {}).w || 0 }); }
+  const last30 = []; for (let i = 29; i >= 0; i--) { const k = localDay(Date.now() - i * DAY); last30.push({ k, c: (d[k] || {}).c || 0, r: lifeW(d[k]) }); }
   // v140: the bars are back (a v138 class clash flattened them), and like a stock chart you can touch and drag across them
   const cb = chartBox("Last 30 days", `<div class="t30">${barChart(last30.map(x => x.c), "Cards")}${barChart(last30.map(x => x.r), "Words read")}<i class="t30line" hidden></i></div><p class="trs t30read">Touch and drag across the bars to see each day.</p>`);
   box.append(cb); scrub30(cb.querySelector(".t30"), last30, cb.querySelector(".t30read"));
@@ -7617,7 +7619,7 @@ function sharedLines(x) {
 // (keys fw, lw, rw); the old character keys (f, l, r) stay in the record but no longer fire.
 const MILESTONES = [["fw", [25, 50, 100, 250, 500, 1000, 2000, 5000], n => `${num(n)} words recognized`], ["lw", [25, 50, 100, 250, 500, 1000, 2000, 5000], n => `${num(n)} words mastered`], ["rw", [1000, 5000, 10000, 25000, 50000, 100000, 250000], n => `${num(n)} words read`],
   ["s", [7, 14, 30, 60, 100, 200, 365], n => `A ${num(n)}-day streak`], ["c", [100, 500, 1000, 2500, 5000, 10000], n => `${num(n)} cards reviewed`]];
-function milestoneValues() { const d = store.get("radical-days", {}), keys = Object.keys(d), st = wordStages(); return { fw: st.familiar.size, lw: st.learned.size, rw: keys.reduce((a, k) => a + (d[k].w || 0), 0), c: keys.reduce((a, k) => a + (d[k].c || 0), 0), s: streakStats().now }; }
+function milestoneValues() { const d = store.get("radical-days", {}), keys = Object.keys(d), st = wordStages(); return { fw: st.familiar.size, lw: st.learned.size, rw: keys.reduce((a, k) => a + lifeW(d[k]), 0), c: keys.reduce((a, k) => a + (d[k].c || 0), 0), s: streakStats().now }; }
 function checkMilestones(show = true, keys = null) {  // v69: keys limits which kinds are checked (reading in Read, cards at a session end)
   const got = store.get("radical-milestones", null), v = milestoneValues(), fresh = [];
   const have = got || {}, quietW = !have.w0;  // word milestones arrived in v41: what's already passed is recorded quietly
@@ -13013,6 +13015,7 @@ const LINES = {
   Object.keys(L).forEach(v => Object.assign(LINES[v], L[v]));
   LINES.classic.rw_addtap = ["{w} is new to you. Tap it to take a peek."]; LINES.steady.rw_addtap = ["{w} is new to you. Tap it for a peek."];
   LINES.cheeky.rw_addtap = ["{w} is new to you. Tap it, go on."]; LINES.hype.rw_addtap = ["{w} is new to you! Tap it for a peek!"];
+  Object.keys(LINES).forEach(v => { if (LINES[v].lesson) LINES[v].lessonday = LINES[v].lesson; });  // v259: the screen line below took the "lesson" key (David saw "早安！ .")
   // Facts about a screen (the same in every voice)
   Object.assign(LINES.classic, {
     basics_tones: ["This is Tones: the four tones and the light one. Tap any of them to hear it."],
@@ -13293,7 +13296,7 @@ function dataOpen() {
   const days = store.get("radical-days", {}), y = days[dYest()] || {}, out = [];
   if ((y.c || 0) >= 5) out.push(["d_cards", { cards: num(y.c) }]);
   { const now = new Date(Date.now() - dayEndNow() * 36e5), dow = (now.getDay() + 6) % 7; let a = 0, b = 0;
-    for (let i = 0; i <= dow; i++) { a += (days[localDay(Date.now() - i * DAY)] || {}).w || 0; b += (days[localDay(Date.now() - (i + 7) * DAY)] || {}).w || 0; }
+    for (let i = 0; i <= dow; i++) { a += lifeW(days[localDay(Date.now() - i * DAY)]); b += lifeW(days[localDay(Date.now() - (i + 7) * DAY)]); }
     if (a - b >= 20 && dow >= 1) out.push(["d_week", { words: num(a), more: num(a - b) }]); }
   { const bo = store.get("radical-book-open", {}) || {}, ns = Object.keys(bo).filter(n => books.list[n] && !books.list[n].ended).sort((p, q) => bo[q].localeCompare(bo[p]));
     const n = ns[0], gap = n ? dayGap(bo[n], localDay()) : 0; if (n && gap >= 2 && gap <= 30) out.push(["d_book", { days: num(gap), book: n }]); }
@@ -13835,6 +13838,21 @@ function ownUnread() {
   const r = readNow(); if (!r || !r.hid || r.story || r.day >= localDay() || r.day < localDay(Date.now() - 7 * DAY)) return null;
   const h = textHistory.find(x => x.id === r.hid); return h && !h.fin && !h.lesson && h.kind !== "story" ? h : null;
 }
+// v259 (David: "It's bad to ignore my own self-selected reading"): under her reading row, a small link back to the text
+// of your own you read last (within a week, before today): keep reading it if it's unfinished, else reread it, which
+// doesn't count toward today's words (lines read this month count once)
+function ownLast() {
+  const r = readNow(); if (!r || !r.hid || r.story || r.day >= localDay() || r.day < localDay(Date.now() - 7 * DAY)) return null;
+  const h = textHistory.find(x => x.id === r.hid); return h && !h.lesson && !h.lv && h.kind !== "story" ? h : null;
+}
+function ownLink(x) {
+  if (!["lvread", "lstory", "story", "lvstory", "pick", "nextstory", "reread", "next"].includes(x.k) || x.done) return null;
+  const h = ownLast(); if (!h) return null;
+  const pg = h.doc && h.doc.pages && h.doc.pages.length > 1 ? `, page ${(h.doc.i || 0) + 1}` : h.bn ? `, page ${h.bn}` : "";
+  const k = el("span", "tknow", h.fin ? `or reread ${esc(histName(h))}${pg} ›` : `or keep reading: ${esc(histName(h))}${pg} ›`);
+  k.setAttribute("role", "button"); k.tabIndex = 0; k.onclick = e => { e.stopPropagation(); hideToday(); openHistory(h); setTab("readScreen"); };
+  return k;
+}
 // v255 (David: "we need a huge database of readings at level 3"): each TOCFL/HSK level from 2 up has a shared pool of
 // readings (server action readings / levelread). Every day her list has the next unread one, picked by the share of
 // characters you know; a pool running low (< 30 unread) gets 2 more in the background.
@@ -13902,7 +13920,7 @@ function readRows() {
     { const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } }); }  // v250: a lesson quizzed before today only waits for its story
     // v238 (David: "I want her to keep record that I haven't finished that read yet"): a text of your own you haven't
     // finished stays today's reading; the lesson story waits under "Or read something else"
-    const own = ownUnread();
+    const own = null;  /* v259 (David): her pick stays today's reading; your own text is a small "or keep reading" link on it (ownLink) */
     if (own) rows.push({ k: "read", hid: own.id, title: `Keep reading ${histName(own)}`, sub: `Where you left off ${dayWordOf(r.day)}` });
     else if (!readOn()) {}  // v251: reading off: the lesson only (more cards instead)
     else if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
@@ -15423,7 +15441,7 @@ function endCard0(kind, next) {
   const h = curHist(), c = el("div", "endcard quiet"), cue = (html, chips) => { c._cue = { html, chips }; endWatch(c); return c; };
   if (kind) return cue(esc(kind === "more" ? "That's the end of this part. There's more below!" : `That's the end of ${(doc && doc.unit || "page").toLowerCase()} ${doc.i + 1}. Shall we go on to the next one?`),
     [[kind === "more" ? "Keep going" : `Next ${(doc && doc.unit || "page").toLowerCase()} ›`, next], ["I'm stopping here", stopHere]]);
-  if (!h) return cue(esc("That's the end! Lovely reading."), [["I'm done", () => readDone(true)], ["＋ Find something to read", newText]]);
+  if (!h) return cue(esc("That's the end! Lovely reading."), [["I'm done", () => imDone()], ["＋ Find something to read", newText]]);
   const b = h.book && books.list[h.book], last = b && bookPages(h.book).slice(-1)[0], newest = !!b && last && last.id === h.id;
   if (b && b.ended && newest) return cue(esc(`The end of ${h.book}.`), [["Not the end after all", () => { delete b.ended; saveBooks(); planChanged(true); render(); }]]);
   const cr = courseNow();
@@ -15431,7 +15449,7 @@ function endCard0(kind, next) {
   const line = esc(b ? `End of page ${h.bn}.` : "The end!") + (newest ? " Is that the whole book?" : "");
   if (newest) return cue(line, [["Yes, I finished it!", () => bookDone(h)], [`＋ Add page ${h.bn + 1}`, () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }], ["I'm done for now", () => readDone(true)]]);
   // v156 (David: "Next: 去買東西" mid-plan, unreadable for a beginner): no next story here, like flash cards never offer the next set
-  return cue(line, [["I'm done", () => readDone(true)]]);
+  return cue(line, [["I'm done", () => imDone()]]);
 }
 // v151: the end cue. Ready when the end spot is on screen and the last line is ticked (or after 6s on screen anyway).
 let endCue = null;
@@ -15462,10 +15480,19 @@ dockTap.custom = () => readerWalk.on && readerWalk.resay ? readerWalk.resay() : 
 function readFaceDone() {
   if (!inReader() || tourRead || !guideOn()) return false;
   const open = items0().some(x => READ_ROWS.includes(x.k) && !x.done); if (!open) return false;
-  gsay(esc(gLine("readface")), { key: "readface", chips: [["I'm done ›", () => readDone(true)], ["Keep reading", null]] });
+  gsay(esc(gLine("readface")), { key: "readface", chips: [["I'm done ›", () => imDone()], ["Keep reading", null]] });
   return true;
 }
 // Reading done: 讀, today's numbers, what's next in the plan
+// v259 (David: "I read nothing... I click I'm done. She gave me confetti"): I'm done on a text mostly unread keeps it
+// unfinished: she offers to stop for today (place kept) or, if you really did read it, to count it finished, no confetti
+function imDone() {
+  const ls = [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l._text || "")), got = ls.filter(l => l._counted).length;
+  if (!ls.length || got >= ls.length * .6) { readDone(true); return; }
+  gsay(esc(`You've read ${got} of ${ls.length} lines so far. Stop here for today? I'll keep your place.`), { key: "imdone", chips: [
+    ["Stop for today", () => { saveScroll(); sayClear(); openToday(); }],
+    ["I read it all", () => { const lines = [...document.querySelectorAll("#reader .line")]; const last = lines.filter(l => /\p{Script=Han}/u.test(l._text || "")).pop(); if (last) creditTo(last, hanIn(last._text || ""), true); readDone(true); }]] });
+}
 function readDone(fromEnd) {
   sayClear(); saveScroll();
   const h = curHist(); if (fromEnd && h) { h.fin = true; h.finDay = localDay(); saveHistory(); }
@@ -15911,7 +15938,7 @@ function todayLine(p, rs) {
   { const rl = restLine(); if (rl) return esc(`${greetHead()} ${rl}`); }  // v153 (David): once ever, rest days explained
   if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
   { const [id, dl] = dataOpenLine(); if (dl) return esc(id === "d_cards" ? dl : `${greetHead()} ${dl}`); }  // v153: a real fact (d_cards greets you itself)
-  if (c && c.on) return esc(`${greetHead()} ${gLine("lesson", { lesson: c.lesson, new: Math.min(lessonSize(), 10 - (lessonSize() < 10 ? c.at || 0 : 0)) }).replace(/^Lesson/, "Lesson")}`);
+  if (c && c.on && p.items.some(x => x.k === "lesson")) return esc(`${greetHead()} ${gLine("lessonday", { lesson: c.lesson, new: Math.min(lessonSize(), 10 - (lessonSize() < 10 ? c.at || 0 : 0)) }).replace(/^Lesson/, "Lesson")}`);
   const plan = p.items.map(x => x.t.replace(/^Flash cards$/, `flash cards for ${p.items[0].of} words`)).slice(0, 2).join(", then ").toLowerCase().replace(/^\w/, m => m.toUpperCase());
   return esc(gLine("hello", { plan, min: niceMin((p.items[0].of || 10) * .4 + 5) }));  // v143: a rough guess reads as one (5, 10, 15)
 }
@@ -15925,6 +15952,7 @@ function planList(p, quiet) {
     const icon = { tones: "聲", cards: "練", lesson: "課", lstory: "故", story: "故", lvstory: "故", pick: "探", wait: "探", did: "讀", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
     b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b>${esc(x.t)}</b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="trbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${x.done ? "✓" : x.add ? "＋" : "›"}</i>`;
     b.onclick = () => doRow(x); list.append(b);
+    if (!quiet && !list._own) { const k = ownLink(x); if (k) { list._own = true; b.querySelector(".tt").append(k); } }
     if (x.k === "tones" && !x.done && !quiet) {  // v155 (David): skip it if you know your tones already
       const k = el("span", "tknow", "I already know this"); k.setAttribute("role", "button"); k.tabIndex = 0;
       k.onclick = e => { e.stopPropagation(); const S = tonesState(); S.met = true; S.pass = true; S.day = localDay(); store.set("radical-tones", S); todayJust = "tones"; planChanged(); renderToday(); };
