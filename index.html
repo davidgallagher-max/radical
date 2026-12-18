@@ -15008,7 +15008,7 @@ function ownTextTour(from) {
   const build = o => { o = o || {}; st.replaceChildren(); st.append(el("h3", "sec tabsec tourhd", '<span lang="zh">讀</span>Read')); E = {};
     if (o.read) { const r = el("div", "tourread"); E.sf = fakeBtn("linkbtn storylink", "Story so far"); E.bf = fakeBtn("linkbtn storylink", "Binder ▾"); const lk = el("div", "booklinks"); lk.append(E.sf, E.bf);
       r.append(el("div", "tname", esc(NAME)), lk, el("p", "tourtx", esc(TXT))); st.append(r); return; }
-    const box = el("div", "tpanel addbox tourbox"); E.sum = el("div", "addsum", '<span class="plus" aria-hidden="true">＋</span>New text'); box.append(E.sum);
+    const box = el("div", "tpanel addbox tourbox"); E.sum = el("div", "addsum", '<span class="plus" aria-hidden="true">＋</span>Read something else'); box.append(E.sum);
     if (o.open) { const body = el("div", "addbody"), tb = el("div", "toolbar");
       [["拍", "Photo", "p"], ["檔", "File", "f"], ["故", "Stories"], ["探", "Wikipedia", "w"], ["歷", "History", "h"]].forEach(([z, t, k]) => { const b = fakeBtn("tool", `<span class="ti">${z}</span>${t}`); if (k) E[k] = b; tb.append(b); });
       E.nm = el("input", "srcname"); E.nm.readOnly = true; E.nm.placeholder = "Name it (optional)"; E.nm.value = o.name || "";
