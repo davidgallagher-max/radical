@@ -166,7 +166,7 @@ textarea,input[type=password],input[type=text]{font:inherit;font-size:1rem;paddi
 :root[data-theme="dark"]{--panel:color-mix(in srgb,var(--bg) 75%,#000)}
 .tpanel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 14px 16px;display:grid;gap:12px;min-width:0}
 .tpanel h3.sec{margin:0}
-/* Read tab: adding text is one slim row (＋ New text) that opens on a tap, so the article comes first. It starts open
+/* Read tab: adding text is one slim row (＋ Find something to read) that opens on a tap, so the article comes first. It starts open
    only when there's nothing to read yet, and closes once a new text is read. */
 details.addbox{display:block;padding:0 14px}
 details.addbox[open]{padding-bottom:12px}
@@ -1979,7 +1979,7 @@ rect.tbar.sel{fill:var(--gold2)}
     </header>
     <h3 class="sec tabsec"><span lang="zh">讀</span>Read<span class="togo" hidden></span></h3>
     <details class="tpanel addbox" id="addPanel">
-      <summary class="addsum"><span class="plus" aria-hidden="true">＋</span>New text</summary>
+      <summary class="addsum"><span class="plus" aria-hidden="true">＋</span><span class="addlab">Find something to read</span></summary>
       <div class="addbody">
       <div class="toolbar">
         <label class="tool" title="Take a photo"><span class="ti">拍</span>Photo
@@ -2574,7 +2574,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v257";
+const APP_VERSION = "v258";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -4075,10 +4075,12 @@ async function render() {
   await ensure(text);
   if (token !== renderToken) return;
   nameHint = hintNames(text); paintTextHead();
+  { const lab = document.querySelector("#addPanel .addlab"), pl = document.querySelector("#addPanel .addsum .plus"), has = !!text.trim();  /* v258 (David: "covers all those buttons"): paste, photo, file, stories, Wikipedia, history */
+    if (lab) lab.textContent = has ? "Read something else" : "Find something to read"; if (pl) pl.textContent = "＋"; }
   reader.innerHTML = ""; unpick(); if (reading) stopReading();  // new text on screen: the voice stops with it
   if (!text.trim()) {
     $("addPanel").open = true; reader.innerHTML = '<p class="note">Add Chinese text above, or try Explore.</p>';
-    if (todayReady && guideOn()) reader.replaceChildren(gSpeech(guide().key, esc(gLine("readnone")), "readnone", "sm", { chips: [["＋ New text", newText], ["Pick for me", pickElse]] }));  // v140: never a blank Read
+    if (todayReady && guideOn()) reader.replaceChildren(gSpeech(guide().key, esc(gLine("readnone")), "readnone", "sm", { chips: [["＋ Find something to read", newText], ["Pick for me", pickElse]] }));  // v140: never a blank Read
     return;
   }
   // Every character is a drawing, so very long texts are shown in parts.
@@ -4736,7 +4738,7 @@ async function readEnglish(text) {
   } catch (e) { busy(e.message); }
 }
 $("srcForm").addEventListener("submit", e => { e.preventDefault(); submitSrc(); });
-// ＋ New text opens the box with the keyboard up (the focus has to happen inside the tap for iPhones to allow it).
+// ＋ Find something to read opens the box with the keyboard up (the focus has to happen inside the tap for iPhones to allow it).
 $("addPanel").querySelector("summary").onclick = e => { e.preventDefault(); const p = $("addPanel"); p.open = !p.open; if (p.open) $("srcIn").focus(); };
 // v127: typing in an add box with the keyboard up (iPhone Safari): Safari slides the whole page up to show the box,
 // which put the box's top row (Photo/File, Explore, History) out of reach above the screen. Instead the page stays
@@ -12359,7 +12361,7 @@ const LINES = {
     enjoy: ["Page {n}. Enjoy!", "Enjoy your reading!"],
     readface: ["Finished reading? Tap I'm done and I'll tick it off your list."],
     readdone: ["Lovely reading today, {name}!", "Well read! That's {w} words today."],
-    readnone: ["Nothing is open yet. Tap ＋ New text, or let me pick something for you.", "Let's find something to read! Tap ＋ New text, or I can pick for you."],
+    readnone: ["Nothing is open yet. Tap ＋ Find something to read, or let me pick something for you.", "Let's find something to read! Tap ＋ Find something to read, or I can pick for you."],
     practice: ["You have {left} cards left in today's list. Shall we do them now?", "I've got {left} cards waiting for you. Whenever you're ready!"],
     practice_done: ["Your cards are done for today! You can practice more here whenever you like.", "Today's cards are finished. Anything more is a lovely bonus!"],
     menu: ["Everything else lives in this menu. Where would you like to go?"],
@@ -12410,7 +12412,7 @@ const LINES = {
     enjoy: ["Page {n}. Enjoy!", "Enjoy the read!"],
     readface: ["Done reading? Tap I'm done and I'll tick it off."],
     readdone: ["That was good reading, {name}!", "Well read! That's {w} words today."],
-    readnone: ["Nothing is open yet. Tap ＋ New text, or let me pick something for you.", "Let's find something to read. Tap ＋ New text, or I can pick for you."],
+    readnone: ["Nothing is open yet. Tap ＋ Find something to read, or let me pick something for you.", "Let's find something to read. Tap ＋ Find something to read, or I can pick for you."],
     practice: ["You have {left} cards left in today's list. Shall we do them now?", "There are {left} cards waiting for you. Let's take them one at a time."],
     practice_done: ["Your cards are done for today. Anything more you do here is extra credit.", "Today's cards are finished. Practice more whenever you like."],
     menu: ["Everything else lives in this menu. Where would you like to go?"],
@@ -12458,7 +12460,7 @@ const LINES = {
     enjoy: ["Page {n}. Enjoy!", "Enjoy it. I'll be quiet. Mostly."],
     readface: ["Done already? Tap I'm done and I'll tick it off. I trust you. Mostly."],
     readdone: ["That was nice reading! Not bad at all!", "You read {w} words today. Bookworm!"],
-    readnone: ["There's nothing open yet! Tap ＋ New text, or let me pick something good.", "We need something to read. Tap ＋ New text, or I'll pick for you."],
+    readnone: ["There's nothing open yet! Tap ＋ Find something to read, or let me pick something good.", "We need something to read. Tap ＋ Find something to read, or I'll pick for you."],
     practice: ["You still have {left} cards in today's list. They won't do themselves!", "I've got {left} cards waiting for you. Quick ones, I promise."],
     practice_done: ["Your cards are done for today! Anything more is just showing off.", "Today's cards are finished. Want to practice more? Overachiever."],
     menu: ["Everything else is in this menu. Where to?"],
@@ -12506,7 +12508,7 @@ const LINES = {
     enjoy: ["Page {n}. Enjoy!", "Enjoy the ride!"],
     readface: ["Finished? Tap I'm done and I'll tick it off your list!"],
     readdone: ["That was great reading! {w} words today!", "Your reading is done! I love it!"],
-    readnone: ["Nothing's open yet! Tap ＋ New text, or let me pick something for you!", "Let's find something to read! Tap ＋ New text, or I'll pick!"],
+    readnone: ["Nothing's open yet! Tap ＋ Find something to read, or let me pick something for you!", "Let's find something to read! Tap ＋ Find something to read, or I'll pick!"],
     practice: ["You've got {left} cards left in today's list! Let's knock them out!", "There are {left} cards waiting for you! Let's go!"],
     practice_done: ["Your cards are done for today! Anything more is a bonus round!", "Today's cards are smashed! Want more? Let's go!"],
     menu: ["Everything else is in this menu! Where are we going?"],
@@ -12854,7 +12856,7 @@ const LINES = {
       rw_done: ["That's the end of the reading tour. See it again any time in the menu, under Show me around."],
       rw_bye: ["Tap my face if you need me. Happy reading!"],
       rw_add: ["{w} is new to you. Tap ＋ Add to put it in your flash cards. New words wait in Basecamp until you file them into a deck."],
-      rw2_new: ["You can read anything here. Tap ＋ New text to paste your own Chinese."],
+      rw2_new: ["You can read anything here. Tap ＋ Find something to read to paste your own Chinese."],
       rw2_more: ["Inside, you can also take a photo of a page, or pick a file. Stories at your level and Wikipedia are right under it."],
       rw2_done: ["Whatever you open, I'll read it with you."],
       binder: ["That's your second text of your own! If they're pages of one book, put them in a binder in History, and I'll remember the story for you."],
@@ -12903,7 +12905,7 @@ const LINES = {
       rw_done: ["That's the end of the reading tour. See it again any time in the menu, under Show me around."],
       rw_bye: ["Tap my face if you need me. Happy reading."],
       rw_add: ["{w} is new to you. Tap ＋ Add to put it in your flash cards. New words wait in Basecamp until you file them into a deck."],
-      rw2_new: ["You can read anything here. Tap ＋ New text to paste your own Chinese."],
+      rw2_new: ["You can read anything here. Tap ＋ Find something to read to paste your own Chinese."],
       rw2_more: ["Inside, you can also take a photo of a page or pick a file. Stories at your level and Wikipedia are just below."],
       rw2_done: ["Whatever you open, I'll read it with you."],
       binder: ["That's your second text of your own. If they're pages of one book, keep them in a binder in History, and I'll remember the story."],
@@ -12952,7 +12954,7 @@ const LINES = {
       rw_done: ["That's the end of the reading tour. See it again any time in the menu, under Show me around."],
       rw_bye: ["Tap my face if you need me. Happy reading."],
       rw_add: ["{w} is new to you. Tap ＋ Add to put it in your flash cards. New words wait in Basecamp until you file them into a deck."],
-      rw2_new: ["You can read anything here. Tap ＋ New text to paste your own Chinese."],
+      rw2_new: ["You can read anything here. Tap ＋ Find something to read to paste your own Chinese."],
       rw2_more: ["In there you can also snap a photo of a page or pick a file. Stories at your level and Wikipedia are right below."],
       rw2_done: ["Whatever you open, I'll read it with you."],
       binder: ["Second text of your own! If they're pages of one book, put them in a binder in History, and I'll keep track of the story."],
@@ -13001,7 +13003,7 @@ const LINES = {
       rw_done: ["That's the end of the reading tour! See it again any time in the menu, under Show me around."],
       rw_bye: ["Tap my face if you need me. Happy reading!"],
       rw_add: ["{w} is new to you! Tap ＋ Add to put it in your flash cards! New words wait in Basecamp until you file them into a deck!"],
-      rw2_new: ["You can read anything here! Tap ＋ New text to paste your own Chinese!"],
+      rw2_new: ["You can read anything here! Tap ＋ Find something to read to paste your own Chinese!"],
       rw2_more: ["In there you can also snap a photo of a page or pick a file! Stories at your level and Wikipedia are right below!"],
       rw2_done: ["Whatever you open, I'll read it with you!"],
       binder: ["Second text of your own! If they're pages of one book, put them in a binder in History, and I'll keep track of the story!"],
@@ -13636,7 +13638,7 @@ Object.assign(LINES.classic, {
   tp_type: ["Then which words. Today: what's due today. New: words you haven't studied yet. Learning: words you're still working on. Known: words you know, for a refresher. All: the whole deck."],
   tp_many: ["Then how many words."],
   tp_start: ["Then watch me press Start. With Write ticked, new words also come back as a Write card, so you can get more cards than words."],
-  to_new: ["Want to read your own Chinese? It starts with ＋ New text."],
+  to_new: ["Want to read your own Chinese? It starts with ＋ Find something to read."],
   to_paste: ["This is the text box. Paste any Chinese you want to read, from a book, a website or a message, and the gold arrow opens it in Radical's colors, every word one tap away."], to_en: ["Type English and I'll find the Chinese: a word opens its page, a sentence comes back in Chinese to read. Like this."], to_wiki: ["Want something real to read? Wikipedia searches Chinese Wikipedia, in Chinese or English. An article opens to read. Like this."], to_photo: ["No typing? Photo snaps a page of a book, File opens a PDF or document."],
   to_name: ["Give it a name if you like, so you can find it later."],
   to_binder: ["Reading a book or class notes? Put it in a binder. Its pages stay in order, and 解 and ENG remember what came before."],
@@ -14999,7 +15001,7 @@ function practiceTour(from) {
   const close = () => st.remove();
   return stepTour({ title: "Practice tour", what: "Practice tour", from, steps, here: () => st.isConnected, sheetOk: true, then: close, cleanup: close });
 }
-// v157 (David): bringing your own text: ＋ New text, paste, name it, a binder, read it, the next pages, History
+// v157 (David): bringing your own text: ＋ Find something to read, paste, name it, a binder, read it, the next pages, History
 function ownTextTour(from) {
   store.set("radical-walk-read2", true); aroundTour = null;
   const st = tourStage(); const TXT = conv("哈利波特住在女貞路四號。"), NAME = "Harry Potter p. 1"; let E = {};
@@ -15421,7 +15423,7 @@ function endCard0(kind, next) {
   const h = curHist(), c = el("div", "endcard quiet"), cue = (html, chips) => { c._cue = { html, chips }; endWatch(c); return c; };
   if (kind) return cue(esc(kind === "more" ? "That's the end of this part. There's more below!" : `That's the end of ${(doc && doc.unit || "page").toLowerCase()} ${doc.i + 1}. Shall we go on to the next one?`),
     [[kind === "more" ? "Keep going" : `Next ${(doc && doc.unit || "page").toLowerCase()} ›`, next], ["I'm stopping here", stopHere]]);
-  if (!h) return cue(esc("That's the end! Lovely reading."), [["I'm done", () => readDone(true)], ["＋ New text", newText]]);
+  if (!h) return cue(esc("That's the end! Lovely reading."), [["I'm done", () => readDone(true)], ["＋ Find something to read", newText]]);
   const b = h.book && books.list[h.book], last = b && bookPages(h.book).slice(-1)[0], newest = !!b && last && last.id === h.id;
   if (b && b.ended && newest) return cue(esc(`The end of ${h.book}.`), [["Not the end after all", () => { delete b.ended; saveBooks(); planChanged(true); render(); }]]);
   const cr = courseNow();
@@ -16148,7 +16150,7 @@ function faceSay(said, saidChips) {
   if (menu) line = gLine("menu");
   else if (card) { line = cardNow(); }
   else if (id === "readScreen") {
-    if (!$("src").value.trim()) { line = gLine("readnone"); chips.push(["＋ New text", newText], ["Pick for me", pickElse]); }
+    if (!$("src").value.trim()) { line = gLine("readnone"); chips.push(["＋ Find something to read", newText], ["Pick for me", pickElse]); }
     else {
       const w = (store.get("radical-days", {})[localDay()] || {}).w || 0, left = readGoal() - w;
       const st = readTarget(); line = st.left > 0 ? gLine("readask", { left: `${num(st.left)} word${st.left === 1 ? "" : "s"}` }) : gLine("readask_met", { w: num(w) });  // v151: the header's exact number

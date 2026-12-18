@@ -2,6 +2,10 @@
 
 
 
+## v258
+
+- Read: the add box (paste, Photo, File, Stories, Wikipedia, History) reads "＋ Read something else" with a text open, "＋ Find something to read" with none.
+
 ## v257
 
 - A daily list made before level readings existed swaps its unfinished reread for today's level reading.
