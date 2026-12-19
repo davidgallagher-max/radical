@@ -2,6 +2,13 @@
 
 
 
+## v261
+
+- Freestyle: your own study plan, planned by you. The daily list has a toggle at the top: her plan | Freestyle. Switching after part of today's list is done waits until tomorrow, so today's list never changes under you.
+- The Freestyle planner (menu 劃 Freestyle plan, the Practice card's Edit plan, or the Today: N min chip): a goal (finish a deck, know N words, read a binder, or none) with an optional date; a forecast chart that redraws as you change your pace, with a finish date for each pace; your week (minutes and kind of day for each day: cards and reading, cards only, review only, reading only, rest); which decks your flash cards come from and how much of each; where your reading comes from (a binder, your own texts, her picks, stories); her lessons alongside, if you like; the next 7 days (tap one to make it lighter or a rest day); and plan vs. what you did, after a few days. It re-plans quietly; no catching up.
+- Freestyle on: the daily list says "Freestyle · planned by you", shows your goal line, and her line is "You made today's plan. I'm right here if you need me." Rest days show as a rest day, not a missed one. Practice opens with your Freestyle card and progress bar.
+- Her plan gets a forecast too: with a course on, the daily list shows "Lesson N of M · done about <date>" and Forecast › shows the finish date at each pace.
+
 ## v260
 
 - Settings > Guide: Guide feedback More / Less. Less: on cards her praise waits behind her face (a gold "…" by her face; tap to read it); corrections (a miss, a half, Show answer) still pop up. Closing her box while on More switches to Less; opening her under Less switches to More.
