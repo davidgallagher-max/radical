@@ -2,6 +2,21 @@
 
 
 
+## v260
+
+- Settings > Guide: Guide feedback More / Less. Less: on cards her praise waits behind her face (a gold "…" by her face; tap to read it); corrections (a miss, a half, Show answer) still pop up. Closing her box while on More switches to Less; opening her under Less switches to More.
+- She never counts cards or right answers in her lines (the header does). The random card-front cheer is gone. The trace line is short ("Lovely tracing!").
+- Write cards: one row of two buttons, Show ▾ and I know it ▾ (on a word of 2+ each asks This character / Whole word). Draw from memory is gone; on the trace, turning Strokes off draws from memory. Grid and Strokes sit in the pad's top-left corner, and the color key and the character boxes share one row under the pad, so the pad is bigger. No orphan "Traced" label; after a trace the pad shrinks to fit above her box.
+- Card bar labels that wrap stay centered inside their buttons. "太熱了！" no longer has a gap before the !.
+- Read: she pops up on her own only to offer the reading tour. Tips, leads, facts and "goal met" wait behind her face (tap to read). At the end of a text she stays quiet until you tap I'm done.
+- Read: a second tap on the picked word closes her box (Open › is in it); a quick double tap goes straight to the word page. Back from the word page returns to the same spot with the word let go.
+- Reading lead page: a two-line preview, so Start and the other picks fit one screen. A reading longer than today's words left is titled "Start a new reading" ("About N words today, up to the gold flag"), and a gold flag sits at the sentence end where today's words run out. Its row on her list ticks up to the flag.
+- The goal moment (confetti, her line with Keep reading / Stop here 🔖, the row's tick) waits for you to scroll, tap in the text or tap I'm done; never from pace credit alone while the page sits still.
+- Reading ticks: the count is unchanged, but a new tick or "count to here" ring fades in only when you scroll, and never in the first 5 seconds.
+- Her face while reading: "Finished reading?" only once 60% of the lines are ticked; before that, Stop here 🔖 or Keep reading. Stop here 🔖 puts the ribbon after your last ticked line by itself (tap the ribbon to move it) and the screen says "Place saved", not "Story finished!".
+- A reading you've started opens straight at your place from her list or the task-end list (no lead page). Rows in the task-end list open their item.
+- Traditional: older forms the converter left (爲 僞 裏 綫 衆 啓 ...) become Taiwan's standard ones (為 偽 裡 線 眾 啟).
+
 ## v259
 
 - I'm done on a text with under 60% of its lines read asks first: "Stop for today" keeps your place and leaves it unfinished; "I read it all" counts the rest and finishes it.
