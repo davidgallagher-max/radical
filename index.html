@@ -2665,7 +2665,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v261";
+const APP_VERSION = "v262";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -13841,6 +13841,8 @@ const readToday = hid => { const r = store.get("radical-read-by", null); return 
 const wordsIn = t => Math.max(1, Math.round(hanIn(t) / 1.7));
 const textOf = h => h ? h.text || (h.doc ? (h.doc.pages || [])[h.doc.i || 0] || "" : "") : "";
 const readEnough = h => !!h && readToday(h.id) >= Math.min(readGoal(), Math.max(10, wordsIn(textOf(h)) * .6));
+// v262 (David): once the day's reading goal is met, any text read today is done for the list; Stop here 🔖 on it crosses it off too
+const readDayDone = h => { if (!h) return false; const d = localDay(); return h.stopDay === d || (readToday(h.id) > 0 && ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal()); };
 // Stories in a series: the Starter stories (by deck), and the course lessons' stories
 function storyOf(h) {
   if (!h || h.kind !== "story") return null;
@@ -14246,13 +14248,13 @@ function rowState(r) {
   if (r.k === "lesson") { const c = courseNow() || r.c, n = lessonSize(), a = r.c.at || 0, sp = n < 10, b = Math.min(10, a + n);
     Object.assign(x, { t: sp ? `Lesson ${r.c.lesson} · words ${a + 1}–${b}` : `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · ${sp ? b - a : 10} new word${sp && b - a === 1 ? "" : "s"} · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") || (sp && partDone(c)) }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
-  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: r.lr ? !!(h && h.finDay === d) : readEnough(h) || !!(h && h.fin) }); }  // v251: a lesson reread ticks when read to the end today
+  else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: r.lr ? !!(h && h.finDay === d) || readDayDone(h) : readEnough(h) || !!(h && h.fin) || readDayDone(h) }); }  // v251: a lesson reread ticks when read to the end today
   else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
-  else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) }); }
+  else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) || readDayDone(h) }); }
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) || ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() }); }  // v249: 100 words read today = the reading row is done, as the header says
   else if (r.k === "wait") Object.assign(x, { t: r.title, s: r.sub, done: false });
-  else if (r.k === "lvread") { const t = lvToday(), h = t && textHistory.find(y => y.id === t.hid); Object.assign(x, { t: h ? histName(h) : r.title, s: r.sub, done: !!h && (h.finDay === d || readToday(h.id) >= (goalNeed(h) || Math.min(readGoal(), wordsIn(textOf(h)) * .9))) }); }  // v260: up to her goal flag  // v255: ticks at the pace's words
+  else if (r.k === "lvread") { const t = lvToday(), h = t && textHistory.find(y => y.id === t.hid); Object.assign(x, { t: h ? histName(h) : r.title, s: r.sub, done: !!h && (h.finDay === d || readDayDone(h) || readToday(h.id) >= (goalNeed(h) || Math.min(readGoal(), wordsIn(textOf(h)) * .9))) }); }  // v260: up to her goal flag  // v255: ticks at the pace's words
   else if (r.k === "lvstory") Object.assign(x, { t: r.title, s: r.sub, done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else { const h = r.hid && textHistory.find(y => y.id === r.hid), w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g || readEnough(h) || !!(h && h.fin && r.k === "read") }); }
   // v140 (David): a done reading row names what you read ("電影 Film · Done"), never "Read 100 words"
@@ -16837,6 +16839,7 @@ function goBack() {
 // v260 (David: a tap in the text would open things): Stop here 🔖 puts the ribbon right after your last ticked line, no tap;
 // tap the ribbon to move it
 function stopHere() {
+  try { const h0 = curHist(); if (h0) { h0.stopDay = localDay(); saveHistory(); planChanged(); } } catch (e) {}
   const then = () => readDone(false);
   if (!inReader() || !curHist()) return markStart(then);
   const ls = [...$("reader").querySelectorAll(".line")].filter(l => /\p{Script=Han}/u.test(l._text || "") && !l.closest(".endcard")), l = ls.find(x => !x._counted);
