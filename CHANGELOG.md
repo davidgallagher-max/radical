@@ -2,6 +2,14 @@
 
 
 
+## v263
+
+- Freestyle planner: the − / + on deck and reading shares move by 1% and speed up the longer you hold, so 50/50 (or any split) is easy. A newly added deck or reading starts with an even share.
+- Reading from > + Add > New binder: name a binder right in the plan, before it has any pages. It joins your plan, and the next text you add in Read goes into it. Until then, your list says "Add page 1".
+- The goal pill reads "Know # words".
+- Read a binder goal tracks your place by percent (your Kindle's %, which doesn't change with font size). Type where you are (say 11%); she counts the pages you add after that. Update the % any time and she learns how much of the book a page is, then projects your finish date.
+- All in (拼了) now teaches 15 new words a day: one lesson, then two lessons the next day. Its forecast finishes earlier than Hit the gas! (TOCFL 3 from lesson 2: about Jan 18 instead of Feb 1). The second lesson waits until the first lesson and its story are done.
+
 ## v262
 
 - The daily list crosses off a reading once the day's reading goal is met and you read any of that text today. Before, a level reading wanted its own words even after she said the goal was met.

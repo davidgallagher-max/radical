@@ -2012,6 +2012,8 @@ rect.tbar.sel{fill:var(--gold2)}
 .fssrc{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line)}.fsbar+.fssrc{border-top:0}
 .fsdot2{width:11px;height:11px;border-radius:4px;flex:none}.fsnm{flex:1;min-width:0;display:grid}.fsnm b{font-weight:600}.fsnm small{font-size:.82rem;color:var(--muted)}
 .fspc{font-family:var(--font-num);font-size:1.05rem;min-width:42px;text-align:right}
+.fsst button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fspages{gap:8px}.fspages span{color:var(--muted)}.fspages input{font:inherit;font-weight:600;width:5.5em;text-align:center;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.fsnbrow{display:flex;gap:8px;padding:8px 0}.fsnbrow input{flex:1;min-width:0}
 .fsst{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.fsst button{font:inherit;width:30px;height:30px;border:0;background:none;color:var(--fg);cursor:pointer}
 .fsrm{font:inherit;border:0;background:none;color:var(--muted);width:26px;height:30px;cursor:pointer}
 .fsles{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 12px;cursor:pointer}
@@ -2665,7 +2667,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v262";
+const APP_VERSION = "v263";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -7016,7 +7018,7 @@ const started = w => !!w.skip || ["srs", "wsrs", "lsrs"].some(k => w[k] && (w[k]
 // solid days are goal days too.
 // v251 (David): four paces instead of numbers. Each is a day's size in minutes: flash card words (new and reviews
 // together, so new words shrink when reviews are due), the lesson's daily slice, and reading. Reading off: more cards.
-const DAY_PACES = { slow: { zh: "佛系", en: "Zen mode", min: 10, cards: 6, lesson: 4, read: 50, noread: 9 }, steady: { zh: "打卡", en: "Check‑in", min: 15, cards: 10, lesson: 7, read: 100, noread: 14 }, fast: { zh: "加油", en: "Hit the gas!", min: 20, cards: 15, lesson: 10, read: 150, noread: 20 }, fly: { zh: "拼了", en: "All in", min: 25, cards: 20, lesson: 10, read: 200, noread: 26 } };
+const DAY_PACES = { slow: { zh: "佛系", en: "Zen mode", min: 10, cards: 6, lesson: 4, read: 50, noread: 9 }, steady: { zh: "打卡", en: "Check‑in", min: 15, cards: 10, lesson: 7, read: 100, noread: 14 }, fast: { zh: "加油", en: "Hit the gas!", min: 20, cards: 15, lesson: 10, read: 150, noread: 20 }, fly: { zh: "拼了", en: "All in", min: 25, cards: 20, lesson: 15, read: 200, noread: 26 } };
 const PACE_ORDER = ["slow", "steady", "fast", "fly"];
 function paceKey() { const p = store.get("radical-pace", null); if (DAY_PACES[p]) return p; const d = +store.get("radical-daily", 10) || 10; return d <= 6 ? "slow" : d <= 10 ? "steady" : d <= 15 ? "fast" : "fly"; }
 const dayPace = () => DAY_PACES[paceKey()];
@@ -11990,7 +11992,7 @@ document.querySelectorAll("#cvdSeg [data-cvd]").forEach(b => {
   b.onclick = () => { cvd = b.dataset.cvd === "1"; store.set("radical-cvd", cvd); document.querySelectorAll("#cvdSeg [data-cvd]").forEach(x => x.setAttribute("aria-pressed", x === b)); applyPalette(); buildPalettes(); };
 });
 // v251 (David): the pace (慢 Slow, 穩 Steady, 快 Fast, 飛 Fly) and Daily reading replace the two number rows
-const paceText = k => { const P = DAY_PACES[k], ro = readOn(); return `About ${P.min} minutes a day: ${ro ? P.cards : P.noread} flash card words (reviews included)${ro ? `, ${P.read} words read` : ""}. Lessons: ${P.lesson >= 10 ? "a whole one a day" : `${P.lesson} new words a day`}.`; };
+const paceText = k => { const P = DAY_PACES[k], ro = readOn(); return `About ${P.min} minutes a day: ${ro ? P.cards : P.noread} flash card words (reviews included)${ro ? `, ${P.read} words read` : ""}. Lessons: ${P.lesson > 10 ? "two every other day" : P.lesson >= 10 ? "a whole one a day" : `${P.lesson} new words a day`}.`; };
 function setPace(k) { if (!DAY_PACES[k]) return; goalRules(); store.set("radical-pace", k); store.set("radical-daily", DAY_PACES[k].cards); store.set("radical-today-plan", null); planMem = null; noteGoal(); try { const fr = store.get("radical-today-read", null); if (fr && !(fr.rows || []).some(r => rowState(r).done)) store.set("radical-today-read", null); } catch (e) {}  /* a list not started yet takes the new pace */ paintPace(); setSums(); try { checkGoalToday(); paintReadGoal(); planChanged(); } catch (e) {} updateCounts(); }
 function paintPace() {
   const sg = $("paceSeg"); if (!sg) return; const cur = paceKey();
@@ -13914,6 +13916,9 @@ const courseDid = (c, step) => !!((c.did || {})[c.lesson] || {})[step];
 // the lesson (c.at = words met so far); its story comes after the last part. 10 or more: a whole lesson a day.
 const lessonSize = () => dayPace().lesson;  // v251: Slow 4 and Steady 7 split a lesson over days; its story comes with the last part
 const partDone = c => !!c && c.partDay === localDay();
+// v262 (David: All in finished TOCFL 3 the same day as Hit the gas!): All in teaches 15 new words a day as one lesson,
+// then two lessons the next day; the second lesson's rows carry `plus` and move the course on when you start them
+const dblDay = () => lessonSize() > 10 && Math.floor(Date.parse(localDay() + "T12:00:00Z") / 864e5) % 2 === 0;
 function coursePart(c, es) { const n = lessonSize(), a = n >= 10 ? 0 : Math.min(c.at || 0, Math.max(0, es.length - 1)); return { a, es: n >= 10 ? es : es.slice(a, a + n) }; }
 function courseMark(step) {
   const c = courseNow(); if (!c) return;
@@ -14068,7 +14073,8 @@ function readRows() {
   if (c0 && c0.on && c0.day !== d && !readRows.rolling) { readRows.rolling = true; courseRoll().catch(() => {}).finally(() => { readRows.rolling = false; planChanged(); if (!$("todayScreen").hidden) renderToday(); }); }
   if (fr && fr.day === d && fr.v === 157) {
     if (c0 && c0.on && c0.day === d) { let sw = false; const rs = roundState();
-      fr.rows = fr.rows.map(r => r.k === "lesson" && (r.c.lesson !== c0.lesson || r.c.level !== c0.level || r.c.sys !== c0.sys) && rs.les !== c0.lesson && !((c0.did || {})[c0.lesson] || {}).quiz ? (sw = true, { k: "lesson", c: { ...c0 } }) : r);
+      const plusNow = fr.rows.some(q => q.plus && q.c.lesson === c0.lesson);
+      fr.rows = fr.rows.map(r => r.k === "lesson" && !r.plus && !plusNow && (r.c.lesson !== c0.lesson || r.c.level !== c0.level || r.c.sys !== c0.sys) && rs.les !== c0.lesson && !((c0.did || {})[c0.lesson] || {}).quiz ? (sw = true, { k: "lesson", c: { ...c0 } }) : r);
       if (sw) store.set("radical-today-read", fr); }
     // v250 (David: Lesson 1 already ticked on today's list): a lesson quizzed on an earlier day that only waits for its
     // story is not today's task; only the story row stays
@@ -14090,6 +14096,9 @@ function readRows() {
     if (own) rows.push({ k: "read", hid: own.id, title: `Keep reading ${histName(own)}`, sub: `Where you left off ${dayWordOf(r.day)}` });
     else if (!readOn()) {}  // v251: reading off: the lesson only (more cards instead)
     else if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });  // v154: the story comes with the lesson's last part
+    if (dblDay() && rows.some(r => r.k === "lesson")) { const c2 = { ...c, lesson: c.lesson + 1, at: 0 };
+      if (c.sys === "starter" || !levelData[courseL(c)] || levelData[courseL(c)].length > c.lesson * 10) {
+        rows.push({ k: "lesson", c: c2, plus: true }); if (readOn() && courseStory(c2)) rows.push({ k: "lstory", c: c2, plus: true }); } }
     if (own || !readOn()) {}
     else if (lvOn(c)) rows.push({ k: "lvread", title: "Today's reading", sub: `${courseL(c)} · a reading at your level` });  // v255 (David): a new reading every day from level 2
     else if (rows.some(r => r.k === "lstory")) {}
@@ -14245,7 +14254,10 @@ function planNow0() {
 }
 function rowState(r) {
   const d = localDay(), x = { ...r, k: r.k };
-  if (r.k === "lesson") { const c = courseNow() || r.c, n = lessonSize(), a = r.c.at || 0, sp = n < 10, b = Math.min(10, a + n);
+  if (r.plus && (r.k === "lesson" || r.k === "lstory")) { const c = courseNow() || r.c, L = r.c.lesson;
+    Object.assign(x, r.k === "lesson" ? { t: `Lesson ${L}`, s: `${courseL(r.c)} · 10 new words · meet, quiz` } : { t: `Lesson ${L} story`, s: `${courseL(r.c)} · only words you've met` });
+    x.done = c.lesson > L || c.level !== r.c.level || (c.lesson === L && courseDid(c, r.k === "lesson" ? "quiz" : "story")); }
+  else if (r.k === "lesson") { const c = courseNow() || r.c, n = lessonSize(), a = r.c.at || 0, sp = n < 10, b = Math.min(10, a + n);
     Object.assign(x, { t: sp ? `Lesson ${r.c.lesson} · words ${a + 1}–${b}` : `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · ${sp ? b - a : 10} new word${sp && b - a === 1 ? "" : "s"} · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") || (sp && partDone(c)) }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
   else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: r.lr ? !!(h && h.finDay === d) || readDayDone(h) : readEnough(h) || !!(h && h.fin) || readDayDone(h) }); }  // v251: a lesson reread ticks when read to the end today
@@ -14270,6 +14282,7 @@ const sameStory = (a, b) => !!a && !!b && (a.sys ? a.sys === b.sys && a.level ==
 // Doing a row
 async function doRow(x, from) {
   if (x.k === "rest") return;  // v261
+  if (x.plus && x.k === "lstory") { const c = courseNow(); if (c && c.lesson < x.c.lesson) { gsay(`Meet Lesson ${x.c.lesson}'s words first.`, { ms: 3500 }); return; } }
   // v150 (David): Resume goes back to exactly where you left: the same card, or the same spot in the same text
   if (todayBack && from !== "lead") {
     const tb = todayBack, h = tb.k === "read" ? textHistory.find(y => y.id === tb.hid) : null;
@@ -14290,6 +14303,14 @@ async function doRow(x, from) {
     return;
   }
   if (x.k === "tones") { tonesScreen(); return; }
+  if (x.plus && (x.k === "lesson" || x.k === "lstory")) { const c = courseNow(); if (!c) return;
+    if (c.lesson < x.c.lesson) {
+      if (!courseDid(c, "quiz") || readOn() && courseStory(c) && !courseDid(c, "story")) { gsay(`Lesson ${c.lesson} and its story come first.`, { ms: 3500 }); return; }
+      if (x.k === "lstory") { gsay(`Meet Lesson ${x.c.lesson}'s words first.`, { ms: 3500 }); return; }
+      const n = await courseLessons(c); if (c.lesson >= n) { gsay("That was the last lesson of this level. Lovely work!", { ms: 4000 }); return; }
+      c.lesson = x.c.lesson; c.at = 0; c.partDay = null; c.day = localDay(); store.set("radical-course", c); }
+    if (x.k === "lesson") { courseWords(); return; }
+    return await courseStoryOpen(courseNow()); }
   if (x.k === "lesson") { courseWords(); return; }
   if (x.k === "lstory") { const ok = await courseStoryOpen(x.c); return ok; }
   if (x.k === "reread") { const h = textHistory.find(y => y.id === x.hid); if (h) openHistory(h); else setTab("readScreen"); return; }
@@ -16206,7 +16227,7 @@ function fsSource(f, day) {
   return order[Math.round(Date.parse(day + "T12:00:00") / DAY) % 10];
 }
 const fsSourceName = s => !s ? "Nothing" : s.startsWith("b:") ? s.slice(2) : s === "texts" ? "My own texts" : s === "picks" ? `${gName()}'s picks` : s === "stories" ? "Starter stories" : s;
-const fsSourceSub = s => !s ? "" : s.startsWith("b:") ? "Binder · next page, then reread" : s === "texts" ? "Where you left off" : s === "picks" ? "Readings she picks for your level" : "Short stories with words you know";
+const fsSourceSub = s => !s ? "" : s.startsWith("b:") ? (bookPages(s.slice(2)).length ? "Binder · next page, then reread" : "Empty for now · add pages in Read") : s === "texts" ? "Where you left off" : s === "picks" ? "Readings she picks for your level" : "Short stories with words you know";
 function fsRowFor(s) {
   const d = localDay();
   if (s && s.startsWith("b:")) {
@@ -16270,6 +16291,22 @@ function fsToggle() {
 }
 const fsInitial = () => { const n = (store.get("radical-first-name", "") || "").trim(); return n ? [...n][0].toUpperCase() : "我"; };
 // ---- the goal and its forecast
+// v262: a binder goal is a percent of the book (Kindle's %, which doesn't change with the font). You tell it where you
+// are now and then; it counts the pages you add in between and learns how much of the book one page is.
+// Marks live on the binder: books.list[name].pct = [{d, p, n}] (day, percent, pages in the binder then).
+function fsPct(name) {
+  const b = (books.list || {})[name], ms = ((b && b.pct) || []).slice().sort((a, x) => a.d < x.d ? -1 : a.d > x.d ? 1 : a.n - x.n), n = bookPages(name).length;
+  if (!ms.length) return { now: 0, per: null, marks: ms, past: [], n, none: true };
+  const a = ms[0], z = ms[ms.length - 1], per = z.n > a.n && z.p > a.p ? (z.p - a.p) / (z.n - a.n) : null;
+  const now = Math.min(z.p >= 100 ? 100 : 99, z.p + (per ? Math.max(0, n - z.n) * per : 0));
+  const past = []; let last = a.p; ms.slice(1).forEach(m => { for (let i = Math.floor(last); i < Math.floor(m.p); i++) past.push(m.d); last = Math.max(last, m.p); });
+  if (per && n > z.n) { const pages = bookPages(name).slice(z.n); let v = z.p; pages.forEach(pg => { const d = localDay(madeOf(pg)), nv = Math.min(99, v + per); for (let i = Math.floor(v); i < Math.floor(nv); i++) past.push(d); v = nv; }); }
+  return { now, per, marks: ms, past, n, start: a.p };
+}
+function fsPctSet(name, p) {
+  const b = (books.list || {})[name]; if (!b) return; const d = localDay(), n = bookPages(name).length;
+  b.pct = (b.pct || []).filter(m => !(m.d === d && m.n === n)); b.pct.push({ d, p: Math.max(0, Math.min(100, p)), n }); b.t = b.t || Date.now(); saveBooks();
+}
 function fsMeasure(g) {
   if (!g || g.k === "none") return null;
   const S = wordStages();
@@ -16280,7 +16317,7 @@ function fsMeasure(g) {
     return { now: have.length, total, unit: "words", name: keyName(L), past };
   }
   if (g.k === "words") return { now: S.familiar.size, total: g.n || 1000, unit: "words you know", name: `${num(g.n || 1000)} words`, past: [...S.familiar.values()] };
-  if (g.k === "binder") { const ps = bookPages(g.book || ""), done = ps.filter(p => p.fin); return { now: done.length, total: g.n || Math.max(ps.length, 10), unit: "pages", name: g.book || "A binder", past: done.map(p => p.finDay || localDay(madeOf(p))).filter(Boolean) }; }
+  if (g.k === "binder") { const P = fsPct(g.book || ""); return { now: Math.floor(P.now), total: 100, unit: "%", pct: true, P, name: g.book || "A binder", past: P.past }; }
   return null;
 }
 // How fast it moves in a week, at these days
@@ -16289,7 +16326,10 @@ function fsRate(f, week) {
   const newWk = days.reduce((a, w) => a + (w.k === "both" || w.k === "cards" ? fsCards(w.m, w.k) * FS_NEW : 0), 0);
   if (g.k === "deck") { const p = (f.decks || {})[g.L] || 0; return newWk * p / tot; }
   if (g.k === "words") return newWk * .8;
-  if (g.k === "binder") { const rs = (f.reads || []).filter(r => r.p > 0), rt = rs.reduce((a, r) => a + r.p, 0) || 1, bp = (rs.find(r => r.s === "b:" + g.book) || {}).p || 0; return days.filter(w => w.m && (w.k === "both" || w.k === "read")).length * bp / rt; }
+  if (g.k === "binder") { const rs = (f.reads || []).filter(r => r.p > 0), rt = rs.reduce((a, r) => a + r.p, 0) || 1, bp = (rs.find(r => r.s === "b:" + g.book) || {}).p || 0, P = fsPct(g.book || "");
+    const pagesWk = days.filter(w => w.m && (w.k === "both" || w.k === "read")).length * bp / rt;
+    if (P.per) return pagesWk * P.per;  // pages a week x how much of the book a page is
+    const a = P.marks[0], z = P.marks[P.marks.length - 1], gap = a && z ? dayGap(a.d, z.d) : 0; return gap >= 7 && z.p > a.p ? (z.p - a.p) / gap * 7 : 0; }
   return newWk;
 }
 function fsFinish(f, week) { const M = fsMeasure(f.goal); if (!M) return null; const left = Math.max(0, M.total - M.now), r = fsRate(f, week); if (!left) return localDay(); if (r <= 0) return ""; return fsDayAdd(localDay(), Math.ceil(left / r * 7)); }
@@ -16306,19 +16346,20 @@ function fsChart(f) {
   const months = []; for (let t = new Date(start + "T12:00:00"); t <= new Date(end + "T12:00:00"); t.setMonth(t.getMonth() + 1, 1)) { const d = localDay(t.getTime() + dayEndAt() * 36e5); if (d >= start) months.push(d); }
   const step = Math.ceil(months.length / 5);
   let s = `<svg class="fschart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Forecast"><g class="fsax">`;
-  s += `<text x="0" y="${yTop + 4}">${num(M.total)}</text><text x="0" y="${y0 + 3}">${num(lo)}</text>`;
+  s += `<text x="0" y="${yTop + 4}">${num(M.total)}${M.pct ? "%" : ""}</text><text x="0" y="${y0 + 3}">${num(lo)}</text>`;
   months.filter((_, i) => i % step === 0).forEach(d => { s += `<text x="${X(d).toFixed(1)}" y="${H - 4}" text-anchor="middle">${new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short" })}</text>`; });
   s += `</g><line class="fsgl" x1="${x0}" y1="${yTop}" x2="${W}" y2="${yTop}"/><line class="fsbase" x1="${x0}" y1="${y0}" x2="${W}" y2="${y0}"/>`;
   if (f.goal.date) { const gx = X(f.goal.date).toFixed(1); s += `<line class="fsdate" x1="${gx}" y1="4" x2="${gx}" y2="${y0 + 4}"/><rect class="fsdtag" x="${Math.min(W - 54, +gx + 4)}" y="${yTop + 22}" width="52" height="17" rx="8.5"/><text class="fsdtt" x="${Math.min(W - 54, +gx + 4) + 26}" y="${yTop + 34}" text-anchor="middle">${esc(fsDate(f.goal.date))}</text>`; }
   s += `<path class="fspast" d="${path}"/>`;
   if (fin) s += `<path class="fsproj" d="M${X(today).toFixed(1)} ${Y(M.now).toFixed(1)} L${X(fin).toFixed(1)} ${Y(M.total).toFixed(1)}"/><circle class="fsdot" cx="${X(fin).toFixed(1)}" cy="${Y(M.total).toFixed(1)}" r="4.5"/>`;
-  s += `<circle class="fsdot" cx="${X(today).toFixed(1)}" cy="${Y(M.now).toFixed(1)}" r="5"/><text class="fstoday" x="${(X(today) - 8).toFixed(1)}" y="${(Y(M.now) < yTop + 20 ? Y(M.now) + 16 : Y(M.now) - 9).toFixed(1)}" text-anchor="end">today · ${num(M.now)}</text></svg>`;
+  s += `<circle class="fsdot" cx="${X(today).toFixed(1)}" cy="${Y(M.now).toFixed(1)}" r="5"/><text class="fstoday" x="${(X(today) - 8).toFixed(1)}" y="${(Y(M.now) < yTop + 20 ? Y(M.now) + 16 : Y(M.now) - 9).toFixed(1)}" text-anchor="end">today · ${num(M.now)}${M.pct ? "%" : ""}</text></svg>`;
   return s;
 }
 function fsVerdict(f, pace) {
   const M = fsMeasure(f.goal), fin = fsFinish(f), gd = f.goal.date;
   if (!M) return "";
   if (M.now >= M.total) return `You've reached it. Time for a new goal.`;
+  if (!fin && f.goal.k === "binder" && !M.P.per) return M.P.none ? `Tell me where you are in the book, and I'll start counting.` : `Add a page or two, then update your %. That tells me how much of the book a page is.`;
   if (!fin) return `Nothing in your week moves this goal yet. Give it a share or some days.`;
   if (!gd) return `At this pace you finish about <b class="fsok">${esc(fsDate(fin, true))}</b>.`;
   const gap = dayGap(gd, fin), wk = n => { const w = Math.round(Math.abs(n) / 7); return w >= 2 ? `${numWord(w, true)} weeks` : w === 1 ? "a week" : `${numWord(Math.abs(n), true)} day${Math.abs(n) === 1 ? "" : "s"}`; };
@@ -16355,19 +16396,24 @@ function paintFs() {
   // Goal
   box.append(lab("Goal"));
   const gc = el("div", "fscard"), G = f.goal = f.goal || { k: "none" };
-  const kinds = el("div", "pills fskinds"); [["deck", "Finish a deck"], ["words", "Know N words"], ["binder", "Read a binder"], ["none", "No goal"]].forEach(([k, n]) => {
-    const b = btn(n, "", () => { G.k = k; if (k === "deck" && !G.L) G.L = Object.keys(f.decks)[0] || curList; if (k === "words" && !G.n) G.n = Math.max(500, Math.ceil((wordStages().familiar.size + 300) / 100) * 100); if (k === "binder" && !G.book) { G.book = Object.keys(books.list || {})[0] || ""; G.n = Math.max(10, bookPages(G.book).length + 5); } if (G.k === "deck" && isLevel(G.L)) loadLevels(levelSys(G.L)).then(paintFs).catch(() => {}); paintFs(); });
+  const kinds = el("div", "pills fskinds"); [["deck", "Finish a deck"], ["words", "Know # words"], ["binder", "Read a binder"], ["none", "No goal"]].forEach(([k, n]) => {
+    const b = btn(n, "", () => { G.k = k; if (k === "deck" && !G.L) G.L = Object.keys(f.decks)[0] || curList; if (k === "words" && !G.n) G.n = Math.max(500, Math.ceil((wordStages().familiar.size + 300) / 100) * 100); if (k === "binder" && !G.book) G.book = Object.keys(books.list || {})[0] || ""; if (G.k === "deck" && isLevel(G.L)) loadLevels(levelSys(G.L)).then(paintFs).catch(() => {}); paintFs(); });
     b.setAttribute("aria-pressed", G.k === k); kinds.append(b); });
   gc.append(kinds);
   const M = fsMeasure(G);
   if (G.k === "deck") { const s = el("select", "fssel"); allLists().filter(x => x[0] !== "all" && !isGroup(x[0])).forEach(([L, n]) => { const o = el("option", "", esc(n)); o.value = L; o.selected = L === G.L; s.append(o); }); s.onchange = () => { G.L = s.value; if (isLevel(G.L)) loadLevels(levelSys(G.L)).then(paintFs).catch(() => {}); paintFs(); }; gc.append(s); }
   if (G.k === "words") { const st = el("div", "fsstep"), dn = btn("−", "", () => { G.n = Math.max(100, (G.n || 1000) - 100); paintFs(); }), up = btn("+", "", () => { G.n = (G.n || 1000) + 100; paintFs(); }); st.append(dn, el("b", "", `${num(G.n || 1000)} words you know`), up); gc.append(st); }
-  if (G.k === "binder") { const bs = Object.keys(books.list || {}); if (!bs.length) gc.append(el("p", "fsnote", "You have no binders yet. Save pages of a book in Read to start one."));
-    else { const s = el("select", "fssel"); bs.forEach(n => { const o = el("option", "", esc(n)); o.value = n; o.selected = n === G.book; s.append(o); }); s.onchange = () => { G.book = s.value; paintFs(); }; const st = el("div", "fsstep"); st.append(btn("−", "", () => { G.n = Math.max(1, (G.n || 10) - 1); paintFs(); }), el("b", "", `${num(G.n || 10)} pages read`), btn("+", "", () => { G.n = (G.n || 10) + 1; paintFs(); })); gc.append(s, st); } }
+  if (G.k === "binder") { const bs = Object.keys(books.list || {}); if (!bs.length) { gc.append(el("p", "fsnote", "No binders yet. Make one under Reading from > ＋ Add > New binder.")); }
+    else { const s = el("select", "fssel"); bs.forEach(n => { const o = el("option", "", esc(n)); o.value = n; o.selected = n === G.book; s.append(o); }); s.onchange = () => { G.book = s.value; paintFs(); }; const P = fsPct(G.book), st = el("label", "fsstep fspages"), ni = el("input"); ni.type = "number"; ni.inputMode = "decimal"; ni.min = 0; ni.max = 100; ni.step = "any"; ni.placeholder = P.none ? "11" : String(Math.floor(P.now));
+      const save = () => { const v = parseFloat(ni.value); if (!isFinite(v)) return; fsPctSet(G.book, v); gsay(`Got it: ${num(Math.round(v * 10) / 10)}%.`, { ms: 2500 }); paintFs(); };
+      ni.onchange = save; ni.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ni.blur(); } };
+      st.append(el("span", "", P.none ? "Where are you in the book?" : "Update"), ni, el("span", "", "%"));
+      const info = P.none ? "Use your Kindle's %. It doesn't change with font size." : [`<b>${num(Math.floor(P.now))}%</b> now`, `started at ${num(P.start)}%`, P.n > P.marks[P.marks.length - 1].n ? `${numWord(P.n - P.marks[P.marks.length - 1].n, true)} page${P.n - P.marks[P.marks.length - 1].n === 1 ? "" : "s"} since your last update` : "", P.per ? `about ${P.per < 1 ? (Math.round(P.per * 10) / 10) : Math.round(P.per)}% a page` : ""].filter(Boolean).join(" · ");
+      gc.append(s, st, el("p", "fsnote", info)); } }
   if (G.k !== "none") {
     const dl = el("label", "fsdl"), di = el("input"); di.type = "date"; di.value = G.date || ""; di.min = fsDayAdd(localDay(), 1); di.onchange = () => { G.date = di.value || ""; paintFs(); };
     dl.append(el("span", "", "By"), di); if (G.date) dl.append(btn("No date", "linkbtn", () => { G.date = ""; paintFs(); })); gc.append(dl);
-    if (M) gc.append(el("p", "fsnow", `<b>${num(M.now)}</b> of ${num(M.total)} ${esc(M.unit)}`));
+    if (M && !M.pct) gc.append(el("p", "fsnow", `<b>${num(M.now)}</b> of ${num(M.total)} ${esc(M.unit)}`));
   }
   box.append(gc);
   // Forecast
@@ -16424,31 +16470,66 @@ function fsDeckSub(L) { const ws = myWords.filter(w => inList(w, L)), n = ws.len
 var FS_COLORS = ["#7FD3B6", "#7EA2F2", "#E7C46F", "#B79CF2", "#E07A5F", "#9BD36B"];
 function fsMix(items, set, none) {
   const card = el("div", "fscard fsmix"); if (!items.length) { card.append(el("p", "fsnote", esc(none))); return card; }
-  const tot = items.reduce((a, x) => a + x.p, 0) || 1, bar = el("div", "fsbar");
-  items.forEach((x, i) => { const s = el("span"); s.style.width = (x.p / tot * 100) + "%"; s.style.background = FS_COLORS[i % FS_COLORS.length]; bar.append(s); });
+  const tot = items.reduce((a, x) => a + x.p, 0) || 1, bar = el("div", "fsbar"), segs = [], pcts = [];
+  // v262: whole-number shares that always add to 100; ± step by 1 and speed up while held
+  const pcs = items.map(x => Math.round(x.p / tot * 100)); pcs[pcs.length - 1] += 100 - pcs.reduce((a, v) => a + v, 0);
+  items.forEach((x, i) => { const s = el("span"); s.style.width = pcs[i] + "%"; s.style.background = FS_COLORS[i % FS_COLORS.length]; bar.append(s); segs.push(s); });
   card.append(bar);
+  const show = () => items.forEach((x, i) => { segs[i].style.width = pcs[i] + "%"; pcts[i].textContent = pcs[i] + "%"; });
+  const step = (i, d) => {
+    if (items.length < 2) return false;
+    const nv = Math.max(0, Math.min(100, pcs[i] + d)); if (nv === pcs[i]) return false;
+    const rest = 100 - nv, oth = items.map((_, j) => j).filter(j => j !== i), ot = oth.reduce((a, j) => a + pcs[j], 0);
+    const raw = oth.map(j => ot ? rest * pcs[j] / ot : rest / oth.length), fl = raw.map(Math.floor);
+    let left = rest - fl.reduce((a, v) => a + v, 0);
+    raw.map((v, k) => [v - fl[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0) { fl[k]++; left--; } });
+    oth.forEach((j, k) => { pcs[j] = fl[k]; }); pcs[i] = nv;
+    items.forEach((x, j) => set(x.id, pcs[j])); show(); return true;
+  };
+  const done = () => { items.forEach((x, j) => { if (!pcs[j]) set(x.id, null); }); paintFs(); };
+  const hold = (b, i, d) => {
+    let t = 0, n = 0, used = false;
+    const stop = () => { if (!t) return; clearTimeout(t); t = 0; done(); };
+    const tick = () => { n++; if (!step(i, d)) { stop(); return; } t = setTimeout(tick, n < 4 ? 260 : n < 12 ? 120 : n < 30 ? 60 : 30); };
+    b.addEventListener("pointerdown", e => { e.preventDefault(); used = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} if (!step(i, d)) return; n = 0; t = setTimeout(tick, 450); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(k => b.addEventListener(k, () => { if (t) stop(); else if (used) done(); used = false; }));
+    b.onclick = () => { if (used) return; if (step(i, d)) done(); };  // keyboard
+    b.oncontextmenu = e => e.preventDefault();
+  };
   items.forEach((x, i) => {
-    const r = el("div", "fssrc"), pc = Math.round(x.p / tot * 100);
-    r.innerHTML = `<i class="fsdot2" style="background:${FS_COLORS[i % FS_COLORS.length]}"></i><span class="fsnm"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span><b class="fspc">${pc}%</b>`;
-    const st = el("span", "fsst"), mv = d => { const others = items.filter(y => y !== x); if (!others.length) return; const nv = Math.max(0, Math.min(100, pc + d)); const rest = 100 - nv, ot = others.reduce((a, y) => a + y.p, 0) || others.length;
-      set(x.id, nv); others.forEach(y => set(y.id, Math.round(rest * (y.p || 1) / ot))); if (nv === 0) set(x.id, null); paintFs(); };
-    st.append(btn("−", "", () => items.length > 1 ? mv(-10) : null), btn("+", "", () => mv(10)));
+    const r = el("div", "fssrc");
+    r.innerHTML = `<i class="fsdot2" style="background:${FS_COLORS[i % FS_COLORS.length]}"></i><span class="fsnm"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span><b class="fspc">${pcs[i]}%</b>`;
+    pcts.push(r.querySelector(".fspc"));
+    const st = el("span", "fsst"), mi = btn("−", ""), pl = btn("+", ""); mi.setAttribute("aria-label", "Less"); pl.setAttribute("aria-label", "More");
+    hold(mi, i, -1); hold(pl, i, 1); st.append(mi, pl);
     const rm = btn("✕", "fsrm", () => { set(x.id, null); paintFs(); }); rm.setAttribute("aria-label", "Remove");
     r.append(st, rm); card.append(r);
   });
   return card;
 }
+const fsEven = rs => rs.length ? rs.reduce((a, r) => a + r.p, 0) / rs.length : 100;  // v262: a new source gets an even share
 function fsAddSheet(kind) {
   const f = openFreestyle.d, sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove();
   const head = el("div", "sheethead"); head.append(el("h3", "", kind === "deck" ? "Add a deck" : "Add reading"), btn("✕", "iconbtn", close)); card.append(head);
   const add = (id, name, sub) => { const b = el("button", "bk", `<span class="bt"><b>${esc(name)}</b><small>${esc(sub)}</small></span><i class="bc">＋</i>`); b.type = "button";
-    b.onclick = () => { if (kind === "deck") { const n = Object.keys(f.decks).length; f.decks[id] = n ? Math.round(100 / (n + 1)) : 100; } else { f.reads = f.reads || []; f.reads.push({ s: id, p: f.reads.length ? Math.round(100 / (f.reads.length + 1)) : 100 }); } close(); paintFs(); }; card.append(b); };
+    b.onclick = () => { if (kind === "deck") { const v = Object.values(f.decks); f.decks[id] = v.length ? v.reduce((a, x) => a + x, 0) / v.length : 100; } else { f.reads = f.reads || []; f.reads.push({ s: id, p: fsEven(f.reads) }); } close(); paintFs(); }; card.append(b); };
   if (kind === "deck") {
     const have = new Set(Object.keys(f.decks || {})); allLists().filter(([L]) => L !== "all" && !isGroup(L) && !have.has(L)).forEach(([L, n]) => add(L, n, fsDeckSub(L)));
     levelSystems().forEach(sys => LEVEL_N.forEach(n => { const L = LEVELS[sys].name(n); if (!have.has(L) && !allLists().some(x => x[0] === L)) add(L, L, "A level deck"); }));
   } else {
     const have = new Set((f.reads || []).map(r => r.s));
     Object.keys(books.list || {}).filter(n => !have.has("b:" + n)).forEach(n => add("b:" + n, n, "Binder · next page, then reread"));
+    const nb = el("button", "bk fsnewb", `<span class="bt"><b>New binder</b><small>Name it now, add pages later</small></span><i class="bc">＋</i>`); nb.type = "button";
+    nb.onclick = () => {
+      const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 40; inp.placeholder = "Binder name"; inp.autocomplete = "off";
+      const go = () => { const v = inp.value.trim(); if (!v) return; if (!books.list[v]) books.list[v] = { pages: 0, cast: [], story: "", upto: 0, t: Date.now() };
+        books.last = v; saveBooks(); paintBookChip();
+        if (!have.has("b:" + v)) { f.reads = f.reads || []; f.reads.push({ s: "b:" + v, p: fsEven(f.reads) }); }
+        close(); paintFs(); };
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+      const r = el("div", "row fsnbrow"); r.append(inp, btn("Add", "btn", go)); nb.replaceWith(r); inp.focus();
+    };
+    card.append(nb);
     ["texts", "picks", "stories"].filter(s => !have.has(s)).forEach(s => add(s, fsSourceName(s), fsSourceSub(s)));
   }
   if (card.childElementCount === 1) card.append(el("p", "fsnote", "Everything is in your plan already."));
@@ -16486,10 +16567,10 @@ function fsGoalLine() {
   const f = fsGet(), M = fsMeasure(f.goal), row = el("button", "fsgoal"); row.type = "button"; row.onclick = openFreestyle;
   if (!M) { row.innerHTML = `<span><b>Freestyle</b><small>No goal set</small></span><em>Plan ›</em>`; return row; }
   const fin = fsFinish(f), gd = f.goal.date, ok = fin && (!gd || fin <= gd);
-  row.innerHTML = `<span><b>${esc(M.name)}${gd ? ` by ${esc(fsDate(gd))}` : ""}</b><small>${num(M.now)} of ${num(M.total)} ${esc(M.unit)}${fin ? ` · <i class="${ok ? "fsok" : "fswarn"}">${gd ? (ok ? "on track" : `about ${esc(fsDate(fin))}`) : `done about ${esc(fsDate(fin))}`}</i>` : ""}</small></span><em>Plan ›</em>`;
+  row.innerHTML = `<span><b>${esc(M.name)}${gd ? ` by ${esc(fsDate(gd))}` : ""}</b><small>${M.pct ? `${num(M.now)}% through` : `${num(M.now)} of ${num(M.total)} ${esc(M.unit)}`}${fin ? ` · <i class="${ok ? "fsok" : "fswarn"}">${gd ? (ok ? "on track" : `about ${esc(fsDate(fin))}`) : `done about ${esc(fsDate(fin))}`}</i>` : ""}</small></span><em>Plan ›</em>`;
   return row;
 }
-async function courseFinish(c, paceK) { const tot = await courseLessons(c), per = Math.min(10, DAY_PACES[paceK].lesson) / 10, left = Math.max(0, tot - c.lesson + 1 - (c.at || 0) / 10); return { tot, day: fsDayAdd(localDay(), Math.ceil(left / per)) }; }
+async function courseFinish(c, paceK) { const tot = await courseLessons(c), per = DAY_PACES[paceK].lesson / 10, left = Math.max(0, tot - c.lesson + 1 - (c.at || 0) / 10); return { tot, day: fsDayAdd(localDay(), Math.ceil(left / per)) }; }
 function courseGoalLine(c) {
   const row = el("button", "fsgoal"); row.type = "button"; row.innerHTML = `<span><b>${esc(courseL(c))} · Lesson ${c.lesson}</b><small>&nbsp;</small></span><em>Forecast ›</em>`;
   courseFinish(c, paceKey()).then(r => { row.querySelector("small").innerHTML = `Lesson ${c.lesson} of ${num(r.tot)} · done about <i class="fsok">${esc(fsDate(r.day, true))}</i>`; }).catch(() => {});
@@ -16510,7 +16591,7 @@ function paintFsPrac() {
   if (!setupDone()) return;
   if (fsOn()) {
     const f = fsGet(), M = fsMeasure(f.goal), c = el("div", "fsprac");
-    c.innerHTML = `<div class="fsph"><span class="fsseal big">${esc(fsInitial())}</span><span><b>Freestyle</b><small>${M ? `${esc(M.name)}${f.goal.date ? ` by ${esc(fsDate(f.goal.date))}` : ""}` : "Your own plan"}</small></span></div>${M ? `<div class="fspbar"><u style="width:${Math.min(100, M.now / Math.max(1, M.total) * 100)}%"></u></div><div class="fspn"><span>${num(M.now)} ${esc(M.unit)}</span><span>${num(M.total)}</span></div>` : ""}`;
+    c.innerHTML = `<div class="fsph"><span class="fsseal big">${esc(fsInitial())}</span><span><b>Freestyle</b><small>${M ? `${esc(M.name)}${f.goal.date ? ` by ${esc(fsDate(f.goal.date))}` : ""}` : "Your own plan"}</small></span></div>${M ? `<div class="fspbar"><u style="width:${Math.min(100, M.now / Math.max(1, M.total) * 100)}%"></u></div><div class="fspn"><span>${num(M.now)}${M.pct ? "%" : " " + esc(M.unit)}</span><span>${num(M.total)}${M.pct ? "%" : ""}</span></div>` : ""}`;
     c.querySelector(".fsph").append(btn("Edit plan", "fsedit", openFreestyle)); box.append(c);
   } else {
     const b = el("button", "fsprac slim", `<span class="fsseal">${esc(fsInitial())}</span><span><b>Freestyle</b><small>Plan your own study: goal, week, decks</small></span><em>›</em>`); b.type = "button"; b.onclick = openFreestyle; box.append(b);
