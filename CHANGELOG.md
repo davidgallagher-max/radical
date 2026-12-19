@@ -2,6 +2,11 @@
 
 
 
+## v262
+
+- The daily list crosses off a reading once the day's reading goal is met and you read any of that text today. Before, a level reading wanted its own words even after she said the goal was met.
+- Stop here 🔖 on a list reading crosses it off.
+
 ## v261
 
 - Freestyle: your own study plan, planned by you. The daily list has a toggle at the top: her plan | Freestyle. Switching after part of today's list is done waits until tomorrow, so today's list never changes under you.
