@@ -10405,7 +10405,7 @@ function writeFront(w) {
     pad.append(ink); brushLayer(pad, size, () => d.r[current]);
     // v127: Grid and Strokes here too. Writing over the Strokes shape still rates as usual, but never counts toward
     // Write Mastered (stats.guided). v128: only strokes drawn while Strokes is on count; a peek costs nothing.
-    const guides = padGuides(pad, () => writer, v => { if (trace) { if (!v && !tourCard.on) toMemory(); return; }  // v260 (David): on the trace, Strokes off = draw from memory
+    const guides = padGuides(pad, () => writer, v => { if (trace) { if (!v && !tourCard.on) { if (phase === "trace" && (current > 0 || idx > 0)) { trace = false; setBar(true); say("Keep going from memory."); } else toMemory(); } return; }  // v266 (David: "turning off strokes mid way deletes my strokes"): strokes already drawn stay; the rest is from memory (the traced part keeps it off Mastered)  // v260 (David): on the trace, Strokes off = draw from memory
       if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides);
     if (trace) { pad.classList.remove("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = phase === "watch" || tourCard.on; x.setAttribute("aria-checked", "true"); }); }  // tracing: the outline is the point; v260: Strokes shows (on) while you trace
     const traced = () => { if (!pad.classList.contains("noguide")) stats.guided = true; };
