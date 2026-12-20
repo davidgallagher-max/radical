@@ -159,6 +159,7 @@ html[data-theme=light]{--hd-today:#9A6B12;--hd-read:#1E7A60;--hd-prac:#B23A22;--
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .padguides{margin-top:8px}
 .padwrap>.padguides.incorner{position:absolute;top:6px;left:6px;margin:0;z-index:3;gap:4px;flex-wrap:nowrap}
+.padwrap.toolsup>.padguides.incorner{top:-38px;left:0;align-items:center}.padguides .padhint{position:static}
 .padguides.incorner .switch.small{font-size:.8rem;padding:3px 8px 3px 4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;gap:5px;min-height:0}
 .padguides.incorner .switch.small .track{transform:scale(.78);margin:-3px -3px}
 .wkeyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin-top:6px}
@@ -10373,7 +10374,7 @@ function writeFront(w) {
     const ch = chars[idx], d = cache[ch], my = ++gen;  // v253: a character skipped with I know this character stops its old trace demo
     slotEls.forEach((x, i) => x.classList.toggle("now", i === idx));
     if (!d || typeof HanziWriter === "undefined") { fill(idx++); nextChar(); return; }  // nothing to write (no stroke data)
-    padHost.innerHTML = ""; keyL.replaceChildren(); hinted = new Set(); current = 0; firstHere = 0; showing = false;
+    padHost.innerHTML = ""; padHost.style.marginTop = "40px"; keyL.replaceChildren();  // v266 (David: "crowded"): room above the pad for Grid / Strokes / Hint, measured before sizing it hinted = new Set(); current = 0; firstHere = 0; showing = false;
     // Measure the bar at its tallest (with the Next character button), then show the slim writing bar.
     setBar(false, true); const bar1 = $("revBar").getBoundingClientRect().height; setBar(true); const barH = Math.max(bar1, $("revBar").getBoundingClientRect().height);
     $("reviewScreen").scrollTop = 0;
@@ -10381,8 +10382,7 @@ function writeFront(w) {
     const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - 76 - (ccl ? ccl.offsetHeight + 10 : 0);  // 76: the key + boxes row, the coach line and a margin (v260: Grid/Strokes sit in the pad's corner)
     // v170 (David: her box sat over the card's top): in a tour the pad leaves room for her box at the bottom
     const size = Math.max(150, Math.min(ccl ? 400 : 440, box.clientWidth || innerWidth - 32, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
-    padHost.style.marginTop = cardTools.querySelector(".padreplay") || trace ? "30px" : "";  // v260: clear of the corner tools (bin, ↻ Replay)
-    const { wrap, pad, hint } = padHolder(padHost, size); curWrap = wrap;
+    const { wrap, pad, hint } = padHolder(padHost, size); curWrap = wrap; wrap.classList.add("toolsup");  // v266: Grid, Strokes and Hint sit above the pad
     // v228 (David: "click her face and she shrinks and the writing flashcard grows"): her face closes her line, the pad takes the room
     padHost._grow = () => { if (!writer || !wrap.isConnected) return;
       const r2 = innerHeight - barH - tabH - padHost.getBoundingClientRect().top - 76, s2 = Math.max(150, Math.min(440, box.clientWidth || innerWidth - 32, Math.floor(r2)));
@@ -10406,7 +10406,7 @@ function writeFront(w) {
     // v127: Grid and Strokes here too. Writing over the Strokes shape still rates as usual, but never counts toward
     // Write Mastered (stats.guided). v128: only strokes drawn while Strokes is on count; a peek costs nothing.
     const guides = padGuides(pad, () => writer, v => { if (trace) { if (!v && !tourCard.on) { if (phase === "trace" && (current > 0 || idx > 0)) { trace = false; setBar(true); say("Keep going from memory."); } else toMemory(); } return; }  // v266 (David: "turning off strokes mid way deletes my strokes"): strokes already drawn stay; the rest is from memory (the traced part keeps it off Mastered)  // v260 (David): on the trace, Strokes off = draw from memory
-      if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides);
+      if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides); guides.append(hint);  // v266: Hint joins the row, clear of the bin and ↻ on the right
     if (trace) { pad.classList.remove("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = phase === "watch" || tourCard.on; x.setAttribute("aria-checked", "true"); }); }  // tracing: the outline is the point; v260: Strokes shows (on) while you trace
     const traced = () => { if (!pad.classList.contains("noguide")) stats.guided = true; };
     const total = d.s.length; stats.strokes += total;
