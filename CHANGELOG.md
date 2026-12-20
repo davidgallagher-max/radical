@@ -2,7 +2,7 @@
 
 
 
-## v264
+## v265
 
 - Words in a flash card sentence act like Read: a slow second tap closes the pick, a quick double tap opens the word, and coming back from the word page leaves nothing picked.
 
