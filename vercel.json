@@ -28,6 +28,10 @@
       "dest": "/upslope/radical-privacy.html"
     },
     {
+      "src": "/get/?",
+      "dest": "/upslope/get.html"
+    },
+    {
       "src": "/(.*)",
       "has": [
         {
