@@ -4124,12 +4124,12 @@ function back() {
   if (!stack.length) return;
   const leaving = stack.pop();
   // v260 (David): back to the reading with the word let go and her box closed, at the same spot
-  const letGo = leaving === "wordScreen" && !stack.length && tab === "readScreen" && picked && picked.line && picked.line.closest("#reader");
+  const letGo = leaving === "wordScreen" && picked && picked.line && picked.line.isConnected;  // v264: card sentences too
   if (leaving === "wordScreen") onLeaveWord();
   if (leaving === "reviewScreen") { curHow = null; contOk = true; catPicked = false; updateCounts(); }
   if (leaving === "settingsScreen") { $("settingsScreen").classList.remove("fromsetup"); $("setBack").textContent = "Back"; saveSettings(); $("settingsScreen").querySelectorAll("details.setsec").forEach(d => d.open = false); if (setupScreen.back) { const f = setupScreen.back; setupScreen.back = null; setTimeout(f, 0); } }  // Settings opens folded next time; v138: back to setup's last screen
   showOnly(stack.length ? stack[stack.length - 1] : tab);
-  if (letGo) { const sc = $("readScreen").scrollTop; try { unpick(); } catch (e) {} $("readScreen").scrollTop = sc; }
+  if (letGo) { const scr = $(stack.length ? stack[stack.length - 1] : tab), sc = scr ? scr.scrollTop : 0; try { unpick(); } catch (e) {} if (scr) scr.scrollTop = sc; }
   if (!stack.length) endSession();
   if (!stack.length && tab === "wordsScreen") renderWords();
 }
@@ -4426,7 +4426,7 @@ function readerTap(group, tok, lineText, cell) {
   }
   if (picked && picked.line === line && i >= picked.a && i <= picked.b) {
     // v260 (David): in Read a second tap closes her box (Open › is in it); a quick double tap still goes straight to the word
-    if (line.closest("#reader") && Date.now() - (readerTap.at || 0) > 350) { unpick(); return; }
+    if (Date.now() - (readerTap.at || 0) > 350) { unpick(); return; }  // v264: card sentences too
     picked.open(); return; }
   const gc = [...group.querySelectorAll(".cell")];
   readerTap.at = Date.now();
