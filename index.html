@@ -2109,7 +2109,7 @@ button.fsprac.slim{display:flex;align-items:center;gap:10px;width:100%;text-alig
         <button type="button" class="sizebtn" id="sizeBtn" aria-expanded="false" aria-controls="sizePop" aria-label="Text size"><i lang="zh">字</i><b lang="zh">字</b></button>
       </div>
       <div class="sizepop" id="speedPop" hidden>
-        <span class="sizerow"><i lang="zh" aria-hidden="true">慢</i><input type="range" id="speedIn" min="0.35" max="1.2" step="0.05" aria-label="Reading speed"><b lang="zh" aria-hidden="true">快</b></span>
+        <span class="sizerow"><i lang="zh" aria-hidden="true">慢</i><input type="range" id="speedIn" min="0.3" max="0.8" step="0.05" aria-label="Reading speed"><b lang="zh" aria-hidden="true">快</b></span>
       </div>
       <div class="sizepop" id="sizePop" hidden>
         <span class="sizerow"><i lang="zh" aria-hidden="true">字</i><input type="range" id="sizeIn" min="26" max="64" step="2" value="38" aria-label="Text size"><b lang="zh" aria-hidden="true">字</b></span>
@@ -2423,7 +2423,7 @@ button.fsprac.slim{display:flex;align-items:center;gap:10px;width:100%;text-alig
     </div></details>
     <details class="setsec"><summary><b>Speech</b><span class="sum" data-sum="speech"></span></summary>
     <div class="panel">
-      <div class="rate"><span>Slower</span><input type="range" id="rate" min="0.35" max="1.2" step="0.05"><span>Faster</span></div>
+      <div class="rate"><span>Slower</span><input type="range" id="rate" min="0.3" max="0.8" step="0.05"><span>Faster</span></div>
       <div id="paceHost"></div>
       <div class="row voices"><button type="button" class="btn ghost small" id="voiceTW">▶ Taiwan voice</button><button type="button" class="btn ghost small" id="voiceCN">▶ Mainland voice</button></div>
       <p class="note" id="voiceName"></p>
@@ -4648,7 +4648,7 @@ function miniReader(text, mark, en, opts = {}) {
   const say = el("button", "saybtn sm minisay", SPK); say.type = "button"; say.setAttribute("aria-label", "Read the sentence aloud");
   say.onclick = e => { e.stopPropagation(); saySentence(said()); };
   const dial = el("div", "minidial"); dial.hidden = true;
-  dial.innerHTML = `<span class="sizerow"><i lang="zh" aria-hidden="true">慢</i><input type="range" min="0.5" max="1.3" step="0.05" aria-label="Reading speed"><b lang="zh" aria-hidden="true">快</b></span>`;
+  dial.innerHTML = `<span class="sizerow"><i lang="zh" aria-hidden="true">慢</i><input type="range" min="0.3" max="0.8" step="0.05" aria-label="Reading speed"><b lang="zh" aria-hidden="true">快</b></span>`;
   const sp = dial.querySelector("input");
   say._onSay = on => { dial.hidden = !on; if (on) sp.value = rate; };
   sp.onchange = () => { setRate(sp.value); if (!say.classList.contains("saying")) return; saySentence(said()); setTimeout(() => { if (voiceBusy()) markSaying(say); }, 80); };
@@ -4940,7 +4940,9 @@ document.addEventListener("click", e => { if (!$("sizePop").hidden && !e.target.
 // Reading speed: the same setting as Settings → Speech speed. Dragging changes it; letting go restarts the sentence.
 // v90: Listen starts slower (0.65, was 0.85) and the slider goes down to 0.35; a speed saved before moves down the same share, once
 if (!store.get("radical-rate-v90", false)) { if (store.get("radical-rate", null) != null) { rate = Math.max(.35, Math.round(rate * .65 / .85 * 100) / 100); store.set("radical-rate", rate); } store.set("radical-rate-v90", true); }
-const setRate = v => { rate = +v; store.set("radical-rate", rate); if ($("rate")) $("rate").value = rate; if ($("speedIn")) $("speedIn").value = rate; };
+// v266: speed range 0.3 to 0.8 (default .65 = 100%, top about 125%); a saved rate past the top comes down to it.
+if (rate > .8) { rate = .8; store.set("radical-rate", rate); }
+const setRate = v => { rate = Math.min(.8, Math.max(.3, +v)); store.set("radical-rate", rate); if ($("rate")) $("rate").value = rate; if ($("speedIn")) $("speedIn").value = rate; };
 $("speedIn").addEventListener("input", e => setRate(e.target.value));
 $("speedIn").addEventListener("change", () => { if (readAloud.restart) readAloud.restart(); });
 // (The speed slider stays while Listen plays; it goes away when Listen stops.)
