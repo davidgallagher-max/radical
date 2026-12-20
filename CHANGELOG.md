@@ -2,6 +2,17 @@
 
 
 
+## v266
+
+- Speech speed sliders (Read, Settings and card sentences) run from about 45% to 125% of normal speed. A saved speed above that comes down to 125%.
+- Lesson quiz: her line from the last word never stays on the next one, and she no longer counts questions or right answers. Under More she stays open through the quiz and says the next word. Under Less she closes.
+- Her box grows and shrinks smoothly when her line changes, instead of jumping.
+- An app update never reloads the page during a lesson, so a quiz keeps your place.
+- Her card feedback no longer ends with a Chinese example sentence.
+- Turning Strokes off partway through a trace keeps the strokes you drew. You finish the character from memory.
+- Write cards: Grid, Strokes and Hint sit in a row above the pad, off the character.
+- Daily list: the strike line crosses every line of a two-line title.
+
 ## v265
 
 - Words in a flash card sentence act like Read: a slow second tap closes the pick, a quick double tap opens the word, and coming back from the word page leaves nothing picked.
