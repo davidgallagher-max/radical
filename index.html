@@ -2598,7 +2598,7 @@ window.addEventListener("pagehide", () => { if (!reloading) savePlace(false); })
 function takeLive() {
   const v = localStorage.getItem("radical-live-v"), num = x => parseInt(String(x || "").slice(1), 10) || 0;
   if (!v || num(v) <= num(APP_VERSION) || v === localStorage.getItem("radical-live-bad") || document.hidden) return;
-  const a = document.activeElement, busy = !$("reviewScreen").hidden || document.querySelector(".sheet") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (window.speechSynthesis && speechSynthesis.speaking) || reading;
+  const a = document.activeElement, busy = !$("reviewScreen").hidden || !$("pathScreen").hidden || document.querySelector(".lead") || document.querySelector(".sheet") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (window.speechSynthesis && speechSynthesis.speaking) || reading;
   if (!busy) reloadKeep();
 }
 // v109: a newer page waits until you've been away (a minute or more), never while you're reading; the reload keeps
@@ -10774,7 +10774,8 @@ function untuck(b) { b.hidden = false; b.classList.remove("tucked"); paintDock()
 function cardSay(w, how, suggest, fb, ex) {
   const py = pyWordHTML(patternPy(wPinyin(w))), mean = esc(String(wMeaning(w) || "").split(/[;；]/)[0].trim()), zh = `<span lang="zh">${esc(conv(w.word))}</span>`;
   const exz = ex && ex.example && [...ex.example].length <= 16 ? conv(ex.example).trim() : "";
-  const sent = exz ? ` Think <span lang="zh">${esc(exz)}</span>${/[。！？!?.…」』）\)]$/.test(exz) ? "" : "."}` : "";  // no stray ". ." after a sentence that already ends
+  // v266 (David: "too small to read", doesn't help with a missed tone, and the card's own example sits behind her): no sentence in her line
+  const sent = "" && exz ? ` Think <span lang="zh">${esc(exz)}</span>${/[。！？!?.…」』）\)]$/.test(exz) ? "" : "."}` : "";  // no stray ". ." after a sentence that already ends
   if (how === "teach") return "";
   // v152: no line twice in a run; once a kind runs dry she gives the run's real numbers instead
   // v224 (David: "card 19 done, 9 right" with 10 traced): only graded cards count, never traces
@@ -11826,7 +11827,12 @@ async function pathQuiz(id, C) {
     if (!q.length) { setFaceNews(null); C.done(); return; }
     const it = q[0], e = it.e, word = conv(e.w), card = $("pathCard"), py = e.p[ri];
     // v216 (David: after Next she still talked about the last word): a new word closes the last word's news
-    { const was = partSaid, wl = lastNews; setFaceNews(null); partSaid = ""; lastNews = ""; document.querySelectorAll(".gsays").forEach(b => { if (b._done && !b._gone && !b._modal && !b._lock && (b._key === "quiznews" || (was && b.textContent.includes(was)) || (wl && b.textContent.includes(wl)))) b._done(true); }); }
+    { const was = partSaid, wl = lastNews; setFaceNews(null); partSaid = ""; lastNews = "";
+      // v266 (David: "she closes with each new card, even though I want her on More"): under More her open box stays and says the next word instead of closing (no jump); under Less it closes
+      const stale = b => b._done && !b._gone && !b._modal && !b._lock && (b._key === "quiznews" || b._key === "intro" || b._quiz || (was && b.textContent.includes(was)) || (wl && b.textContent.includes(wl)));
+      const keep = gfbMore() && (done > 0 || R) && sayNow && stale(sayNow) && sayNow.isConnected ? sayNow : null;
+      if (keep) { const nl = gLine("quiznext", { word: conv(q[0].e.w) }), sy = keep.querySelector(".gsay"); if (sy) { if (keep._unfade) keep._unfade(); keep._stay = true; keep._quiz = true; gType(sy, esc(nl)); keep._html = esc(nl); } }
+      document.querySelectorAll(".gsays").forEach(b => { if (b !== keep && stale(b)) b._done(true); }); }  // v266: the result line was typed into her open intro bubble and stayed on the next word
     // v152 (David: sat on 10/10 for ten questions): the missed ones get their own count once the first pass ends
     if (it.again && !R) { R = q.length; gsay(esc(gLine(R === 1 ? "quizswitch1" : "quizswitch", { n: numWord(R, true) })), { ms: 4000, list: false }); }
     $("pathTitle").innerHTML = R ? `${id} · Quiz <span class="note">Retry ${R - q.length + 1} of ${R}</span>` : `${id} · Quiz <span class="note">${Math.min(done + 1, es.length)}/${es.length}</span>`;
@@ -11853,14 +11859,14 @@ async function pathQuiz(id, C) {
         q.shift(); if (miss && !it.again) q.push({ e, again: true }); if (!it.again) { done++; if (!miss) right++; }
         // v152: each answer is news; a face tap tells you where you stand (she stays tucked otherwise)
         const n = es.length, left = n - done, v = { i: num(done), n: num(n), r: num(right), left: num(left) };
-        const news = !it.again && left === 0 && !miss ? "" : it.again ? (q.length ? `${num(R - q.length)} of ${num(R)} done.` : "")
-          : miss ? gFresh("quizmiss", v) : left === 1 ? gLine("quizlast") : left === 2 ? gLine("quiztwo", v) : done * 2 === n ? gLine("quizhalf", v)
-          : (gFresh("quizdata", v) + (done === 1 && q.some(x => x.again) ? " " + gLine("quizretry") : ""));
+        // v266 (David, v260 rule: she never counts questions or right answers): no "1 of 10 done" / "N right so far"
+        const news = it.again || (left === 0 && !miss) ? "" : miss ? gFresh("quizmiss", v) : left === 1 ? gLine("quizlast")
+          : (done === 1 && q.some(x => x.again) ? gLine("quizretry") : "");
         // v157 (David: "Now the sound." stayed up after both parts): the word's result leads her line, and it replaces the part-1 line wherever it shows
         const res = it.again ? "" : gLine(miss ? "quizres_miss" : "quizres_ok", { word, py });
         const line = [res, news].filter(Boolean).join(" "); lastNews = line ? line.slice(0, 30) : "";
         setFaceNews(line ? () => esc(line) : null); if (line && sayNow && !sayNow._gone && sayNow._unfade) { sayNow._unfade(); sayNow._stay = true; }
-        if (line) document.querySelectorAll(".gsay").forEach(sy => { if (sy.offsetParent && ((partSaid && sy.textContent.includes(partSaid)) || (sayNow && !sayNow._gone && sayNow._key === "quiznews" && sayNow.contains(sy)))) gType(sy, esc(line)); });  // v196: also while the part line is still typing
+        if (line) document.querySelectorAll(".gsay").forEach(sy => { if (sy.offsetParent && ((partSaid && sy.textContent.includes(partSaid)) || (sayNow && !sayNow._gone && sayNow._key === "quiznews" && sayNow.contains(sy)))) { const hb = sy.closest(".gsays"); if (hb) hb._quiz = true; gType(sy, esc(line)); } });  // v196: also while the part line is still typing
         if (line && (!sayNow || sayNow._gone)) gsay(esc(line), { key: "quiznews", stay: true, list: false });  // v180 (David: "she could fit, she shouldn't collapse"): quiz news stays until the next news or a face tap  // v155 (David): a word finished is news: she says it even when tucked
         $("pathBar").replaceChildren(btn(q.length ? "Next ›" : "Done", "btn wide", show));
       });
@@ -12337,7 +12343,9 @@ const gCalm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)"
 function gType(node, html, then) {
   if (!node) return; const bub = node.closest(".gbub") || node;
   clearTimeout(node._gt);
-  const show = () => { node.style.minHeight = ""; node.innerHTML = html; inkify(node);
+  // v266 (David: her box "jumps around to its final location" in the quiz): the box grows or shrinks to the new line's height smoothly
+  const show = () => { const h0 = node.offsetHeight; node.style.minHeight = ""; node.innerHTML = html; inkify(node);
+    if (!gCalm() && node.animate && h0) { const h1 = node.offsetHeight; if (Math.abs(h1 - h0) > 2) node.animate([{ height: h0 + "px", overflow: "hidden" }, { height: h1 + "px", overflow: "hidden" }], { duration: 260, easing: "cubic-bezier(.2,.7,.3,1)" }); }
     if (!gCalm()) { node.classList.remove("gin2"); void node.offsetWidth; node.classList.add("gin2"); bub.classList.remove("gnew"); void bub.offsetWidth; bub.classList.add("gnew"); }
     if (then) then(); };
   if (gCalm()) return show();
@@ -13000,7 +13008,7 @@ const LINES = {
       quizretry: ["Missed ones come back once, so you'll see them again."],
       quizhalf: ["Halfway there! {r} right so far."],
       quiztwo: ["Two left. {r} right so far."],
-      quizlast: ["Last one!"],
+      quizlast: ["Last one!"], quiznext: ["Next up: {word}.", "Here's the next one: {word}."],
       quizmiss: ["加油! That one comes back before the end.", "加油! You'll see that one again before we finish."],
       quizswitch: ["Now the ones you missed. Just {n}."],
       quizswitch1: ["Now the one you missed. Just one."],
@@ -13049,7 +13057,7 @@ const LINES = {
       quizretry: ["Missed ones come back once, so you'll see them again."],
       quizhalf: ["Halfway. {r} right so far."],
       quiztwo: ["Two to go. {r} right so far."],
-      quizlast: ["This is the last one."],
+      quizlast: ["This is the last one."], quiznext: ["Next: {word}."],
       quizmiss: ["加油. That one comes back before the end.", "加油. You'll see it again before we finish."],
       quizswitch: ["Now the ones you missed. Only {n}."],
       quizswitch1: ["Now the one you missed. Only one."],
@@ -13098,7 +13106,7 @@ const LINES = {
       quizretry: ["Missed ones come back once. Sneaky, I know."],
       quizhalf: ["Halfway! {r} right so far."],
       quiztwo: ["Two left. {r} right so far."],
-      quizlast: ["Last one! Make it count."],
+      quizlast: ["Last one! Make it count."], quiznext: ["Next: {word}. Go."],
       quizmiss: ["加油! That one's coming back before the end.", "加油! You'll get another shot at it."],
       quizswitch: ["Now the ones you missed. Just {n}. You've got this."],
       quizswitch1: ["Now the one you missed. Just the one."],
@@ -13147,7 +13155,7 @@ const LINES = {
       quizretry: ["Missed ones come back once, so you'll see them again!"],
       quizhalf: ["Halfway there! {r} right!"],
       quiztwo: ["Two left! {r} right so far!"],
-      quizlast: ["Last one! Finish strong!"],
+      quizlast: ["Last one! Finish strong!"], quiznext: ["Next up: {word}!"],
       quizmiss: ["加油! That one comes back before the end!", "加油! You'll get it next time around!"],
       quizswitch: ["Now the ones you missed! Just {n}!"],
       quizswitch1: ["Now the one you missed! Just one!"],
@@ -16891,7 +16899,7 @@ let faceNews = null;
 function setFaceNews(fn) {
   faceNews = fn ? { scr: sayScr(), fn } : null;
   // v154 (David: "Word 2 of 10: 你." stayed up on word 3): an open face bubble on this screen retypes with the new news
-  if (fn && sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && !["facelesson", "rwalk", "tourend"].includes(sayNow._key) && sayNow._scr === faceNews.scr) { const l = fn(), sy = sayNow.querySelector(".gsay"); if (l && sy) { if (sayNow._unfade) { sayNow._unfade(); if (!sayNow._stay) sayNow._t1 = setTimeout(sayNow._fade, 5000); } gType(sy, l); sayNow._html = l; noteSaid(l); } }
+  if (fn && sayNow && !sayNow._gone && !sayNow._modal && !sayNow._lock && !["facelesson", "rwalk", "tourend"].includes(sayNow._key) && sayNow._scr === faceNews.scr) { const l = fn(), sy = sayNow.querySelector(".gsay"); if (l && sy) { if (sayNow._unfade) { sayNow._unfade(); if (!sayNow._stay) sayNow._t1 = setTimeout(sayNow._fade, 5000); } gType(sy, l); sayNow._html = l; sayNow._quiz = true; noteSaid(l); } }  // v266: _quiz = it now carries news, so the quiz closes it on the next word
 }
 // v152 (David): on a sub-page, her chip goes back to where you came from ("‹ Back to your story" from a word page)
 function backChip() {
