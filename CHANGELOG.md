@@ -2,6 +2,14 @@
 
 
 
+## v264
+
+- Freestyle takes up to three goals, say finishing a book, knowing more words and finishing TOCFL 3. Each goal has its own card, chart and finish date, and a Remove link. One Pace row sits under them; each pace shows when your last goal lands.
+- Read a binder goal: the binder list ends with "＋ New binder…", so you can name a new binder right there. It joins your reading too.
+- Binder goals come in two kinds. "Finish it" asks how far through you are (any % you can see, like a Kindle's). "Add pages" is for binders with no end, like class notes: set a number of new pages (± 5) and it counts pages added from then on. A new, empty binder starts on Add pages.
+- The daily list's goal line shows the first goal plus "+N more goals"; the Practice card shows a bar for each goal.
+- Forecast charts always show at least two weeks back, so "today" is never cut off.
+
 ## v263
 
 - Freestyle planner: the − / + on deck and reading shares move by 1% and speed up the longer you hold, so 50/50 (or any split) is easy. A newly added deck or reading starts with an even share.
