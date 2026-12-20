@@ -4,6 +4,10 @@
 
 ## v264
 
+- Words in a flash card sentence act like Read: a slow second tap closes the pick, a quick double tap opens the word, and coming back from the word page leaves nothing picked.
+
+## v264
+
 - Freestyle takes up to three goals, say finishing a book, knowing more words and finishing TOCFL 3. Each goal has its own card, chart and finish date, and a Remove link. One Pace row sits under them; each pace shows when your last goal lands.
 - Read a binder goal: the binder list ends with "＋ New binder…", so you can name a new binder right there. It joins your reading too.
 - Binder goals come in two kinds. "Finish it" asks how far through you are (any % you can see, like a Kindle's). "Add pages" is for binders with no end, like class notes: set a number of new pages (± 5) and it counts pages added from then on. A new, empty binder starts on Add pages.
