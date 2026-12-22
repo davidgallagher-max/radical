@@ -2,6 +2,17 @@
 
 
 
+## v267
+
+- Write cards: the pad runs edge to edge. The character boxes sit on the word's line, and the bin and ▶ Replay (was ↻) join Grid, Strokes and Hint in one row, so long meanings have room.
+- Write cards play the word 1 second after each character's pad shows.
+- Words you've never studied get a short lesson before their cards: meet them, a quick quiz, then the cards. Skip to cards is there too.
+- Listen skips English in a Chinese text, such as a teacher's definitions. Names like iPhone are still read.
+- Pinyin in brackets comes out of PDFs that store tone marks oddly (a mark after its vowel, a dotless i, hidden characters).
+- A document on your list counts all its pages, so a short vocabulary page no longer shows Reading done after three lines.
+- Binders hold files: her list gives the next file you haven't read (re-read when all are read), "Add a file" only for an empty binder, and a PDF added with a binder picked joins it.
+- Stop here keeps you on the page: the bookmark ribbon shows, she says where it is, tap a word to move it, Done goes on to Place saved.
+
 ## v266
 
 - Speech speed sliders (Read, Settings and card sentences) run from about 45% to 125% of normal speed. A saved speed above that comes down to 125%.
