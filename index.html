@@ -14183,9 +14183,13 @@ function readRows() {
   } else if (nx && nx.day < d) {
     rows.push(nx.row || { k: "next", pick: nx.pick, label: nx.label }); store.set("radical-next-read", null);
   } else if (r && r.book && books.list[r.book] && !books.list[r.book].ended) {
-    const h = textHistory.find(x => x.id === r.hid) || bookPages(r.book).slice(-1)[0];
-    if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read page ${h.bn}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
-    rows.push({ k: "addpage", book: r.book, n: (books.list[r.book].pages || 0) + 1 });
+    // v267 (David: "The reading is read the next page in the binder... Add page is just silly"): the next unread page;
+    // with every page read, re-read the last one; Add page only when the binder is empty
+    const ps = bookPages(r.book), nx = ps.find(p => !p.fin && p.id !== r.hid && (p.bn || 0) > ((textHistory.find(x => x.id === r.hid) || {}).bn || 0)) || ps.find(p => !p.fin);
+    const h = textHistory.find(x => x.id === r.hid) || ps.slice(-1)[0];
+    if (nx) rows.push({ k: "read", hid: nx.id, title: `${r.book}, page ${nx.bn || 1}`, sub: "Next page in your binder" });
+    else if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read page ${h.bn}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
+    else rows.push({ k: "addpage", book: r.book, n: (books.list[r.book].pages || 0) + 1 });
   } else if (r && r.story && storyCache) {
     const h = textHistory.find(x => x.id === r.hid);
     if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read ${h.title || histName(h)}`, sub: dayWordOf(r.day) });
