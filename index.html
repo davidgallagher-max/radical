@@ -9847,9 +9847,37 @@ async function openReview(mode = "today", count = "all", again) {
   if (!payOk("cards")) return;
   curHow = revHow; if (!again) noListen = false;
   lastSet = { mode, count }; stampUsed(); rq = buildQueue(mode, count, curHow); if (mode === "today") { lockToday(rq); listenFirst(rq); } drecNote.at = Date.now(); rDone = 0; revHist = []; rScore = newScore(); scoreShown = null;
-  if (!again) { go("reviewScreen"); } else $("reviewScreen").scrollTop = 0;
-  await ensure(rq.map(w => w.word + conv(w.word)).join(""));
-  showFront();
+  const run = async () => {
+    if (!again) { go("reviewScreen"); } else $("reviewScreen").scrollTop = 0;
+    await ensure(rq.map(w => w.word + conv(w.word)).join(""));
+    showFront();
+  };
+  if (again) return run();
+  lessonFirst(rq, run);
+}
+// v267 (David: "for the first incident of any card on a flash card, give me a lesson... anything that aids in repetition"):
+// words never studied and never met get a lesson (meet, then the quiz) before the cards; up to 10 at a time
+const freshWord = w => w && !w._tour && !w.kana && !w.srs && !w.wsrs && !w.lsrs && !w.met && !w.skip;
+async function lessonFirst(ws, run) {
+  const fresh = [...new Set(ws.filter(freshWord))].slice(0, 10);
+  if (!fresh.length) return run();
+  const entry = w => ({ w: w.word, p: [wPinyin(w), wPinyin(w)], m: wMeaning(w) || w.meaning || "", ex: [], deck: w.set || "" });
+  const es = fresh.map(entry).filter(e => e.p[0] && e.m);
+  if (!es.length) return run();
+  const id = es.length === 1 ? "New word" : "New words";
+  const o = leadScreen("lessonlead firstlesson");
+  o.querySelector(".leadtop").replaceChildren(btn("‹ Back", "linkbtn", () => o._close()));
+  o.append(el("h2", "leadh", id), gSpeech(guide().key, esc(`${num(es.length)} word${es.length === 1 ? "" : "s"} you haven't studied yet. Let's meet ${es.length === 1 ? "it" : "them"} and do a quick quiz, then the cards.`)));
+  const card = el("div", "rlcard"); card.append(el("p", "lwordrow", es.map(e => `<b lang="zh">${esc(e.w)}</b>`).join(" · ")));
+  const toCards = () => { setFaceNews(null); if (stack[stack.length - 1] === "pathScreen") history.back(); setTimeout(run, 120); };
+  card.append(btn("Meet the words", "btn wide rlstart", () => {
+    o._close();
+    let near = es.concat(myWords.filter(w => w && !fresh.includes(w) && !w.kana && w.word && wMeaning(w) && wPinyin(w)).slice(-40).map(entry));
+    const meet = () => pathMeet(id, { es, title: id, done: () => pathQuiz(id, { es, near, title: id, done: toCards }) });
+    if (near.length >= 8) meet(); else loadStarter().then(() => { near = near.concat([...new Set(starterMap.values())].slice(0, 60)); }).catch(() => {}).finally(meet);
+  }));
+  card.append(btn("Skip to cards", "linkbtn lessonskip", () => { o._close(); run(); }));
+  o.append(card); inkify(o);
 }
 // The big characters: one row for up to four (each tile sized to fit the width), wrapping only from five on.
 // Touch and hold a character to see it full size.
@@ -10373,6 +10401,8 @@ function writeFront(w) {
   const nextChar = () => {
     if (!box.isConnected || revSide) return;
     if (idx >= chars.length) { setBar(false, false); return; }
+    // v267 (David: "when they're writing the character, it should be playing the sound"): the word plays 1s after each character's pad shows
+    { const at = idx, cur = w; clearTimeout(writeFront._say); writeFront._say = setTimeout(() => { if (box.isConnected && !revSide && rq[0] === cur && idx === at) try { sayPaced(conv(cur.word)); } catch (e) {} }, 1000); }
     const ch = chars[idx], d = cache[ch], my = ++gen;  // v253: a character skipped with I know this character stops its old trace demo
     slotEls.forEach((x, i) => x.classList.toggle("now", i === idx));
     if (!d || typeof HanziWriter === "undefined") { fill(idx++); nextChar(); return; }  // nothing to write (no stroke data)
@@ -11767,7 +11797,7 @@ function lessonWords(es) {
     if (!w) { w = { word, pinyin: e.p[starterRI()], meaning: e.m, added: localDay(), set: e.deck }; myWords.push(w); added++; }
     return w;
   });
-  const decks = [...new Set(es.map(e => e.deck))];
+  const decks = [...new Set(es.map(e => e.deck))].filter(L => L && isLevel(L));
   if (decks.some(L => !levelsOn().includes(L))) setLevels([...new Set([...levelsOn(), ...decks])]);
   if (added) saveWords();
   return ws;
