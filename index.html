@@ -5111,7 +5111,7 @@ function setText0(text, keepDoc, kind = "typed", title = "", fromHist) {
   let bk = null;
   if (!fromHist && !title && ["typed", "photo", "file"].includes(kind) && bookNow()) {
     const b = books.list[bookNow()], was = textHistory.find(x => !x.doc && x.text === text && x.book === bookNow()), dup = !was && sameAs(bookNow(), { text });
-    if (dup) gsay(`That's already page ${dup.bn} of ${esc(bookNow())}!`, { ms: 3500 });  // v109: a copy isn't added again
+    if (dup) gsay(`That's already file ${dup.bn} of ${esc(bookNow())}!`, { ms: 3500 });  // v109: a copy isn't added again
     else { bk = { book: bookNow(), bn: was ? was.bn : (b.pages = (b.pages || 0) + 1) }; b.t = Date.now(); saveBooks(); }
   }
   $("src").value = text; const id = record({ kind, text, ...(title ? { title } : {}), ...(name ? { name } : {}), ...(bk || {}) }); store.set("radical-text", text); $("addPanel").open = false;
@@ -5287,7 +5287,7 @@ function fileMany(hs, name) {
   });
   saveHistory(); scheduleSync(); paintTextHead(); if (!$("historyScreen").hidden) renderHistory();
   olds.forEach(n => { if (n !== name) { bookNumber(n); bookRedo(n); } });
-  if (skipped.length) gsay(skipped.length === 1 ? `That one's already page ${skipped[0]}!` : `${skipped.length} of those were already in it.`, { ms: 3500 });
+  if (skipped.length) gsay(skipped.length === 1 ? `That one's already file ${skipped[0]}!` : `${skipped.length} of those were already in it.`, { ms: 3500 });
   if (name && books.list[name]) { bookNumber(name); if (bookPages(name).some(p => p.fresh)) bookSort(name); }
 }
 // v254 (David: his teacher's 8-page PDF in a binder showed 0 pages): a document filed in a binder is one of its
@@ -5381,13 +5381,13 @@ function storySheet(h) {  // v108: a page, or a binder's name (from History)
     });
     foot.replaceChildren();
     const fresh = ps.filter(p => p.fresh).length;
-    if (fresh) foot.append(btn(`Sort ${fresh} new page${fresh === 1 ? "" : "s"}`, "btn outl small", () => { sheet.remove(); bookSort(name); }));
+    if (fresh) foot.append(btn(`Sort ${fresh} new file${fresh === 1 ? "" : "s"}`, "btn outl small", () => { sheet.remove(); bookSort(name); }));
     else if (b.hand && (b.ai || []).length) foot.append(btn("Back to AI order", "btn outl small", () => {
       const all = bookPages(name), ord = b.ai.map(id => all.find(p => p.id === id)).filter(Boolean).concat(all.filter(p => !b.ai.includes(p.id)));
       ord.forEach((p, n) => p.bn = n + 1); b.hand = false; moved = true; saveBooks(); saveHistory(); scheduleSync(); paint(); }));
   };
   paint();
-  card.append(el("h4", "", "Pages"), list, foot);
+  card.append(el("h4", "", "Files"), list, foot);
   card.append(btn("Close", "btn ghost", close));
   sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); }; document.body.append(sheet);
 }
@@ -13895,6 +13895,8 @@ Object.assign(LINES.classic, {
 // ---- reading: what you read last (the plan's reading line follows it; a course only when you pick one)
 // radical-reading {hid, kind, book, bn, title, story: {sys, level, lesson} | {deck, i}, day}
 const readNow = () => store.get("radical-reading", null);
+// v267 (David: "Shouldn't be page in binder. Should be file in binder"): a binder entry is a file; its own name, else "File N"
+const fileName = h => h.name || h.en || (h.doc && h.title) || `File ${h.bn || 1}`;
 function noteReading(h) {
   if (!h || h.kind === "list") return;
   const r = readNow(), d = localDay(), st = storyOf(h);
@@ -14187,8 +14189,8 @@ function readRows() {
     // with every page read, re-read the last one; Add page only when the binder is empty
     const ps = bookPages(r.book), nx = ps.find(p => !p.fin && p.id !== r.hid && (p.bn || 0) > ((textHistory.find(x => x.id === r.hid) || {}).bn || 0)) || ps.find(p => !p.fin);
     const h = textHistory.find(x => x.id === r.hid) || ps.slice(-1)[0];
-    if (nx) rows.push({ k: "read", hid: nx.id, title: `${r.book}, page ${nx.bn || 1}`, sub: "Next page in your binder" });
-    else if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read page ${h.bn}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
+    if (nx) rows.push({ k: "read", hid: nx.id, title: fileName(nx), sub: `${r.book} · next file in your binder` });
+    else if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read ${fileName(h).replace(/^File /, "file ")}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
     else rows.push({ k: "addpage", book: r.book, n: (books.list[r.book].pages || 0) + 1 });
   } else if (r && r.story && storyCache) {
     const h = textHistory.find(x => x.id === r.hid);
@@ -14340,7 +14342,7 @@ function rowState(r) {
     Object.assign(x, { t: sp ? `Lesson ${r.c.lesson} · words ${a + 1}–${b}` : `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · ${sp ? b - a : 10} new word${sp && b - a === 1 ? "" : "s"} · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") || (sp && partDone(c)) }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
   else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: r.lr ? !!(h && h.finDay === d) || readDayDone(h) : readEnough(h) || !!(h && h.fin) || readDayDone(h) }); }  // v251: a lesson reread ticks when read to the end today
-  else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n);  /* v267 (David: "It is absolutely in that binder"): the row asks for page n, so any page n or later ticks it, whenever the file was first added */ Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
+  else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n);  /* v267 (David: "It is absolutely in that binder"): the row asks for page n, so any page n or later ticks it, whenever the file was first added */ Object.assign(x, { t: "Add a file", s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
   else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) || readDayDone(h) }); }
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) || ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() }); }  // v249: 100 words read today = the reading row is done, as the header says
@@ -15641,7 +15643,7 @@ function readPlanWalk() {
 async function readLead(x) {
   let h = x.hid ? textHistory.find(y => y.id === x.hid) : null, text = "", title = x.k === "more" && !h ? "" : x.title || x.t || "", en = x.en || "", sc = null;
   if (h) { text = textOf(h); title = histName(h); }
-  if (x.k === "addpage") { title = `Page ${x.n} of ${x.book}`; en = "Add your next page"; }  // v232
+  if (x.k === "addpage") { title = `Add a file to ${x.book}`; en = "Paste it, take a photo, or pick a file"; }  // v232
   try {
     if (x.k === "story") { const ss = (await loadStories()).stories || [], y = ss[x.i]; if (y) { text = conv(y.text); title = conv(y.t); en = y.en || en; } }
     if (x.k === "lvread") { const y = await lvChoose(x); if (y) { text = y.text; title = y.title; en = y.en || en; } }
@@ -15657,7 +15659,7 @@ async function readLead(x) {
   const wLeft = Math.max(0, readGoal() - ((store.get("radical-days", {})[localDay()] || {}).w || 0)), runs = readOn() && wLeft > 0 && words > wLeft + (h ? readToday(h.id) : 0);
   o.append(el("h2", "leadh", runs ? "Start a new reading" : "Today's reading"), gSpeech(guide().key, esc(book ? gLine("readlead_b", { n: bn, book }) : gLine("readlead", { min: niceMin(min || 5) }))));
   const card = el("div", "rlcard");
-  card.append(el("span", "eyebrow", book ? `${esc(book)} · page ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "lstory" ? `${esc(courseL(x.c))} · your next step` : x.k === "lvread" ? `${esc(courseL(courseNow() || {}))} · a reading at your level` : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
+  card.append(el("span", "eyebrow", book ? `${esc(book)} · file ${bn}` : x.k === "pick" ? "Wikipedia" : x.k === "lstory" ? `${esc(courseL(x.c))} · your next step` : x.k === "lvread" ? `${esc(courseL(courseNow() || {}))} · a reading at your level` : x.k === "story" || x.k === "lvstory" ? "A story at your level" : x.k === "read" || x.k === "more" && h ? "Where you left off" : `${conv(guide().zh)}'s pick`),
     el("h2", "rltitle", `<span lang="zh">${esc(title)}</span>${en ? `<small>${esc(en)}</small>` : ""}`));
   if (b && b.story) card.append(el("p", "rlstory", `<b>Story so far:</b> ${esc(String(b.story).split(/(?<=[.!?])\s/)[0].slice(0, 180))}`));
   if (text) card.append(el("p", "rlprev", esc([...text.replace(/\s+/g, "")].slice(0, 40).join("") + "…")));
@@ -15669,7 +15671,7 @@ async function readLead(x) {
   }
   const go1 = btn(x.k === "addpage" ? "Add the page" : "Start reading", "btn wide rlstart", async () => { o._close(); await start(); });
   card.append(go1); o.append(card);
-  if (book && bn > 1) { const prev = bookPages(book).find(p => p.bn === bn - 1); if (prev) o.append(btn(`Reread page ${bn - 1} first`, "btn outl wide", () => { o._close(); openHistory(prev); readStarted(prev); })); }
+  if (book && bn > 1) { const prev = bookPages(book).find(p => p.bn === bn - 1); if (prev) o.append(btn(`Reread file ${bn - 1} first`, "btn outl wide", () => { o._close(); openHistory(prev); readStarted(prev); })); }
   o.append(el("span", "eyebrow rlor", "Or read something else"));
   const list = el("div", "rlalts");
   alts.forEach(a => { const r = el("button", "suopt"); r.type = "button"; r.innerHTML = `<span class="suzh" lang="zh">${a.zh}</span><span class="sut"><b>${esc(a.t)}</b><small>${esc(a.sub)}</small></span><i class="suck">›</i>`; r.onclick = async () => { o._close(); await a.go(); }; list.append(r); });
@@ -15730,8 +15732,8 @@ function endCard0(kind, next) {
   if (b && b.ended && newest) return cue(esc(`The end of ${h.book}.`), [["Not the end after all", () => { delete b.ended; saveBooks(); planChanged(true); render(); }]]);
   const cr = courseNow();
   if (isLessonStory(h, cr)) return cue(esc(cr.sys === "starter" || +cr.level < 2 ? gLine("lessonend") : "Lesson story done! Your reading is next on my list."), [[dlChip(), () => { h.fin = true; h.finDay = localDay(); saveHistory(); if (!lessonStoryCheck(h)) planChanged(); openToday(); }]]);  // v151 (David): no next-lesson story here
-  const line = esc(b ? `End of page ${h.bn}.` : "The end!") + (newest ? " Is that the whole book?" : "");
-  if (newest) return cue(line, [["Yes, I finished it!", () => bookDone(h)], [`＋ Add page ${h.bn + 1}`, () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }], ["I'm done for now", () => readDone(true)]]);
+  const line = esc(b ? `End of file ${h.bn}.` : "The end!") + (newest ? " Is that the whole binder?" : "");
+  if (newest) return cue(line, [["Yes, I finished it!", () => bookDone(h)], ["＋ Add a file", () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }], ["I'm done for now", () => readDone(true)]]);
   // v156 (David: "Next: 去買東西" mid-plan, unreadable for a beginner): no next story here, like flash cards never offer the next set
   return cue(line, [["I'm done", () => imDone()]]);
 }
@@ -15998,13 +16000,13 @@ function roundItems0(n) {
     // v190: keep the text round 二 started with, so its items stay put after you finish it
     let th = todayText(); { const k = store.get("radical-round-text", null), d = localDay(), sig = x => (textOf(x) || "").slice(0, 80), same = x => x.id === k.hid || sig(x) === k.sig;  // reopening records it again under a new id
       if (th) { if (!k || k.day !== d) store.set("radical-round-text", { day: d, hid: th.id, sig: sig(th) }); else th = textHistory.find(same) || th; } else if (k && k.day === d) th = textHistory.find(same) || null; }
-    if (th) items.push({ id: "review", zh: "讀", t: "Review today's reading", s: esc(histName(th) + (th.bn ? ` · page ${th.bn}` : "")), hid: th.id, two: false /* v204 (David): Read the next story is its own row now */, nx: th.book ? "Next page ›" : storyOf(th) && nextStory(storyOf(th)) ? "Next story ›" : "New text ›" });
+    if (th) items.push({ id: "review", zh: "讀", t: "Review today's reading", s: esc(histName(th) + (th.bn ? ` · file ${th.bn}` : "")), hid: th.id, two: false /* v204 (David): Read the next story is its own row now */, nx: th.book ? "Next page ›" : storyOf(th) && nextStory(storyOf(th)) ? "Next story ›" : "New text ›" });
     else { const row = (readRows() || []).find(x => READ_ROWS.includes(x.k)); items.push({ id: "review", zh: "讀", t: "A little reading", s: esc(row ? (row.title || row.label || "My pick for you") : "My pick for you"), row: row || null }); }
     // v190 (David: "round 2 should have both"): reread today's text, then read the next one
     // v223 (full run: a lesson story's "next" was the next, unlearned lesson's story, which wouldn't even open signed out):
     // after a lesson story, the next story is a ready level story, or none (round 三 brings the next lesson)
     if (th && th.lesson) { const st = nextStarterStory(); if (st) items.push({ id: "next", zh: "新", t: "Read the next story", s: esc(conv(st.t)), row: { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `Starter ${st.deck} story` } }); }
-    else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next page" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
+    else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next file" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
     // v226 (David: "If somebody has not chosen listen, why would they show up at all?"): skill rounds only for skills in their focus
     if (lesItem) { items.push({ id: "more10", zh: "十", t: "Review today's flash cards", s: "10 cards" }, lesItem); return items; }
     if (today.length >= 3 && goal.includes("listen")) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
@@ -16306,15 +16308,15 @@ function fsSource(f, day) {
   return order[Math.round(Date.parse(day + "T12:00:00") / DAY) % 10];
 }
 const fsSourceName = s => !s ? "Nothing" : s.startsWith("b:") ? s.slice(2) : s === "texts" ? "My own texts" : s === "picks" ? `${gName()}'s picks` : s === "stories" ? "Starter stories" : s;
-const fsSourceSub = s => !s ? "" : s.startsWith("b:") ? (bookPages(s.slice(2)).length ? "Binder · next page, then reread" : "Empty for now · add pages in Read") : s === "texts" ? "Where you left off" : s === "picks" ? "Readings she picks for your level" : "Short stories with words you know";
+const fsSourceSub = s => !s ? "" : s.startsWith("b:") ? (bookPages(s.slice(2)).length ? "Binder · next file, then reread" : "Empty for now · add files in Read") : s === "texts" ? "Where you left off" : s === "picks" ? "Readings she picks for your level" : "Short stories with words you know";
 function fsRowFor(s) {
   const d = localDay();
   if (s && s.startsWith("b:")) {
     const name = s.slice(2), b = books.list[name]; if (!b) return null;
     const ps = bookPages(name), nx = ps.find(p => !p.fin);
-    if (nx) return { k: "read", hid: nx.id, title: `${name}, page ${nx.bn || 1}`, sub: "Your binder · next page" };
+    if (nx) return { k: "read", hid: nx.id, title: fileName(nx), sub: `${name} · next file in your binder` };
     const last = ps[ps.length - 1];
-    return last ? { k: "reread", hid: last.id, title: `Re-read page ${last.bn || 1}`, sub: name } : { k: "addpage", book: name, n: 1 };
+    return last ? { k: "reread", hid: last.id, title: `Re-read ${fileName(last).replace(/^File /, "file ")}`, sub: name } : { k: "addpage", book: name, n: 1 };
   }
   if (s === "texts") { const h = textHistory.find(y => !y.fin && !y.book && y.kind !== "story" && y.kind !== "list" && (y.text || y.doc)); return h ? { k: "read", hid: h.id, title: `Keep reading ${histName(h)}`, sub: "Your own text" } : fsRowFor("picks"); }
   if (s === "stories") { const st = nextStarterStory(); return st ? { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `${st.en ? st.en + " · " : ""}Starter ${st.deck} story` } : fsRowFor("picks"); }
@@ -16408,7 +16410,7 @@ function fsMeasure(g) {
   }
   if (g.k === "words") return { now: S.familiar.size, total: g.n || 1000, unit: "words you know", name: `${num(g.n || 1000)} words`, past: [...S.familiar.values()] };
   if (g.k === "binder" && g.by === "pages") { const ps = bookPages(g.book || ""), base = Math.min(g.base || 0, ps.length), add = ps.slice(base);
-    return { now: add.length, total: g.n || 20, unit: "pages added", name: `${g.book || "A binder"}: ${num(g.n || 20)} pages`, past: add.map(pg => localDay(madeOf(pg))), pages: true }; }
+    return { now: add.length, total: g.n || 20, unit: "files added", name: `${g.book || "A binder"}: ${num(g.n || 20)} files`, past: add.map(pg => localDay(madeOf(pg))), pages: true }; }
   if (g.k === "binder") { const P = fsPct(g.book || ""); return { now: Math.floor(P.now), total: 100, unit: "%", pct: true, P, name: g.book || "A binder", past: P.past }; }
   return null;
 }
@@ -16519,11 +16521,11 @@ function paintFs() {
         const s = el("select", "fssel"); bs.forEach(n => { const o = el("option", "", esc(n)); o.value = n; o.selected = n === G.book; s.append(o); });
         const on = el("option", "", "＋ New binder…"); on.value = "__new"; s.append(on);
         s.onchange = () => { if (s.value === "__new") { fsNameBox(s, named, "Name it: class notes, a book…"); return; } setBook(G, s.value); paintFs(); };
-        const by = el("div", "seg2 fsby2"); [["pct", "Finish it"], ["pages", "Add pages"]].forEach(([k, n]) => { const b = btn(n, "", () => { G.by = k; if (k === "pages") { G.base = bookPages(G.book).length; G.n = G.n || 20; } paintFs(); }); b.setAttribute("aria-pressed", (G.by || "pct") === k); by.append(b); });
+        const by = el("div", "seg2 fsby2"); [["pct", "Finish it"], ["pages", "Add files"]].forEach(([k, n]) => { const b = btn(n, "", () => { G.by = k; if (k === "pages") { G.base = bookPages(G.book).length; G.n = G.n || 20; } paintFs(); }); b.setAttribute("aria-pressed", (G.by || "pct") === k); by.append(b); });
         gc.append(s, by);
         if (G.by === "pages") {
           const st = el("div", "fsstep"), dn = btn("−", "", () => { G.n = Math.max(1, (G.n || 20) - 5); paintFs(); }), up = btn("+", "", () => { G.n = (G.n || 20) + 5; paintFs(); });
-          st.append(dn, el("b", "", `${num(G.n || 20)} new pages`), up);
+          st.append(dn, el("b", "", `${num(G.n || 20)} new files`), up);
           gc.append(st, el("p", "fsnote", "For binders with no end, like class notes. Counts pages you add from now on."));
         } else {
           const P = fsPct(G.book), st = el("label", "fsstep fspages"), ni = el("input"); ni.type = "number"; ni.inputMode = "decimal"; ni.min = 0; ni.max = 100; ni.step = "any"; ni.placeholder = P.none ? "0" : String(Math.floor(P.now));
@@ -16731,7 +16733,7 @@ function planTitle() { const c = courseNow(); if (c && c.on) return courseName(c
 function bigLabel(x) {
   if (x.k === "cards") return x.sess ? "Resume flash cards" : x.of ? (x.n ? `Finish your last ${numWord(x.of - x.n, true)} word${x.of - x.n === 1 ? "" : "s"}` : "Start your flash cards") : x.t;
   if (x.k === "lesson") return `Start lesson ${x.c.lesson}`;
-  if (x.k === "addpage") return `Add page ${x.n}`;
+  if (x.k === "addpage") return "Add a file";
   return x.t;
 }
 function todayLine(p, rs) {
@@ -17073,7 +17075,7 @@ function plansSheet() {
   const head = el("div", "sheethead"); head.append(el("h3", "", `${gName()}'s plan`), btn("✕", "iconbtn", close)); card.append(head);
   const row = (zh, cls, em, title, sub, on, fn) => { const b = el("button", "bk" + (on ? " on" : "")); b.type = "button"; b.innerHTML = `<i class="bi ${cls}" lang="zh">${zh}</i><span class="bt"><em>${em}</em><b>${esc(title)}</b><small>${esc(sub)}</small></span><i class="bc">${on ? "✓" : ""}</i>`; b.onclick = fn; card.append(b); };
   const own = !(c && c.on);
-  const rr = readRows().find(x => x.title || x.label), sub = r && r.book ? `${r.book} · page ${r.bn}` : r && r.title ? r.title : rr ? (rr.title || rr.label) : "Your cards and your reading";
+  const rr = readRows().find(x => x.title || x.label), sub = r && r.book ? `${r.book} · file ${r.bn}` : r && r.title ? r.title : rr ? (rr.title || rr.label) : "Your cards and your reading";
   // v152: her current plan ticked on top; Change her plan (course/level); I'll pick my own (your cards and reading list, no lessons)
   const mine = () => row("書", "bkb", "Your own", "I'll pick my own", `${gName()} keeps your cards and reading list. No lessons.`, own, () => { if (c) { c.on = false; store.set("radical-course", c); } store.set("radical-own-plan", 1); planChanged(true); close(); });
   const crs = () => row("課", "crs", "Course", `${courseL(c)}`, `Lesson ${c.lesson}`, !own, () => { c.on = true; try { if (planNow().items.some(x => x.done)) c.fresh = localDay(); } catch (e) {} store.set("radical-course", c); store.set("radical-own-plan", null); planChanged(true); close(); });
@@ -17102,8 +17104,8 @@ function courseSheet() {
 function bookEndRow(h) {
   const b = books.list[h.book], row = el("div", "bookend");
   if (b.ended) { row.append(el("p", "note", `The end of ${esc(h.book)}.`), btn("Not the end after all", "linkbtn", () => { delete b.ended; saveBooks(); planChanged(true); render(); })); return row; }
-  row.append(el("p", "note", `${esc(h.book)} · page ${h.bn} · your last page so far`),
-    btn(`＋ Add page ${h.bn + 1}`, "btn outl wide", () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }),
+  row.append(el("p", "note", `${esc(h.book)} · file ${h.bn} · your newest file`),
+    btn("＋ Add a file", "btn outl wide", () => { books.last = h.book; saveBooks(); paintBookChip(); newText(); }),
     btn("✓ That was the last page", "btn ghost wide", () => { b.ended = Date.now(); saveBooks(); store.set("radical-today-read", null); render(); if (guideOn()) bookEndSheet(h.book); }));
   return row;
 }
