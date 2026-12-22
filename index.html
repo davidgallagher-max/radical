@@ -5132,7 +5132,11 @@ function histDocPage() {
   h.doc.i = doc.i; doc.pages.forEach((p, k) => { if (p != null && h.doc.pages[k] == null) h.doc.pages[k] = p; });
   clearTimeout(histTimer); histTimer = setTimeout(saveHistory, 800);
 }
-function recordDoc(kind) { if (!doc) return; const name = takeName(); $("addPanel").open = false;  /* v230: the box folds after adding (David) */ doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); showDocBar(); const hd = textHistory.find(x => x.id === doc._hid); if (hd && kind !== "wiki") noteOpened(hd); }  // v235 (David): a file you add becomes today's reading on her list
+function recordDoc(kind) { if (!doc) return; const name = takeName(); $("addPanel").open = false;  /* v230: the box folds after adding (David) */ doc._hid = record({ kind, title: doc.title, doc, ...(name ? { name } : {}) }); paintTextHead(); showDocBar(); const hd = textHistory.find(x => x.id === doc._hid); if (hd && kind !== "wiki") noteOpened(hd);
+  // v267 (David: "I added the page. Why does it still want me to do that?"): a PDF or file added with a binder picked
+  // (Add page N on her list picks it) becomes that binder's next page, like pasted text does
+  if (hd && kind !== "wiki" && bookNow() && hd.book !== bookNow() && books.list[bookNow()]) { const name = bookNow(); if (hd.book) delete hd.bn;
+    hd.book = name; hd.bn = bookPages(name).reduce((m, x) => x === hd ? m : Math.max(m, x.bn || 0), 0) + 1; hd.filed = Date.now(); bookNumber(name); saveHistory(); paintTextHead(); showDocBar(); planChanged(); } }  // v235 (David): a file you add becomes today's reading on her list
 // v90: every text gets a name: the one typed in the Name box, else a short English title from the AI service
 // (signed in; one small call, kept with the text), else its first characters. Under it: what it was and when.
 function takeName() { const n = $("srcName"); const v = n ? n.value.trim().slice(0, 60) : ""; if (n) { n.value = ""; n.hidden = true; } return v; }
@@ -5266,20 +5270,20 @@ function paintBookChip() { const b = $("bookChip"); if (!b) return; const n = bo
 // "Back to AI order" restores it without asking again. A copy of a page already in the binder isn't added.
 const pageSig = t => String(t || "").replace(/[\s\p{P}\p{S}]/gu, "");
 function sameAs(name, h) {  // the page in this binder with the same text (spaces and punctuation aside), if any
-  const a = pageSig(h.text); if (!a) return null;
+  const a = pageSig(h.text || pageTxt(h)); if (!a) return null;
   return bookPages(name).find(p => { if (p === h) return false; const b = pageSig(pageTxt(p)); return b === a || (Math.min(a.length, b.length) / Math.max(a.length, b.length) > .9 && (a.includes(b) || b.includes(a))); }) || null;
 }
 function fileToBook(h) { bookPicker(name => fileMany([h], name), { book: h.book || "" }); }
 function fileMany(hs, name) {
   const olds = new Set(), skipped = [];
-  hs = hs.filter(h => h.text && !h.doc && h.kind !== "list");
+  hs = hs.filter(h => (h.text || (h.doc && h.kind !== "wiki")) && h.kind !== "list");  // v267: a PDF or file can be filed too
   if (!name) { hs.forEach(h => { if (h.book) { olds.add(h.book); delete h.book; delete h.bn; delete h.fresh; } }); }
   else hs.forEach(h => {
     if (h.book === name) return;
     const dup = sameAs(name, h); if (dup) { skipped.push(dup.bn); return; }
     if (h.book) olds.add(h.book);
     const last = bookPages(name).reduce((m, x) => Math.max(m, x.bn || 0), 0);
-    h.book = name; h.bn = last + 1; h.fresh = true;
+    h.book = name; h.bn = last + 1; h.fresh = true; h.filed = Date.now();
   });
   saveHistory(); scheduleSync(); paintTextHead(); if (!$("historyScreen").hidden) renderHistory();
   olds.forEach(n => { if (n !== name) { bookNumber(n); bookRedo(n); } });
@@ -14332,7 +14336,7 @@ function rowState(r) {
     Object.assign(x, { t: sp ? `Lesson ${r.c.lesson} · words ${a + 1}–${b}` : `Lesson ${r.c.lesson}`, s: `${courseL(r.c)} · ${sp ? b - a : 10} new word${sp && b - a === 1 ? "" : "s"} · meet, quiz`, done: c.lesson !== r.c.lesson || courseDid(c, "quiz") || (sp && partDone(c)) }); }
   else if (r.k === "lstory") { const c = courseNow() || r.c; Object.assign(x, { t: `Lesson ${r.c.lesson} story`, s: `${courseL(r.c)} · only words you've met`, done: c.lesson !== r.c.lesson || courseDid(c, "story") }); }
   else if (r.k === "reread") { const h = textHistory.find(y => y.id === r.hid); Object.assign(x, { t: r.title, s: r.sub, done: r.lr ? !!(h && h.finDay === d) || readDayDone(h) : readEnough(h) || !!(h && h.fin) || readDayDone(h) }); }  // v251: a lesson reread ticks when read to the end today
-  else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n && localDay(madeOf(p)) === d); Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
+  else if (r.k === "addpage") { const added = bookPages(r.book).some(p => p.bn >= r.n);  /* v267 (David: "It is absolutely in that binder"): the row asks for page n, so any page n or later ticks it, whenever the file was first added */ Object.assign(x, { t: `Add page ${r.n}`, s: `${r.book} · paste it, take a photo, or pick a file`, done: added, add: true }); }
   else if (r.k === "nextstory") { const h = textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st)); Object.assign(x, { t: `Next: ${r.title}`, s: "The next story", done: readEnough(h) || readDayDone(h) }); }
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) || ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() }); }  // v249: 100 words read today = the reading row is done, as the header says
