@@ -17047,12 +17047,21 @@ function goBack() {
 function stopHere() {
   try { const h0 = curHist(); if (h0) { h0.stopDay = localDay(); saveHistory(); planChanged(); } } catch (e) {}
   const then = () => readDone(false);
+  // v267 (David: "it just collapsed out of the page. I didn't see where the bookmark went"): the ribbon goes in and the
+  // page stays; she shows where it is, a tap on any word moves it, and Done goes on to Place saved
+  const end = () => { markMode = false; document.body.classList.remove("marking"); markStart.then = null; };
+  const placed = () => {
+    const h = curHist(), m = h && ribbonOf(h.id); if (!m) { end(); return then(); }
+    const r = document.querySelector("#reader .ribbon"); if (r) r.scrollIntoView({ block: "center", behavior: gCalm() ? "auto" : "smooth" });
+    markMode = true; document.body.classList.add("marking"); markStart.then = placed;
+    gsay(`Your bookmark is on <span lang="zh">${esc(conv(m.w || ""))}</span>. Tap any word to move it.`, { key: "mark", noHide: true, chips: [["Done ›", () => { end(); then(); }], ["Keep reading", end]] });
+  };
   if (!inReader() || !curHist()) return markStart(then);
   const ls = [...$("reader").querySelectorAll(".line")].filter(l => /\p{Script=Han}/u.test(l._text || "") && !l.closest(".endcard")), l = ls.find(x => !x._counted);
   if (!l) return then();
   const cells = [...l.querySelectorAll(".cell")], g = l._got || 0, cell = (g ? cells.find(c => hanIn((l._text || "").slice(0, c._at || 0)) >= g) : null) || cells[0];
   if (!cell) return markStart(then);
-  markStart.then = then; setMark(l, cell, null, null);
+  markStart.then = placed; setMark(l, cell, null, null);
 }
 // ---- Plans: your reading and any course; + Start a course
 function plansSheet() {
