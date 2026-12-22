@@ -7104,7 +7104,7 @@ function readTarget() {
   try {
     const h = typeof curHist === "function" && $("src").value.trim() ? curHist() : null, rows = store.get("radical-today-read", null);
     if (h && w < g && guideOn() && rows && rows.day === localDay() && (rows.rows || []).some(r => rowIs(r, h))) {
-      const total = wordsIn(textOf(h));
+      const total = textWords(h);
       if (total < g && (g - w) > Math.max(0, total - readToday(h.id))) { const r = readToday(h.id);  // v249 (David: 12 words to go, she said finish the whole story): short only when the story's rest is less than what's left today
         // v185 (David: the chime played before the ticks reached the last line): a short text is done only when every line is ticked
         const ls = [...document.querySelectorAll("#reader .line")], all = ls.length > 0 && ls.every(l => l._counted || !(l._text || l.textContent || "").match(/[\u3400-\u9fff]/));
@@ -13909,7 +13909,11 @@ function planRead(n) {
 const readToday = hid => { const r = store.get("radical-read-by", null); return r && r.day === localDay() ? r.by[hid] || 0 : 0; };
 const wordsIn = t => Math.max(1, Math.round(hanIn(t) / 1.7));
 const textOf = h => h ? h.text || (h.doc ? (h.doc.pages || [])[h.doc.i || 0] || "" : "") : "";
-const readEnough = h => !!h && readToday(h.id) >= Math.min(readGoal(), Math.max(10, wordsIn(textOf(h)) * .6));
+// v267 (David: confetti and "Reading done" after 3 lines of his teacher's PDF): a document counts all its pages, not the
+// page on screen (a vocabulary page has few Chinese words), and pages not read in yet count as a full day's reading
+const textWords = h => { if (!h || !h.doc) return wordsIn(textOf(h)); const ps = h.doc.pages || [], n = h.doc.n || ps.length;
+  if (ps.length < n || ps.some(p => !p)) return readGoal(); return wordsIn(ps.join("\n")); };
+const readEnough = h => !!h && readToday(h.id) >= Math.min(readGoal(), Math.max(10, textWords(h) * .6));
 // v262 (David): once the day's reading goal is met, any text read today is done for the list; Stop here 🔖 on it crosses it off too
 const readDayDone = h => { if (!h) return false; const d = localDay(); return h.stopDay === d || (readToday(h.id) > 0 && ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal()); };
 // Stories in a series: the Starter stories (by deck), and the course lessons' stories
@@ -14333,7 +14337,7 @@ function rowState(r) {
   else if (r.k === "next") Object.assign(x, { t: r.label, s: "Picked when you finished your book", done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else if (r.k === "story" || r.k === "pick") { const h = textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)); Object.assign(x, { t: r.title, s: r.sub, done: readEnough(h) || !!(h && h.fin) || ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() }); }  // v249: 100 words read today = the reading row is done, as the header says
   else if (r.k === "wait") Object.assign(x, { t: r.title, s: r.sub, done: false });
-  else if (r.k === "lvread") { const t = lvToday(), h = t && textHistory.find(y => y.id === t.hid); Object.assign(x, { t: h ? histName(h) : r.title, s: r.sub, done: !!h && (h.finDay === d || readDayDone(h) || readToday(h.id) >= (goalNeed(h) || Math.min(readGoal(), wordsIn(textOf(h)) * .9))) }); }  // v260: up to her goal flag  // v255: ticks at the pace's words
+  else if (r.k === "lvread") { const t = lvToday(), h = t && textHistory.find(y => y.id === t.hid); Object.assign(x, { t: h ? histName(h) : r.title, s: r.sub, done: !!h && (h.finDay === d || readDayDone(h) || readToday(h.id) >= (goalNeed(h) || Math.min(readGoal(), textWords(h) * .9))) }); }  // v260: up to her goal flag  // v255: ticks at the pace's words
   else if (r.k === "lvstory") Object.assign(x, { t: r.title, s: r.sub, done: ((store.get("radical-days", {})[d] || {}).w || 0) >= readGoal() });
   else { const h = r.hid && textHistory.find(y => y.id === r.hid), w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); Object.assign(x, { t: r.title, s: `${r.sub ? r.sub + " · " : ""}${w >= g ? "done" : `${num(g - w)} to go`}`, n: w, of: g, done: w >= g || readEnough(h) || !!(h && h.fin && r.k === "read") }); }
   // v140 (David): a done reading row names what you read ("電影 Film · Done"), never "Read 100 words"
@@ -15906,7 +15910,7 @@ function setGoalNeed(h) {
   if (!h || h.fin || !guideOn() || !readOn()) return;
   const d = localDay(); if (h.gneed && h.gneed.day === d) return;
   const w = (store.get("radical-days", {})[d] || {}).w || 0, left = readGoal() - w; if (!(left > 0)) return;
-  const r = readToday(h.id); if (wordsIn(textOf(h)) - r <= left) return;  // it fits: no flag, it's all today's reading
+  const r = readToday(h.id); if (textWords(h) - r <= left) return;  // it fits: no flag, it's all today's reading
   h.gneed = { day: d, n: r + left }; saveHistory();
 }
 function paintGoalFlag() {
