@@ -1242,11 +1242,12 @@ form.guess.toned input{margin-right:48px;width:calc(100% - 48px)}
 /* Writing card, compact: pinyin, speaker and meaning share one line; slim slots; a one-line coach. */
 .wprompt1{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;row-gap:2px;text-align:center}
 .wprompt1 .bigpy{font-size:1.2rem}
-.wprompt1 .wm1{color:var(--muted);font-size:.95rem}
+.wprompt1 .wm1{color:var(--muted);font-size:.95rem;flex-basis:100%}.wprompt1 .wslots{margin-left:4px}
 #reviewScreen .revcard:has(.wprompt1){gap:8px}
 .wslots.slim .wslot{width:38px;height:38px;border-radius:8px}
 .wslots.slim .wslot svg{width:32px;height:32px}
 .wslots.slim .wslot .fontglyph{width:32px;height:32px;font-size:26px}
+.revcard .wkeyrow~.coach.one{display:none}body.cardtour .revcard .wkeyrow~.coach.one{display:block}  /* v267 (David): no line for "2 of 2 · Now trace over it"; the boxes up top show where you are */
 .coach.one{min-height:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem}
 .padwrap.shown .padtick{display:none!important}
 .padwatch{all:unset;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:3;cursor:pointer;font-size:.84rem;font-weight:600;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
@@ -10313,12 +10314,13 @@ function toneAt(inp, t) {
 // strokes count as hinted; then on to the next character (after the last one, the answer side).
 function writeFront(w) {
   const box = $("revCard"), word = conv(w.word), chars = [...word].filter(c => !isSlot(c));
-  box.append(el("div", "wprompt1", `<span class="bigpy">${pyWordHTML(patternPy(wPinyin(w)))}</span>${sayHTML(w.word, true)}<span class="wm1">${esc(wMeaning(w))}</span>`));
+  const prompt1 = el("div", "wprompt1", `<span class="bigpy">${pyWordHTML(patternPy(wPinyin(w)))}</span>${sayHTML(w.word, true)}<span class="wm1">${esc(wMeaning(w))}</span>`); box.append(prompt1);
   const slots = el("div", "wslots slim"), slotEls = chars.map(() => slots.appendChild(el("span", "wslot")));
+  prompt1.insertBefore(slots, prompt1.querySelector(".wm1"));  // v267 (David): the character boxes sit on the word's line, right of the speaker
   if (chars.length < 2) slots.hidden = true;  // v154 (David: an empty box over the pad): the slot row only helps a word of 2+
   const padHost = el("div", "writewrap"), coach = el("p", "coach one");
   // v260 (David): one row under the pad: the color key on the left, the character boxes on the right (the pad grows)
-  const keyrow = el("div", "wkeyrow"), keyL = el("div", "wlegkey"); keyrow.append(keyL, slots);
+  const keyrow = el("div", "wkeyrow"), keyL = el("div", "wlegkey"); keyrow.append(keyL);
   const legendTo = ch => { const l = legendLine(ch); keyL.replaceChildren(); if (l) keyL.append(l); };
   box.append(padHost, keyrow, coach);
   const stats = { strokes: 0, first: 0, hints: 0 };
@@ -10379,13 +10381,15 @@ function writeFront(w) {
     setBar(false, true); const bar1 = $("revBar").getBoundingClientRect().height; setBar(true); const barH = Math.max(bar1, $("revBar").getBoundingClientRect().height);
     $("reviewScreen").scrollTop = 0;
     const tb = $("tabbar").getBoundingClientRect(), tabH = !$("tabbar").hidden && tb.top > innerHeight / 2 ? tb.height : 0;  // the tab bar under the cards (v42)
-    const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - 76 - (ccl ? ccl.offsetHeight + 10 : 0);  // 76: the key + boxes row, the coach line and a margin (v260: Grid/Strokes sit in the pad's corner)
+    const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - (document.body.classList.contains("cardtour") ? 76 : 50) - (ccl ? ccl.offsetHeight + 10 : 0);  // 76: the key + boxes row, the coach line and a margin (v260: Grid/Strokes sit in the pad's corner)
     // v170 (David: her box sat over the card's top): in a tour the pad leaves room for her box at the bottom
-    const size = Math.max(150, Math.min(ccl ? 400 : 440, box.clientWidth || innerWidth - 32, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
+    // v267 (David: "margin to margin"): the pad may run the full screen width (4px from each edge), out past the card's padding
+    const edge = Math.max(0, Math.round(box.getBoundingClientRect().left) - 4); padHost.style.marginLeft = padHost.style.marginRight = -edge + "px";
+    const size = Math.max(150, Math.min(560, (box.clientWidth || innerWidth - 32) + 2 * edge, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
     const { wrap, pad, hint } = padHolder(padHost, size); curWrap = wrap; wrap.classList.add("toolsup");  // v266: Grid, Strokes and Hint sit above the pad
     // v228 (David: "click her face and she shrinks and the writing flashcard grows"): her face closes her line, the pad takes the room
     padHost._grow = () => { if (!writer || !wrap.isConnected) return;
-      const r2 = innerHeight - barH - tabH - padHost.getBoundingClientRect().top - 76, s2 = Math.max(150, Math.min(440, box.clientWidth || innerWidth - 32, Math.floor(r2)));
+      const r2 = innerHeight - barH - tabH - padHost.getBoundingClientRect().top - 50, s2 = Math.max(150, Math.min(560, innerWidth - 8, Math.floor(r2)));
       if (s2 <= wrap.offsetWidth) return; wrap.style.width = s2 + "px"; try { writer.updateDimensions({ width: s2, height: s2 }); } catch (e) {} };
     hint.onclick = () => {
       if (!writer) return; writer.highlightStroke(current); if (!hinted.has(current)) { hinted.add(current); stats.hints++; }
