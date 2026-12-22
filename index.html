@@ -159,7 +159,7 @@ html[data-theme=light]{--hd-today:#9A6B12;--hd-read:#1E7A60;--hd-prac:#B23A22;--
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .padguides{margin-top:8px}
 .padwrap>.padguides.incorner{position:absolute;top:6px;left:6px;margin:0;z-index:3;gap:4px;flex-wrap:nowrap}
-.padwrap.toolsup>.padguides.incorner{top:-38px;left:0;align-items:center}.padguides .padhint{position:static}
+.padwrap.toolsup>.padguides.incorner{top:-38px;left:4px;right:4px;align-items:center}.padguides>.cardtools{position:static;flex-direction:row;align-items:center;margin-left:auto;gap:4px}.padguides>.cardtools .padreplay{width:auto;white-space:nowrap;line-height:1.2;font-size:.8rem;font-weight:600;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--accent);height:auto}.padguides .padhint{position:static}
 .padguides.incorner .switch.small{font-size:.8rem;padding:3px 8px 3px 4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;gap:5px;min-height:0}
 .padguides.incorner .switch.small .track{transform:scale(.78);margin:-3px -3px}
 .wkeyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin-top:6px}
@@ -9784,7 +9784,7 @@ const toolsSide = (write, retry) => { cardTools.querySelectorAll(".padreplay").f
 toolsSide(null, null);
 new MutationObserver(() => {
   const box = $("revCard"), want = rq.length > 0 && !box.classList.contains("practicing");
-  if (want && cardTools.parentNode !== box) box.prepend(cardTools); else if (!want && cardTools.parentNode) cardTools.remove();
+  if (want && !box.contains(cardTools)) box.prepend(cardTools); else if (!want && cardTools.parentNode) cardTools.remove();
 }).observe($("revCard"), { childList: true });
 // v42: no Exit. Another tab steps away from the cards (your place is kept, and 練 brings you back to the card).
 // Quit (top right) ends the set for good, so it asks first, showing how far you got and the score. Ratings are saved
@@ -10410,7 +10410,7 @@ function writeFront(w) {
     // v127: Grid and Strokes here too. Writing over the Strokes shape still rates as usual, but never counts toward
     // Write Mastered (stats.guided). v128: only strokes drawn while Strokes is on count; a peek costs nothing.
     const guides = padGuides(pad, () => writer, v => { if (trace) { if (!v && !tourCard.on) { if (phase === "trace" && (current > 0 || idx > 0)) { trace = false; setBar(true); say("Keep going from memory."); } else toMemory(); } return; }  // v266 (David: "turning off strokes mid way deletes my strokes"): strokes already drawn stay; the rest is from memory (the traced part keeps it off Mastered)  // v260 (David): on the trace, Strokes off = draw from memory
-      if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides); guides.append(hint);  // v266: Hint joins the row, clear of the bin and ↻ on the right
+      if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides); guides.append(hint); guides.append(cardTools);  // v267 (David): the bin and Replay join this row too, so the word's line gets the full width  // v266: Hint joins the row, clear of the bin and ↻ on the right
     if (trace) { pad.classList.remove("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = phase === "watch" || tourCard.on; x.setAttribute("aria-checked", "true"); }); }  // tracing: the outline is the point; v260: Strokes shows (on) while you trace
     const traced = () => { if (!pad.classList.contains("noguide")) stats.guided = true; };
     const total = d.s.length; stats.strokes += total;
@@ -10442,7 +10442,7 @@ function writeFront(w) {
         animate(demo, ch, 1, () => setTimeout(() => { demo.remove(); done(); }, 450)); };
       // v203 (David): Replay is an icon in the card's corner tools, under the bin, not on the pad
       cardTools.querySelectorAll(".padreplay").forEach(x => x.remove());
-      const rp = btn("↻", "revdel cardico padreplay", e => { e.stopPropagation(); if (rp.disabled || !box.isConnected) return; rp.disabled = true; play1(() => { rp.disabled = false; }); }); rp.setAttribute("aria-label", "Watch it drawn again"); rp.disabled = true; cardTools.insertBefore(rp, cardBrush);
+      const rp = btn("▶\uFE0E Replay", "revdel cardico padreplay", e => { e.stopPropagation(); if (rp.disabled || !box.isConnected) return; rp.disabled = true; play1(() => { rp.disabled = false; }); }); rp.setAttribute("aria-label", "Watch it drawn again"); rp.disabled = true; cardTools.insertBefore(rp, cardBrush);
       // v154 (David: had to tap Replay; the two plays ran unseen): the first play waits until the pad is on screen and
       // nothing covers the card (a sheet, a lead page, the app in the background), then a breath
       const ready = () => { if (!box.isConnected || revSide || my !== gen) return false; const r = pad.getBoundingClientRect(); return r.width > 40 && r.top >= 0 && r.bottom <= innerHeight + 4 && !document.hidden && !$("reviewScreen").hidden && !document.querySelector(".lead:not([hidden]), .sheet, .gdim, .tburst, .bloom"); };
