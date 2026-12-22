@@ -5099,7 +5099,7 @@ function stripPinyin(t) {
 // spacing character after its vowel, a dotless ı, and a missing-glyph box; put the marks back on their vowels for the check
 function pdfPy(t) {
   const M = { "ˉ": "\u0304", "ˊ": "\u0301", "ˇ": "\u030C", "ˋ": "\u0300", "\u0304": "\u0304", "\u0301": "\u0301", "\u030C": "\u030C", "\u0300": "\u0300" };
-  return t.replace(/ı/g, "i").replace(/[☒□■\uFFFD\uE000-\uF8FF]/g, "").replace(/([aeiouüAEIOUÜ])[ \t\n]*([ˉˊˇˋ\u0304\u0301\u030C\u0300])[ \t\n]*/g, (m, v, k) => (v + M[k]).normalize("NFC")).replace(/\n/g, " ");
+  return t.replace(/ı/g, "i").replace(/[☒□■\uFFFD\uE000-\uF8FF\u0000-\u0008\u000B-\u001F]/g, "").replace(/([aeiouüAEIOUÜ])[ \t\n]*([ˉˊˇˋ\u0304\u0301\u030C\u0300])[ \t\n]*/g, (m, v, k) => (v + M[k]).normalize("NFC")).replace(/\n/g, " ");
 }
 function setText0(text, keepDoc, kind = "typed", title = "", fromHist) {
   if (!keepDoc && doc) closeDoc();
