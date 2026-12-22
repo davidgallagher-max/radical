@@ -3200,7 +3200,21 @@ function chunksOf(line) {
     }
     if (cur) out.push(cur);
   }
-  return out.filter(([a, b]) => /[\p{Script=Han}A-Za-z0-9]/u.test(text.slice(a, b)))
+  // v267 (David: a teacher's file with her English definitions; "I definitely don't want it to be reading the English"):
+  // in a line with Chinese, English runs are cut out of the chunks (two or more words, or one all-lowercase word); a name like iPhone or NBA stays
+  let keep = out; const box = line.closest && line.closest("#reader, .mini");
+  if (/\p{Script=Han}/u.test(text) || box && /\p{Script=Han}/u.test(box.textContent)) {  // an English-only line in a Chinese text is skipped
+    keep = [];
+    const eng = r => /\s/.test(r.trim()) || /^[a-z][a-z'’-]+$/.test(r.trim());
+    out.forEach(([a, b]) => {
+      let s = a; const re = /[A-Za-z][A-Za-z'’-]*(?:[\s,.;:()\/&-]+[A-Za-z][A-Za-z'’-]*)*/g; let m;
+      const seg = text.slice(a, b);
+      while ((m = re.exec(seg))) { if (!eng(m[0])) continue; const x = a + m.index, y = x + m[0].length; if (x > s) keep.push([s, x]); s = y; }
+      if (s < b) keep.push([s, b]);
+    });
+    keep = keep.filter(([a, b]) => /[\p{Script=Han}0-9]/u.test(text.slice(a, b)));
+  }
+  return keep.filter(([a, b]) => /[\p{Script=Han}A-Za-z0-9]/u.test(text.slice(a, b)))
     .map(([a, b]) => ({ text: text.slice(a, b), a, b, groups: spans.filter(x => x.start < b && x.end > a).map(x => x.group) }));
 }
 function readAloud(lines, all, k = 1) {
