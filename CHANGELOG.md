@@ -2,6 +2,16 @@
 
 
 
+## v268
+
+- Her daily list opens every time the app starts, and when you come back after 30 minutes or more away.
+- Freestyle stays on after closing the app (it looked off after every launch).
+- Never-studied words get the lesson before their cards from anywhere: ticked words in Practice and her extra rounds too.
+- Round 2's flash cards mix up to 4 new words (words you saved today first) with reviews.
+- Saving a word from Read closes its box, so you're straight back to reading.
+- The deck sheet shows about ten decks and scrolls the rest, with "Scroll for more". Save stays on screen.
+- Read's note about ticked lines no longer pops up over the text; it waits behind her face. Round rows say "file", not "page", for binders.
+
 ## v267
 
 - Write cards: the pad runs edge to edge. The character boxes sit on the word's line, and the bin and ▶ Replay (was ↻) join Grid, Strokes and Hint in one row, so long meanings have room.
