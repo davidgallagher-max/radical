@@ -16257,7 +16257,7 @@ var FS_KINDS = [["both", "Cards + reading"], ["cards", "Cards only"], ["review",
 var FS_SHORT = { both: "both", cards: "cards", review: "review", read: "read", rest: "rest" };
 var FS_MINS = [5, 10, 15, 20, 25, 30, 45, 60];
 var FS_NEW = .5;  // about half a day's flash card words are new ones (reviews take the rest)
-function fsGet() { if (fsMem === undefined) fsMem = store.get(FS_KEY, null); return fsMem; }
+function fsGet() { if (fsMem === undefined) fsMem = store.get("radical-freestyle", null); return fsMem; }  // v268: by name, since hooks call this at start before FS_KEY is set (it cached null, so Freestyle looked off after every launch)
 function fsSave(f) { f.t = Date.now(); fsMem = f; store.set(FS_KEY, f); }
 // A switch made after part of today's list was done waits for tomorrow (f.at): until then the other plan runs
 function fsOn() { const f = fsGet(); if (!f) return false; return f.at && localDay() < f.at ? !f.on : !!f.on; }
