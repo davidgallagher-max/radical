@@ -17175,9 +17175,13 @@ new MutationObserver(() => { clearTimeout(dockPlace.t); dockPlace.t = setTimeout
 addEventListener("resize", () => dockPlace());
 if (window.visualViewport) visualViewport.addEventListener("resize", () => dockPlace());
 // A new day while the app was away: Today opens again
+// v268 (David: "Should be her list anyways on opening"): back after 30+ minutes away, her list opens too
+let awayAt = 0;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !guideOn() || !$("reviewScreen").hidden || document.querySelector(".sheet") || $("setup")) return;
-  if (store.get("radical-today-seen", "") !== localDay()) openToday(true); else paintDock();
+  if (document.hidden) { awayAt = Date.now(); return; }
+  const long = awayAt && Date.now() - awayAt > 30 * 60e3; awayAt = 0;
+  if (!guideOn() || !$("reviewScreen").hidden || document.querySelector(".sheet") || $("setup")) return;
+  if (long || store.get("radical-today-seen", "") !== localDay()) openToday(true); else paintDock();
 });
 if (!store.get("radical-first-day", null)) store.set("radical-first-day", localDay());
 
@@ -17316,7 +17320,7 @@ todayReady = true; syncGoalRule();
   let harped = false, done = false;
   const harp = () => { if (harped || !soundOn) return; harped = true; for (let k = 0; k < 6; k++) zheng(k * .08, pen(4 + k), .38, 1, 2.4); };
   const hide = () => { sp0.classList.add("out"); setTimeout(() => sp0.remove(), 500); };
-  const finish = () => { if (done) return; done = true; hide(); if (!setupDone()) setTimeout(() => setupScreen(!firstRun && usedBefore), 300); else if (guideOn() && store.get("radical-today-seen", "") !== localDay()) setTimeout(() => openToday(true), 300); };  // v138: setup once, then Today first thing each day
+  const finish = () => { if (done) return; done = true; hide(); if (!setupDone()) setTimeout(() => setupScreen(!firstRun && usedBefore), 300); else if (guideOn()) setTimeout(() => openToday(true), 300); };  // v138: setup once, then Today; v268 (David): every launch opens her list
   sp0.onclick = () => { try { harp(); } catch (e) {} finish(); };
   let place = null; try { place = JSON.parse(localStorage.getItem("radical-place") || "null"); localStorage.removeItem("radical-place"); } catch (e) {}
   if (place && !(Date.now() - place.at < 12 * 36e5)) place = null;
