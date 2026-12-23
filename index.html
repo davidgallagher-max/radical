@@ -16008,7 +16008,7 @@ function roundItems0(n) {
     // v223 (full run: a lesson story's "next" was the next, unlearned lesson's story, which wouldn't even open signed out):
     // after a lesson story, the next story is a ready level story, or none (round 三 brings the next lesson)
     if (th && th.lesson) { const st = nextStarterStory(); if (st) items.push({ id: "next", zh: "新", t: "Read the next story", s: esc(conv(st.t)), row: { k: "story", i: st.i, title: conv(st.t), en: st.en || "", sub: `Starter ${st.deck} story` } }); }
-    else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next file" : "Read the next story", s: esc(th.book ? `${th.book} · page ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
+    else if (th) { const ns = !th.book && storyOf(th) && nextStory(storyOf(th)); items.push({ id: "next", zh: "新", t: th.book ? "Read the next file" : "Read the next story", s: esc(th.book ? `${th.book} · file ${(th.bn || 0) + 1}` : ns ? ns.title : "Something new") , hid: th.id }); }
     // v226 (David: "If somebody has not chosen listen, why would they show up at all?"): skill rounds only for skills in their focus
     if (lesItem) { items.push({ id: "more10", zh: "十", t: "Review today's flash cards", s: "10 cards" }, lesItem); return items; }
     if (today.length >= 3 && goal.includes("listen")) items.push({ id: "listen", zh: "聽", t: "Listen to today's words", s: `${today.length} words, no peeking`, ws: today.map(w => w.word) });
@@ -16076,6 +16076,13 @@ async function doRoundItem(x) {
     let ws = myWords.filter(w => !w.skip && !w._tour && ms.some(m => w[KEYS[m]])).sort((a, b) => soon(a) - soon(b)).slice(0, 10);
     if (x.id === "more10") { const td = [...doneToday()].map(findWord).filter(w => w && !w._tour); if (td.length) ws = [...td, ...ws.filter(w => !td.includes(w))].slice(0, 10); }  // v227: round 二 reviews round 1's cards first
     if (!ws.length) ws = [...doneToday()].map(findWord).filter(Boolean).slice(0, 10);
+    // v268 (David: "Round 2 should use common sense. Some new, some review"): up to 4 never-studied words (saved
+    // today first, then any new in your decks; on a course only today's saves), the rest reviews. The new ones get the lesson.
+    { const fresh = w => freshWord(w) && !paused(w), today = localDay();
+      const saved = myWords.filter(w => fresh(w) && w.added === today && !w.set && !w.common);
+      const more = x.t === "Review today's flash cards" ? [] : myWords.filter(w => fresh(w) && !saved.includes(w) && inList(w));
+      const nw = [...saved, ...more].slice(0, Math.min(4, Math.max(1, 10 - ws.length)));
+      if (nw.length && ws.length) ws = [...nw, ...ws.filter(w => !nw.includes(w))].slice(0, 10); else if (nw.length) ws = nw; }
     if (!ws.length) ws = myWords.filter(w => !w.skip && !w._tour).slice(-10);  // words met today with no cards yet
     if (!ws.length) { await openReview("learning", 10); return; }
     const was = revHow; revHow = howKey(goal); todayRun = "r:" + x.id; try { await openReviewWith(ws, null); } finally { revHow = was; } return; }
