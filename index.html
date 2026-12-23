@@ -4758,6 +4758,7 @@ function pickSpan(line, a, b, tok, hist = []) {
   const doAdd = async a => {
     add.disabled = true; const w = await addEntry(word, { context: text, ...(a.length ? { decks: a } : {}) }); play("right"); addedToast(a, word);
     idle(); updateCounts(); ensureCard(w).catch(() => {});
+    if (line && line.closest && line.closest("#reader")) setTimeout(unpick, 350);  // v268 (David): saved, so the word lets go and you're back to reading
   };
   const add = btn("", "btn small padd", e => {
     e.stopPropagation();
