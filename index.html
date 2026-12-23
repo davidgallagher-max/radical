@@ -2040,6 +2040,22 @@ rect.tbar.sel{fill:var(--gold2)}
 .fsfree{margin:6px auto 0}
 .fsdk,.fsdm{flex-wrap:wrap}
 #fsPrac:empty{display:none}
+.fschange{display:block;margin:-4px auto 12px;font-weight:600}
+.fstoggle button{min-width:0}.fsnm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fsname{width:100%;box-sizing:border-box;font:inherit;font-size:1.1rem;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fslist{display:grid;gap:2px;margin:0 -6px}.fslist .dprow small{white-space:nowrap}
+.fsmode{display:flex;gap:6px;margin:4px 12px 2px}.fsmode button{flex:1;font:inherit;font-size:.92rem;color:var(--fg);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 8px;cursor:pointer}
+.fsmode button.on{border:2px solid #7FD3B6;color:#7FD3B6;font-weight:600;padding:6px 7px}
+.fsmnote{margin:2px 18px 10px;font-size:.85rem;color:var(--muted)}
+.fstiers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fstier{display:grid;gap:2px;text-align:left;font:inherit;color:var(--fg);background:none;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.fstier b{font-size:1.05rem}.fstier small{font-size:.85rem;color:var(--muted)}
+.fstier.on{border:2px solid #7FD3B6;background:color-mix(in srgb,#7FD3B6 12%,transparent);padding:9px 11px}
+.fssavebar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 96px calc(12px + env(safe-area-inset-bottom)) 16px;background:var(--bg);border-top:1px solid var(--line)}
+#fsScreen:not([hidden]) #fsBody{padding-bottom:110px}
+.fssavebar .btn{margin:0}
+.fsside{margin-top:10px}.fssidelab{margin:6px 4px 8px;font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fsside .trow{opacity:.85}
 .fsprac{display:grid;gap:6px;background:var(--surface);border:1px solid color-mix(in srgb,var(--gold2,#E7C46F) 45%,transparent);border-radius:18px;padding:12px 14px;margin:0 0 12px}
 .fsph{display:flex;align-items:center;gap:10px}.fsph>span:nth-child(2){flex:1;display:grid;min-width:0}.fsph b{font-family:var(--font-num);font-size:1.1rem}.fsph small{color:var(--muted);font-size:.85rem}
 .fsedit{font:inherit;font-weight:600;font-size:.9rem;color:var(--accent);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -2678,7 +2694,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v268";
+const APP_VERSION = "v269";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -5062,7 +5078,7 @@ function record(entry) {
   // v90: opening it again keeps its name, its English title and when it was first added
   const was = textHistory.find(x => histKey(x) === key);
   // v199 (David: the story's cross-out went away after a reread): reopening keeps the same id (and fin), so her list still knows it
-  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
+  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson", "finDay", "evDay", "stopDay"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
   histGone(textHistory.filter(x => histKey(x) === key && x.id !== h.id).map(x => x.id));  // v223: this call had ended up inside the comment above; never tombstone the id we keep
   textHistory = [h, ...textHistory.filter(x => histKey(x) !== key)].slice(0, 100);
   saveHistory(); scheduleSync(); return h.id;
@@ -14154,7 +14170,8 @@ async function lvOpen(x) {
 // v268 (David: "Why is there a reading in a box and then her words and then a different reading?"): a file with your
 // ribbon in it is today's reading. Its row takes the place of the picked reading (the frozen pick comes back once it's finished).
 function readRows() {
-  const rows = readRows0(), m = bookmarkFor(); readRows.marked = false;
+  const rows = readRows0(); if (fsOn()) { readRows.marked = true; return rows; }  // v269: Freestyle puts a ribbon's file on the side
+  const m = bookmarkFor(); readRows.marked = false;
   if (!m || !Array.isArray(rows) || rows.some(r => r.hid === m.h.id)) { readRows.marked = !!(m && Array.isArray(rows) && rows.length); return rows; }
   const i = rows.findIndex(r => READ_ROWS.includes(r.k) && r.k !== "did"); if (i < 0) return rows;
   readRows.marked = true;
@@ -14382,6 +14399,7 @@ const sameStory = (a, b) => !!a && !!b && (a.sys ? a.sys === b.sys && a.level ==
 // Doing a row
 async function doRow(x, from) {
   if (x.k === "rest") return;  // v261
+  if (x.every) fsFresh(x.hid);  // v269: an Every day file starts from the top each new day
   if (x.plus && x.k === "lstory") { const c = courseNow(); if (c && c.lesson < x.c.lesson) { gsay(`Meet Lesson ${x.c.lesson}'s words first.`, { ms: 3500 }); return; } }
   // v150 (David): Resume goes back to exactly where you left: the same card, or the same spot in the same text
   if (todayBack && from !== "lead") {
@@ -16231,8 +16249,9 @@ function renderToday() {
   const hide = btn("Close ⌄", "hpill", () => { todayBack ? goBack() : hideToday(); });
   const hh = el("div", "hhead");
   if (todayBack) hh.append(btn(backName(todayBack), "linkbtn tback", goBack));  // v139: back to exactly where you were
-  hh.append(hide); box.append(hh, fsOn() ? el("h2", "dltitle fsdl", `Freestyle <small>· planned by you</small>`) : el("h2", "dltitle", esc(dlName())));  // v141 (David): the screen says what it is
+  hh.append(hide); box.append(hh, fsOn() ? el("h2", "dltitle fsdl", `${esc(fsName())} <small>· planned by you</small>`) : el("h2", "dltitle", esc(dlName())));  // v141 (David): the screen says what it is
   box.append(fsToggle());  // v261: her plan or Freestyle, every day
+  if (fsWants()) box.append(btn("Change what I study ›", "linkbtn fschange", openFreestyle));  // v269: the way into your plan
   const mark = bookmarkFor(); if (mark && !p.all && !readRows.marked) box.append(pickUpRow(mark));  // v268: the ribbon's file is the reading row instead
   box.append(gl);
   const mt = masteredToday(); if (mt.length) box.append(mastPills(mt));
@@ -16251,6 +16270,7 @@ function renderToday() {
       const rl = roundRows(its, rs); rl.hidden = true; rb.onclick = () => { rb.classList.toggle("open"); rl.hidden = !rl.hidden; };
       box.append(rb, rl);
     });
+    if (fsOn()) { const sb = fsSideBox(); if (sb) box.append(sb); }  // v269
     box.append(roundsBox(rs));
     $("todayScreen").classList.remove("haspin");
     planDoneOnce();
@@ -16258,8 +16278,8 @@ function renderToday() {
     const hero = el("div", "thero"), head = el("div", "thhead");
     const chip = btn("", "pchip", fsOn() ? openFreestyle : plansSheet); chip.innerHTML = fsOn() ? `Today: <b>${fsToday().m ? `${fsToday().m} min` : "rest"}</b> <i>›</i>` : `${esc(gName())}'s plan: <b>${esc(planTitle())}</b> <i>▾</i>`;  // v152: it's her plan, named for what it is
     head.append(chip, el("span", "tcount", `${p.done}<small>/${p.items.length}</small>`));
-    { const c = courseNow(); if (fsOn()) hero.append(fsGoalLine()); else if (c && c.on) hero.append(courseGoalLine(c)); }  // v261: the goal and its forecast
     hero.append(head, el("p", "anyo", p.rest ? "Rest day" : "Any order"), planList(p));
+    if (fsOn()) { const sb = fsSideBox(); if (sb) hero.append(sb); }  // v269: On the side
     const nx = p.items.find(x => !x.done);
     if (nx) { const b = el("button", "bigbtn noink pulse"); b.type = "button";  /* v150: it pulses slowly */ b.innerHTML = `${esc(bigLabel(nx))}<small>${esc(nx.k === "cards" && nx.of ? `${num(nx.of - nx.n)} word${nx.of - nx.n === 1 ? "" : "s"}${nx.cof > nx.of ? ` · ${num(Math.max(0, nx.cof - nx.cn))} cards` : ""} · about ${niceMin((nx.cof - nx.cn || nx.of - nx.n) * .4)} min` : nx.s || "")}</small>`; b.onclick = () => doRow(nx); const pin = el("div", "bigpin"); pin.append(b); hero.append(pin); }
     $("todayScreen").classList.toggle("haspin", !!nx);
@@ -16269,39 +16289,56 @@ function renderToday() {
   inkify(box);
 }
 // ================= v261: Freestyle, the plan you make yourself (David: "it needs to be emphasized much more that you can
-// always set up your own study plan"). The daily list has a toggle at the top (her plan | Freestyle). Freestyle keeps
-// a goal with a date and a forecast, a week of days (minutes and what kind of day), the decks your new words come
-// from (each with a share), what you read (each source with a share), her lessons alongside (off unless you turn
-// them on), the next seven days (tap one to make it lighter or a rest day) and planned against done by week.
-// Stored in radical-freestyle { on, goal {k deck|words|binder|none, L, n, book, date}, week [7 x {m, k}] (Monday first),
-// decks {list key: share}, reads [{s, p}] (s: "b:<binder>" | "texts" | "picks" | "stories"), lessons, over {day: light|rest},
-// log {day: {c, r}} (what the day planned), made }. Everything is `var` and function declarations: dailyMax() and
-// readOn() can run before this part of the script has loaded.
+// always set up your own study plan"). The daily list has a toggle at the top (her plan | Freestyle). Since v269 a
+// Freestyle plan is a name, the decks you tick, the readings you tick (Every day or On the side) and her four paces.
+// Stored in radical-freestyle { on, at, v 269, name, pace (a DAY_PACES key), dk [list keys], rd [{s, m day|side}]
+// (s: "b:<binder>" | "stories" | "wiki" | "texts" | "picks"), lessons, log {day: {c, r}}, made } (v269; older goals,
+// week, decks shares and reads shares stay in the object, unread). Everything is `var` and function declarations:
+// dailyMax() and readOn() can run before this part of the script has loaded.
 var FS_KEY = "radical-freestyle", fsMem;
-var FS_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-var FS_KINDS = [["both", "Cards + reading"], ["cards", "Cards only"], ["review", "Review only"], ["read", "Reading only"], ["rest", "Rest"]];
-var FS_SHORT = { both: "both", cards: "cards", review: "review", read: "read", rest: "rest" };
-var FS_MINS = [5, 10, 15, 20, 25, 30, 45, 60];
-var FS_NEW = .5;  // about half a day's flash card words are new ones (reviews take the rest)
-function fsGet() { if (fsMem === undefined) fsMem = store.get("radical-freestyle", null); return fsMem; }  // v268: by name, since hooks call this at start before FS_KEY is set (it cached null, so Freestyle looked off after every launch)
-function fsSave(f) { f.t = Date.now(); fsMem = f; store.set(FS_KEY, f); }
+function fsGet() { if (fsMem === undefined) fsMem = fsNorm(store.get("radical-freestyle", null)); return fsMem; }  // v268: by name, since hooks call this at start before FS_KEY is set (it cached null, so Freestyle looked off after every launch)
+function fsSave(f) { f.t = Date.now(); fsMem = f; fsToday.c = null; store.set("radical-freestyle", f); }
 // A switch made after part of today's list was done waits for tomorrow (f.at): until then the other plan runs
 function fsOn() { const f = fsGet(); if (!f) return false; return f.at && localDay() < f.at ? !f.on : !!f.on; }
 const fsWants = () => !!(fsGet() || {}).on;
-function fsWd(day) { return (new Date(day + "T12:00:00").getDay() + 6) % 7; }  // Monday 0
-function fsPaceOf(m) { let best = "slow"; PACE_ORDER.forEach(k => { if (Math.abs(DAY_PACES[k].min - m) <= Math.abs(DAY_PACES[best].min - m)) best = k; }); return DAY_PACES[best]; }
-function fsCards(m, k) { if (!m || k === "rest" || k === "read") return 0; const P = fsPaceOf(m); return Math.max(1, Math.round(m * (k === "both" ? P.cards : P.noread) / P.min)); }
-function fsReadN(m, k) { if (!m || (k !== "both" && k !== "read")) return 0; const P = fsPaceOf(m); return Math.max(20, Math.round(m * (k === "read" ? 8 : P.read / P.min) / 10) * 10); }
-// One day of the plan: the week's day, with that date's override (lighter: half the minutes; rest)
-function fsDayOf(f, day) {
-  const w = (f.week || [])[fsWd(day)] || { m: 15, k: "both" }, o = (f.over || {})[day];
-  const m = o === "rest" ? 0 : o === "light" ? Math.max(5, Math.round(w.m / 2 / 5) * 5) : w.m, k = o === "rest" || !w.m ? "rest" : w.k;
-  return { m, k, over: o || "", cards: fsCards(m, k), read: fsReadN(m, k) };
-}
-function fsToday(at) { return fsDayOf(fsGet(), at ? localDay(at) : localDay()); }
 const fsDayAdd = (day, n) => localDay(Date.parse(day + "T12:00:00") + n * DAY + dayEndAt() * 36e5);
-// The decks it draws from (only ones that still exist), shares out of 100
-function fsDecks(f = fsGet()) { const have = new Set(allLists().map(x => x[0])); return Object.entries((f && f.decks) || {}).filter(([L, p]) => p > 0 && (have.has(L) || isLevel(L) || L === "top")); }
+// v269 (David: "Can't a person just choose a goal such as deck(s), reading(s) and the intensity ... pretty much the same
+// as her plan?"): a plan is a name, the decks you tick (f.dk), the readings you tick (f.rd [{s, m day|side}]) and one of
+// her four paces (f.pace). No goals, dates or forecasts (David: "the finish date is fantasy"). The older fields (goals,
+// week, decks shares, reads shares, over) stay in the saved object, unread, so nothing is lost.
+function fsNorm(f) {
+  if (!f || f.v === 269) return f;
+  const ms = (f.week || []).filter(w => w && w.k !== "rest" && w.m).map(w => w.m), m = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
+  if (!f.pace) { let best = paceKey(); if (m) PACE_ORDER.forEach(k => { if (Math.abs(DAY_PACES[k].min - m) < Math.abs(DAY_PACES[best].min - m)) best = k; }); f.pace = best; }
+  if (!f.name) f.name = "Freestyle";
+  if (!Array.isArray(f.dk)) f.dk = Object.entries(f.decks || {}).filter(([, p]) => p > 0).map(([L]) => L);
+  if (!Array.isArray(f.rd)) { const rs = (f.reads || []).filter(r => r && r.p > 0).sort((a, b) => b.p - a.p), top = rs.find(r => r.s.startsWith("b:")) || rs[0];
+    f.rd = rs.map(r => ({ s: r.s, m: r === top ? "day" : "side" })); }
+  f.v = 269; return f;
+}
+function fsName() { const f = fsGet(); return (f && String(f.name || "").trim()) || "Freestyle"; }
+function fsPace(f) { return DAY_PACES[f && f.pace] || dayPace(); }
+// A binder's newest file (the last one added)
+function fsNewest(name) { let h = null; bookPages(name).forEach(p => { if (!h || madeOf(p) >= madeOf(h)) h = p; }); return h; }
+function fsMinOf(w) { return Math.max(1, Math.round(w * 1.7 / (readPace() * 60))); }
+// The day: the pace's minutes. A binder read Every day is its whole newest file, first; cards get the rest of the
+// minutes (never under 5). The file can run past the pace: David asked for all of it (his class doc is a review).
+function fsToday() {
+  const now = Date.now(); if (fsToday.c && now - fsToday.c.t < 2000 && fsToday.c.d === localDay()) return fsToday.c.v;
+  const f = fsGet() || {}, P = fsPace(f); let files = 0, fw = 0, other = 0;
+  (f.rd || []).filter(r => r.m === "day").forEach(r => {
+    if (r.s.startsWith("b:")) { const h = books.list && books.list[r.s.slice(2)] ? fsNewest(r.s.slice(2)) : null; if (h) { files++; fw += textWords(h); } }
+    else other++;
+  });
+  let v;
+  if (!files && !other) v = { m: P.min, k: "cards", cards: P.noread, read: 0 };
+  else if (!files) v = { m: P.min, k: "both", cards: P.cards, read: P.read };
+  else { const rmin = fsMinOf(fw) + (other ? Math.round(P.min * (1 - P.cards / P.noread)) : 0), cmin = Math.max(5, P.min - rmin);
+    v = { m: Math.max(P.min, rmin + cmin), k: "both", cards: Math.max(3, Math.round(P.noread * cmin / P.min)), read: Math.max(10, fw) + (other ? P.read : 0) }; }
+  fsToday.c = { t: now, d: localDay(), v }; return v;
+}
+// The decks it draws from (only ones that still exist), each an even share
+function fsDecks(f = fsGet()) { const have = new Set(allLists().map(x => x[0])); return ((f && f.dk) || []).filter(L => have.has(L) || isLevel(L) || L === "top").map(L => [L, 1]); }
 const fsIn = (w, ds) => ds.some(([L]) => inList(w, L));
 // New words for the day, shared out between the decks by their shares (a deck with nothing new gives its room away)
 function fsNews(news, n, ds) {
@@ -16326,17 +16363,14 @@ function fsFeed() {
   })().finally(() => { feeding = null; });
   return feeding;
 }
-// Today's reading, from the sources by their shares: over ten days a 70/30 split reads the first seven times
-function fsSource(f, day) {
-  const rs = (f.reads || []).filter(r => r.p > 0); if (!rs.length) return null;
-  const tot = rs.reduce((a, r) => a + r.p, 0), cnt = rs.map(() => 0), order = [];
-  for (let j = 0; j < 10; j++) { let bi = 0, bv = -1e9; rs.forEach((r, i) => { const v = r.p / tot * (j + 1) - cnt[i]; if (v > bv) { bv = v; bi = i; } }); cnt[bi]++; order.push(rs[bi].s); }  // spread out: 70/30 -> b b p b b p b b p b
-  return order[Math.round(Date.parse(day + "T12:00:00") / DAY) % 10];
-}
-const fsSourceName = s => !s ? "Nothing" : s.startsWith("b:") ? s.slice(2) : s === "texts" ? "My own texts" : s === "picks" ? `${gName()}'s picks` : s === "stories" ? "Starter stories" : s;
-const fsSourceSub = s => !s ? "" : s.startsWith("b:") ? (bookPages(s.slice(2)).length ? "Binder · next file, then reread" : "Empty for now · add files in Read") : s === "texts" ? "Where you left off" : s === "picks" ? "Readings she picks for your level" : "Short stories with words you know";
+const fsSrcName = s => !s ? "Nothing" : s.startsWith("b:") ? s.slice(2) : s === "texts" ? "Your own texts" : s === "picks" ? "Readings at your level" : s === "wiki" ? "Wikipedia picks" : s === "stories" ? "Stories at your level" : s;
+const fsFilesSub = name => { const n = bookPages(name).length; return n ? `${num(n)} file${n === 1 ? "" : "s"}` : "empty"; };
 function fsRowFor(s) {
   const d = localDay();
+  if (s === "wiki") { const pk = pickTarget() && !topPick.none ? topPick() : null;  // v269: Wikipedia only
+    if (pk) return { k: "pick", t: pk.t, title: conv(pk.t), en: pk.en || "", sub: `${pk.en ? pk.en + " · " : ""}Wikipedia · you know about ${pk.sc}%` };
+    if (pickTarget() && !topPick.none && navigator.onLine !== false) return { k: "wait", title: "Finding today's article…", sub: "Wikipedia, at your level", nofreeze: true };
+    return null; }
   if (s && s.startsWith("b:")) {
     const name = s.slice(2), b = books.list[name]; if (!b) return null;
     const ps = bookPages(name), nx = ps.find(p => !p.fin);
@@ -16359,16 +16393,47 @@ function fsRowFor(s) {
 }
 function fsReadRows() {
   const d = localDay(), fr = store.get("radical-today-read", null), f = fsGet();
-  if (fr && fr.day === d && fr.v === 261) return fr.rows;
-  const F = fsToday(), rows = [], c = courseNow();
+  if (fr && fr.day === d && fr.v === 269) return fr.rows;
+  const rows = [], c = courseNow();
   if (c && c.on && f.lessons) {
     if (c.day !== d && !readRows.rolling) { readRows.rolling = true; courseRoll().catch(() => {}).finally(() => { readRows.rolling = false; planChanged(true); if (!$("todayScreen").hidden) renderToday(); }); return []; }
     const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } });
-    if (F.read && courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });
+    if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });
   }
-  if (F.read && !rows.some(r => r.k === "lstory")) { const r = fsRowFor(fsSource(f, d)); if (r) rows.push(r); }
-  if (!rows.some(r => r.nofreeze)) store.set("radical-today-read", { day: d, rows, v: 261 });
+  (f.rd || []).filter(r => r.m === "day").forEach(r => { const x = fsDayRow(r.s); if (x) rows.push(x); });
+  if (!rows.some(r => r.nofreeze)) store.set("radical-today-read", { day: d, rows, v: 269 });
   return rows;
+}
+// Every day: a binder's newest file, whole, from the top each new day (until a newer file is added); else one reading
+function fsDayRow(s) {
+  if (s.startsWith("b:")) { const name = s.slice(2); if (!books.list[name]) return null; const h = fsNewest(name);
+    return h ? { k: "reread", hid: h.id, title: fileName(h), sub: `${name} · about ${fsMinOf(textWords(h))} min`, lr: localDay(), every: true } : { k: "addpage", book: name, n: 1 }; }
+  return fsRowFor(s) || (s === "wiki" ? fsRowFor("picks") : null);  // offline: a reading at your level instead
+}
+// A new day starts an Every day file from the top; the same day keeps your place (scroll, ribbon, the PDF's page)
+function fsFresh(hid) {
+  const h = textHistory.find(y => y.id === hid), d = localDay(); if (!h || h.evDay === d) return;
+  h.evDay = d; h.fin = false; if (h.doc) h.doc.i = 0;
+  const sc = store.get("radical-scroll", {}) || {}; delete sc[hid]; store.set("radical-scroll", sc);
+  const mk = store.get("radical-marks", {}) || {}; if (mk[hid]) { delete mk[hid]; store.set("radical-marks", mk); }
+  saveHistory();
+}
+// On the side: optional rows under the list (never needed to finish the day; their words still count)
+function fsSideRows() {
+  const f = fsGet(), d = localDay(); if (!fsOn() || !f) return [];
+  const fr = store.get("radical-fs-side", null); let out;
+  if (fr && fr.day === d && fr.v === 269) out = fr.rows.slice();
+  else { out = []; (f.rd || []).filter(r => r.m === "side").forEach(r => { const x = fsRowFor(r.s); if (x && x.k !== "addpage") out.push({ ...x, side: true }); });
+    if (!out.some(r => r.nofreeze)) store.set("radical-fs-side", { day: d, rows: out, v: 269 }); }
+  // a ribbon in a text that isn't on the list yet
+  const m = bookmarkFor(), main = readRows();
+  if (m && ![...main, ...out].some(r => r.hid === m.h.id)) out.unshift({ k: "read", hid: m.h.id, title: `Keep reading ${histName(m.h)}`, sub: `Ribbon at ${conv(m.w)}`, side: true });
+  return out;
+}
+function fsSideBox() {
+  const rs = fsSideRows(); if (!rs.length) return null;
+  const w = el("div", "fsside"); w.append(el("p", "fssidelab", "On the side · if you like"));
+  w.append(planList({ items: rs.map(r => { const x = rowState(r); x.s = `Optional${x.s ? " · " + x.s : ""}`; return x; }) }, true)); return w;
 }
 function fsLog(total) {
   const f = fsGet(), d = localDay(); if (!f || (f.log || {})[d]) return;
@@ -16391,367 +16456,80 @@ function fsToggle() {
   const t = el("div", "fstoggle"), on = fsWants(), f = fsGet(), wait = !!(f && f.at && localDay() < f.at);
   const a = btn("", on ? "" : "on", () => { if (fsOn()) fsSwitch(false); }), b = btn("", on ? "on" : "", () => { if (!fsOn()) fsSwitch(true); });
   a.innerHTML = `<span class="fsface"></span><span><b lang="zh">${esc(gName())}</b>'s plan</span>`; a.querySelector(".fsface").append(faceEl(guide().key));
-  b.innerHTML = `<span class="fsseal">${esc(fsInitial())}</span><span>Freestyle</span>`;
+  b.innerHTML = `<span class="fsseal">${esc(fsInitial())}</span><span class="fsnm2">${esc(fsName())}</span>`;
   a.setAttribute("aria-pressed", !on); b.setAttribute("aria-pressed", on); t.append(a, b);
   if (wait) { const w = el("div", "fswrap"); w.append(t, el("p", "fswait", esc(on ? "Freestyle starts tomorrow. Today's list stays." : `${gName()}'s plan starts tomorrow. Today's list stays.`))); return w; }
   return t;
 }
 const fsInitial = () => { const n = (store.get("radical-first-name", "") || "").trim(); return n ? [...n][0].toUpperCase() : "我"; };
-// ---- the goal and its forecast
-// v262: a binder goal is a percent of the book (Kindle's %, which doesn't change with the font). You tell it where you
-// are now and then; it counts the pages you add in between and learns how much of the book one page is.
-// Marks live on the binder: books.list[name].pct = [{d, p, n}] (day, percent, pages in the binder then).
-function fsPct(name) {
-  const b = (books.list || {})[name], ms = ((b && b.pct) || []).slice().sort((a, x) => a.d < x.d ? -1 : a.d > x.d ? 1 : a.n - x.n), n = bookPages(name).length;
-  if (!ms.length) return { now: 0, per: null, marks: ms, past: [], n, none: true };
-  const a = ms[0], z = ms[ms.length - 1], per = z.n > a.n && z.p > a.p ? (z.p - a.p) / (z.n - a.n) : null;
-  const now = Math.min(z.p >= 100 ? 100 : 99, z.p + (per ? Math.max(0, n - z.n) * per : 0));
-  const past = []; let last = a.p; ms.slice(1).forEach(m => { for (let i = Math.floor(last); i < Math.floor(m.p); i++) past.push(m.d); last = Math.max(last, m.p); });
-  if (per && n > z.n) { const pages = bookPages(name).slice(z.n); let v = z.p; pages.forEach(pg => { const d = localDay(madeOf(pg)), nv = Math.min(99, v + per); for (let i = Math.floor(v); i < Math.floor(nv); i++) past.push(d); v = nv; }); }
-  return { now, per, marks: ms, past, n, start: a.p };
-}
-function fsPctSet(name, p) {
-  const b = (books.list || {})[name]; if (!b) return; const d = localDay(), n = bookPages(name).length;
-  b.pct = (b.pct || []).filter(m => !(m.d === d && m.n === n)); b.pct.push({ d, p: Math.max(0, Math.min(100, p)), n }); b.t = b.t || Date.now(); saveBooks();
-}
-// v264 (David: "my goals are to finish that book and to study the words"): up to 3 goals, f.goals; the old f.goal moves in
-function fsGoals(f) { if (!f) return []; if (!Array.isArray(f.goals)) f.goals = f.goal && f.goal.k && f.goal.k !== "none" ? [f.goal] : []; delete f.goal; return f.goals; }
-const fsG0 = f => fsGoals(f)[0] || { k: "none" };
-// v264: make an empty binder (named in the plan) so a goal or a reading source can point at it before it has pages
-function fsNewBinder(v) { if (!books.list[v]) books.list[v] = { pages: 0, cast: [], story: "", upto: 0, t: Date.now() }; books.last = v; saveBooks(); paintBookChip(); }
-function fsNameBox(holder, done, ph) {
-  const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 40; inp.placeholder = ph || "Binder name"; inp.autocomplete = "off";
-  const go = () => { const v = inp.value.trim(); if (!v) return; fsNewBinder(v); done(v); };
-  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
-  const r = el("div", "row fsnbrow"); r.append(inp, btn("Add", "btn", go)); holder.replaceWith(r); inp.focus(); return r;
-}
-function fsMeasure(g) {
-  if (!g || g.k === "none") return null;
-  const S = wordStages();
-  if (g.k === "deck") {
-    const L = g.L, ws = myWords.filter(w => inList(w, L)), have = ws.filter(practiced), set = new Set(ws.map(w => w.word));
-    const total = isLevel(L) ? ((levelData[L] || []).length || ws.length) : L === "top" ? commonSize() : (setCache[L] ? Math.max(setCache[L].length, ws.length) : ws.length);
-    const past = [...S.seen.entries()].filter(([w]) => set.has(w)).map(x => x[1]);
-    return { now: have.length, total, unit: "words", name: keyName(L), past };
-  }
-  if (g.k === "words") return { now: S.familiar.size, total: g.n || 1000, unit: "words you know", name: `${num(g.n || 1000)} words`, past: [...S.familiar.values()] };
-  if (g.k === "binder" && g.by === "pages") { const ps = bookPages(g.book || ""), base = Math.min(g.base || 0, ps.length), add = ps.slice(base);
-    return { now: add.length, total: g.n || 20, unit: "files added", name: `${g.book || "A binder"}: ${num(g.n || 20)} files`, past: add.map(pg => localDay(madeOf(pg))), pages: true }; }
-  if (g.k === "binder") { const P = fsPct(g.book || ""); return { now: Math.floor(P.now), total: 100, unit: "%", pct: true, P, name: g.book || "A binder", past: P.past }; }
-  return null;
-}
-// How fast it moves in a week, at these days
-function fsRate(f, week, g = fsG0(f)) {
-  const days = week || f.week || [], ds = fsDecks(f), tot = ds.reduce((a, x) => a + x[1], 0) || 1;
-  const newWk = days.reduce((a, w) => a + (w.k === "both" || w.k === "cards" ? fsCards(w.m, w.k) * FS_NEW : 0), 0);
-  if (g.k === "deck") { const p = (f.decks || {})[g.L] || 0; return newWk * p / tot; }
-  if (g.k === "words") return newWk * .8;
-  if (g.k === "binder") { const rs = (f.reads || []).filter(r => r.p > 0), rt = rs.reduce((a, r) => a + r.p, 0) || 1, bp = (rs.find(r => r.s === "b:" + g.book) || {}).p || 0, P = fsPct(g.book || "");
-    const pagesWk = days.filter(w => w.m && (w.k === "both" || w.k === "read")).length * bp / rt;
-    if (g.by === "pages") return pagesWk;
-    if (P.per) return pagesWk * P.per;  // pages a week x how much of the book a page is
-    const a = P.marks[0], z = P.marks[P.marks.length - 1], gap = a && z ? dayGap(a.d, z.d) : 0; return gap >= 7 && z.p > a.p ? (z.p - a.p) / gap * 7 : 0; }
-  return newWk;
-}
-function fsFinish(f, week, g = fsG0(f)) { const M = fsMeasure(g); if (!M) return null; const left = Math.max(0, M.total - M.now), r = fsRate(f, week, g); if (!left) return localDay(); if (r <= 0) return ""; return fsDayAdd(localDay(), Math.ceil(left / r * 7)); }
-const fsWeekAt = (f, k) => (f.week || []).map(w => w.k === "rest" || !w.m ? w : { ...w, m: w.k === "review" ? Math.max(5, Math.round(DAY_PACES[k].min * .6 / 5) * 5) : DAY_PACES[k].min });
-const fsDate = (day, yr) => { if (!day) return ""; const d = new Date(day + "T12:00:00"); if (yr) return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); const s = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); return d.getFullYear() === new Date().getFullYear() ? s : `${s} '${String(d.getFullYear()).slice(2)}`; };
-function fsChart(f, g = fsG0(f)) {
-  const M = fsMeasure(g), fin = fsFinish(f, null, g), today = localDay(), NS2 = "http://www.w3.org/2000/svg";
-  const W = 330, H = 170, x0 = 34, y0 = 145, yTop = 12;
-  const past = (M.past || []).filter(Boolean).sort(), start = past.length ? (dayGap(past[0], today) > 120 ? fsDayAdd(today, -120) : [past[0], fsDayAdd(today, -14)].sort()[0]) : fsDayAdd(today, -14);
-  const endD = [fin, g.date, fsDayAdd(today, 30)].filter(Boolean).sort().pop(), end = fsDayAdd(endD, 14), span = Math.max(1, dayGap(start, end));
-  const X = d => x0 + (W - x0 - 6) * Math.max(0, dayGap(start, d)) / span, lo = 0, Y = v => y0 - (y0 - yTop) * (v - lo) / Math.max(1, M.total - lo);
-  let before = M.now - past.filter(d => d >= start).length, pts = [[start, before]]; past.filter(d => d >= start && d <= today).forEach(d => { before++; pts.push([d, before]); }); pts.push([today, M.now]);
-  const path = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(" ");
-  const months = []; for (let t = new Date(start + "T12:00:00"); t <= new Date(end + "T12:00:00"); t.setMonth(t.getMonth() + 1, 1)) { const d = localDay(t.getTime() + dayEndAt() * 36e5); if (d >= start) months.push(d); }
-  const step = Math.ceil(months.length / 5);
-  let s = `<svg class="fschart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Forecast"><g class="fsax">`;
-  s += `<text x="0" y="${yTop + 4}">${num(M.total)}${M.pct ? "%" : ""}</text><text x="0" y="${y0 + 3}">${num(lo)}</text>`;
-  months.filter((_, i) => i % step === 0).forEach(d => { s += `<text x="${X(d).toFixed(1)}" y="${H - 4}" text-anchor="middle">${new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short" })}</text>`; });
-  s += `</g><line class="fsgl" x1="${x0}" y1="${yTop}" x2="${W}" y2="${yTop}"/><line class="fsbase" x1="${x0}" y1="${y0}" x2="${W}" y2="${y0}"/>`;
-  if (g.date) { const gx = X(g.date).toFixed(1); s += `<line class="fsdate" x1="${gx}" y1="4" x2="${gx}" y2="${y0 + 4}"/><rect class="fsdtag" x="${Math.min(W - 54, +gx + 4)}" y="${yTop + 22}" width="52" height="17" rx="8.5"/><text class="fsdtt" x="${Math.min(W - 54, +gx + 4) + 26}" y="${yTop + 34}" text-anchor="middle">${esc(fsDate(g.date))}</text>`; }
-  s += `<path class="fspast" d="${path}"/>`;
-  if (fin) s += `<path class="fsproj" d="M${X(today).toFixed(1)} ${Y(M.now).toFixed(1)} L${X(fin).toFixed(1)} ${Y(M.total).toFixed(1)}"/><circle class="fsdot" cx="${X(fin).toFixed(1)}" cy="${Y(M.total).toFixed(1)}" r="4.5"/>`;
-  s += `<circle class="fsdot" cx="${X(today).toFixed(1)}" cy="${Y(M.now).toFixed(1)}" r="5"/><text class="fstoday" x="${(X(today) - 8).toFixed(1)}" y="${(Y(M.now) < yTop + 20 ? Y(M.now) + 16 : Y(M.now) - 9).toFixed(1)}" text-anchor="end">today · ${num(M.now)}${M.pct ? "%" : ""}</text></svg>`;
-  return s;
-}
-const fsCurPace = f => PACE_ORDER.find(k => JSON.stringify(fsWeekAt(f, k)) === JSON.stringify(f.week)) || "";
-function fsVerdict(f, pace, g = fsG0(f)) {
-  const M = fsMeasure(g), fin = fsFinish(f, null, g), gd = g.date;
-  if (!M) return "";
-  if (M.now >= M.total) return `You've reached it. Time for a new goal.`;
-  if (!fin && g.k === "binder" && M.pct && !M.P.per) return M.P.none ? `Tell me how far through it you are, and I'll start counting.` : `Add a page or two, then update your %. That tells me how much of it a page is.`;
-  if (!fin) return `Nothing in your week moves this goal yet. Give it a share or some days.`;
-  if (!gd) return `At this pace you finish about <b class="fsok">${esc(fsDate(fin, true))}</b>.`;
-  const gap = dayGap(gd, fin), wk = n => { const w = Math.round(Math.abs(n) / 7); return w >= 2 ? `${numWord(w, true)} weeks` : w === 1 ? "a week" : `${numWord(Math.abs(n), true)} day${Math.abs(n) === 1 ? "" : "s"}`; };
-  if (gap <= 0) return `You finish about <b class="fsok">${esc(fsDate(fin))}</b>${gap < -3 ? `, ${wk(gap)} early` : ", right on time"}.`;
-  const fix = PACE_ORDER.find(k => { const d = fsFinish(f, fsWeekAt(f, k), g); return d && d <= gd; });
-  return `You'd finish about <b class="fswarn">${esc(fsDate(fin))}</b>, ${wk(gap)} after ${esc(fsDate(gd))}.${fix && fix !== pace ? ` ${esc(DAY_PACES[fix].en)} gets you there.` : ""}`;
-}
-// ---- the planner page (a draft; Save puts it in place)
+function fsDeckSub(L) { const ws = myWords.filter(w => inList(w, L)), n = ws.length, lv = isLevel(L) || L === "top" || isReady(L); return lv ? `${num(ws.filter(practiced).length)} studied${levelData[L] ? ` of ${num(levelData[L].length)}` : ""}` : `${num(n)} word${n === 1 ? "" : "s"}`; }
+function fsDeckChoices(f) { return [...new Set([...allLists().map(x => x[0]).filter(L => L !== "all" && !isGroup(L)), ...levelsOn(), ...((f && f.dk) || [])])]; }
 function fsDefault() {
-  const ls = allLists().map(x => x[0]).filter(L => L !== "all" && !isGroup(L)), cur = ls.includes(curList) ? curList : ls[0];
-  const lv = levelsOn().find(L => !isStarter(L) || levelsOn().length === 1);
-  const pick = [...new Set([cur, ...(lv ? [lv] : []), ...ls.filter(L => L !== cur && myWords.some(w => inList(w, L) && practiced(w)))])].filter(Boolean).slice(0, 3);
-  const decks0 = {}; pick.forEach((L, i) => decks0[L] = pick.length === 1 ? 100 : i === 0 ? (pick.length === 2 ? 60 : 50) : pick.length === 2 ? 40 : 25);
-  const bk = Object.keys(books.list || {}).find(n => !books.list[n].ended), reads = [];
-  if (bk) reads.push({ s: "b:" + bk, p: 70 }, { s: beginnerish() ? "stories" : "picks", p: 30 }); else reads.push({ s: beginnerish() ? "stories" : "picks", p: 100 });
-  const P = dayPace(), k = readOn() ? "both" : "cards";
-  // the goal: a level you have on, else a deck with words still to learn, else a number of words you know
-  const open = L => { const M = fsMeasure({ k: "deck", L }); return M && M.total > M.now; }, gL = lv || pick.find(open);
-  const goal0 = gL ? { k: "deck", L: gL, date: "" } : { k: "words", n: Math.max(500, Math.ceil((wordStages().familiar.size + 300) / 100) * 100), date: "" };
-  return { on: false, goals: [goal0], week: FS_DAYS.map((_, i) => i === 6 ? { m: 0, k: "rest" } : { m: P.min, k }), decks: decks0, reads, lessons: false, over: {}, log: {}, made: localDay() };
+  const ls = fsDeckChoices(), cur = ls.includes(curList) ? curList : ls[0], lv = levelsOn().find(L => !isStarter(L) || levelsOn().length === 1);
+  const bk = Object.keys(books.list || {}).find(n => !books.list[n].ended), easy = beginnerish() ? "stories" : "wiki";
+  return { v: 269, on: false, name: "Freestyle", pace: paceKey(), dk: [...new Set([cur, lv].filter(Boolean))], rd: bk ? [{ s: "b:" + bk, m: "day" }, { s: easy, m: "side" }] : [{ s: easy, m: "day" }], lessons: false, log: {}, made: localDay() };
 }
 function openFreestyle() {
-  const f0 = fsGet(); openFreestyle.d = JSON.parse(JSON.stringify(f0 || fsDefault()));
-  fsGoals(openFreestyle.d).forEach(g => { if (g.k === "deck" && isLevel(g.L)) loadLevels(levelSys(g.L)).then(() => { if (!$("fsScreen").hidden) paintFs(); }).catch(() => {}); });
+  const f0 = fsGet(); openFreestyle.d = JSON.parse(JSON.stringify(f0 ? fsNorm(f0) : fsDefault()));
   closeMenu(); go("fsScreen"); paintFs();
 }
+// The setup page: a name, decks, readings (Every day / On the side), how hard, and Save plan pinned at the bottom
 function paintFs() {
   const f = openFreestyle.d, box = $("fsBody"), sc = $("fsScreen").scrollTop; if (!f || !box) return;
   box.replaceChildren();
-  const g = guide(), on = fsOn();
   box.append(el("div", "fshead", `<h2 class="fstitle">Freestyle</h2><span class="fsby">planned by you</span>`));
-  box.append(gSpeech(g.key, esc("Set a goal, and I'll show you when you'll get there."), "fsguide", "md"));
-  const lab = (t, r) => { const x = el("div", "fslab", esc(t)); if (r) x.append(r); return x; };
-  // Goals (v264: up to 3, each with its own forecast)
-  const GS = fsGoals(f);
-  const newGoal = () => { const has = k => GS.some(x => x.k === k), bs = Object.keys(books.list || {});
-    if (bs.length && !has("binder")) return { k: "binder", book: bs[0], by: (books.list[bs[0]].pct || []).length || bookPages(bs[0]).length ? "pct" : "pages", n: 20, base: bookPages(bs[0]).length, date: "" };
-    if (!has("words")) return { k: "words", n: Math.max(500, Math.ceil((wordStages().familiar.size + 300) / 100) * 100), date: "" };
-    return { k: "deck", L: Object.keys(f.decks)[0] || curList, date: "" }; };
-  box.append(lab(GS.length > 1 ? "Goals" : "Goal", GS.length < 3 ? btn(GS.length ? "+ Add a goal" : "+ Set a goal", "linkbtn fsadd", () => { GS.push(newGoal()); paintFs(); }) : null));
-  if (!GS.length) box.append(el("div", "fscard", `<p class="fsnote">No goal. Your week still runs; set one to see when you'll get there.</p>`));
-  const setBook = (G, v) => { G.book = v; G.base = bookPages(v).length; if (!G.by) G.by = (books.list[v] && ((books.list[v].pct || []).length || bookPages(v).length)) ? "pct" : "pages"; };
-  GS.forEach((G, gi) => {
-    const gc = el("div", "fscard fsgoalc");
-    if (GS.length > 1) gc.append(el("div", "fsgh", `<b>Goal ${gi + 1}</b>`));
-    gc.firstChild && gc.firstChild.append(btn("Remove", "linkbtn", () => { GS.splice(gi, 1); paintFs(); }));
-    const kinds = el("div", "pills fskinds"); [["deck", "Finish a deck"], ["words", "Know # words"], ["binder", "Read a binder"]].forEach(([k, n]) => {
-      const b = btn(n, "", () => { if (G.k === k) return; const d = G.date; Object.keys(G).forEach(x => delete G[x]); G.k = k; G.date = d;
-        if (k === "deck") G.L = Object.keys(f.decks)[0] || curList; if (k === "words") G.n = Math.max(500, Math.ceil((wordStages().familiar.size + 300) / 100) * 100);
-        if (k === "binder") { const b0 = Object.keys(books.list || {})[0]; G.n = 20; if (b0) setBook(G, b0); else G.by = "pages"; }
-        if (G.k === "deck" && isLevel(G.L)) loadLevels(levelSys(G.L)).then(paintFs).catch(() => {}); paintFs(); });
-      b.setAttribute("aria-pressed", G.k === k); kinds.append(b); });
-    gc.append(kinds);
-    if (GS.length === 1) gc.append(btn("No goal", "linkbtn fsnogoal", () => { GS.splice(0, 1); paintFs(); }));
-    const M = fsMeasure(G);
-    if (G.k === "deck") { const s = el("select", "fssel"); allLists().filter(x => x[0] !== "all" && !isGroup(x[0])).forEach(([L, n]) => { const o = el("option", "", esc(n)); o.value = L; o.selected = L === G.L; s.append(o); }); s.onchange = () => { G.L = s.value; if (isLevel(G.L)) loadLevels(levelSys(G.L)).then(paintFs).catch(() => {}); paintFs(); }; gc.append(s); }
-    if (G.k === "words") { const st = el("div", "fsstep"), dn = btn("−", "", () => { G.n = Math.max(100, (G.n || 1000) - 100); paintFs(); }), up = btn("+", "", () => { G.n = (G.n || 1000) + 100; paintFs(); }); st.append(dn, el("b", "", `${num(G.n || 1000)} words you know`), up); gc.append(st); }
-    if (G.k === "binder") {
-      const bs = Object.keys(books.list || {});
-      const named = v => { setBook(G, v); G.by = bookPages(v).length ? G.by : "pages"; f.reads = f.reads || []; if (!f.reads.some(r => r.s === "b:" + v)) f.reads.push({ s: "b:" + v, p: Math.round(fsEven(f.reads)) }); paintFs(); };
-      if (!bs.length) { const nb = btn("＋ New binder", "btn outl small fsnbbtn"); nb.onclick = () => fsNameBox(nb, named, "Name it: class notes, a book…"); gc.append(nb, el("p", "fsnote", "Name a binder, then add pages to it as you go.")); }
-      else {
-        const s = el("select", "fssel"); bs.forEach(n => { const o = el("option", "", esc(n)); o.value = n; o.selected = n === G.book; s.append(o); });
-        const on = el("option", "", "＋ New binder…"); on.value = "__new"; s.append(on);
-        s.onchange = () => { if (s.value === "__new") { fsNameBox(s, named, "Name it: class notes, a book…"); return; } setBook(G, s.value); paintFs(); };
-        const by = el("div", "seg2 fsby2"); [["pct", "Finish it"], ["pages", "Add files"]].forEach(([k, n]) => { const b = btn(n, "", () => { G.by = k; if (k === "pages") { G.base = bookPages(G.book).length; G.n = G.n || 20; } paintFs(); }); b.setAttribute("aria-pressed", (G.by || "pct") === k); by.append(b); });
-        gc.append(s, by);
-        if (G.by === "pages") {
-          const st = el("div", "fsstep"), dn = btn("−", "", () => { G.n = Math.max(1, (G.n || 20) - 5); paintFs(); }), up = btn("+", "", () => { G.n = (G.n || 20) + 5; paintFs(); });
-          st.append(dn, el("b", "", `${num(G.n || 20)} new files`), up);
-          gc.append(st, el("p", "fsnote", "For binders with no end, like class notes. Counts pages you add from now on."));
-        } else {
-          const P = fsPct(G.book), st = el("label", "fsstep fspages"), ni = el("input"); ni.type = "number"; ni.inputMode = "decimal"; ni.min = 0; ni.max = 100; ni.step = "any"; ni.placeholder = P.none ? "0" : String(Math.floor(P.now));
-          const save = () => { const v = parseFloat(ni.value); if (!isFinite(v)) return; fsPctSet(G.book, v); gsay(`Got it: ${num(Math.round(v * 10) / 10)}%.`, { ms: 2500 }); paintFs(); };
-          ni.onchange = save; ni.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ni.blur(); } };
-          st.append(el("span", "", P.none ? "How far through is it?" : "Update"), ni, el("span", "", "%"));
-          const since = P.none ? 0 : P.n - P.marks[P.marks.length - 1].n;
-          const info = P.none ? "Use a % you can see, like a Kindle's. It doesn't change with font size." : [`<b>${num(Math.floor(P.now))}%</b> now`, `started at ${num(P.start)}%`, since > 0 ? `${numWord(since, true)} page${since === 1 ? "" : "s"} since your last update` : "", P.per ? `about ${P.per < 1 ? (Math.round(P.per * 10) / 10) : Math.round(P.per)}% a page` : ""].filter(Boolean).join(" · ");
-          gc.append(st, el("p", "fsnote", info));
-        }
-      }
-    }
-    const dl = el("label", "fsdl"), di = el("input"); di.type = "date"; di.value = G.date || ""; di.min = fsDayAdd(localDay(), 1); di.onchange = () => { G.date = di.value || ""; paintFs(); };
-    dl.append(el("span", "", "By"), di); if (G.date) dl.append(btn("No date", "linkbtn", () => { G.date = ""; paintFs(); })); gc.append(dl);
-    if (M && !M.pct) gc.append(el("p", "fsnow", `<b>${num(M.now)}</b> of ${num(M.total)} ${esc(M.unit)}`));
-    if (M) { const ch = el("div", "fschartw"); ch.innerHTML = fsChart(f, G); gc.append(ch, el("p", "fsverdict", fsVerdict(f, fsCurPace(f), G))); }
-    box.append(gc);
+  box.append(gSpeech(guide().key, esc("Pick what you want to study. I'll build each day from it."), "fsguide", "md"));
+  const lab = t => el("div", "fslab", esc(t));
+  const row = (label, sub, on, fn) => { const b = btn("", "dprow" + (on ? " on" : ""), fn); b.innerHTML = `<span>${label}${sub ? ` <small>${esc(sub)}</small>` : ""}</span><i aria-hidden="true">${on ? "✓" : ""}</i>`; b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", on); return b; };
+  box.append(lab("Plan name"));
+  const nm = document.createElement("input"); nm.className = "fsname"; nm.maxLength = 40; nm.placeholder = "Freestyle"; nm.value = f.name || ""; nm.enterKeyHint = "done";
+  nm.oninput = () => { f.name = nm.value; }; nm.onkeydown = e => { if (e.key === "Enter") nm.blur(); }; box.append(nm);
+  box.append(lab("Flash cards from"));
+  const dl = el("div", "fslist");
+  fsDeckChoices(f).forEach(L => { const on = f.dk.includes(L); dl.append(row(esc(keyName(L)), fsDeckSub(L), on, () => { f.dk = on ? f.dk.filter(x => x !== L) : [...f.dk, L]; paintFs(); })); });
+  const c = courseNow0(); if (c) dl.append(row(`<span lang="zh">${esc(gName())}</span>'s lessons`, courseL(c), !!f.lessons, () => { f.lessons = !f.lessons; paintFs(); }));
+  box.append(dl);
+  box.append(lab("Reading from"));
+  const has = s => f.rd.some(r => r.s === s), bs = Object.keys(books.list || {}).filter(n => !books.list[n].ended || has("b:" + n));
+  [...bs.map(n => "b:" + n), "stories", "wiki", "texts", ...(has("picks") ? ["picks"] : [])].forEach(s => {
+    const r = f.rd.find(x => x.s === s), bin = s.startsWith("b:"), wrap = el("div", "fslist");
+    wrap.append(row(esc(fsSrcName(s)), bin ? fsFilesSub(s.slice(2)) : "", !!r, () => { if (r) f.rd = f.rd.filter(x => x !== r); else f.rd.push({ s, m: bin && !f.rd.some(x => x.m === "day") ? "day" : "side" }); paintFs(); }));
+    if (r) { const seg = el("div", "fsmode");
+      [["day", "Every day"], ["side", "On the side"]].forEach(([m, t]) => { const b = btn(t, r.m === m ? "on" : "", () => { r.m = m; paintFs(); }); b.setAttribute("aria-pressed", r.m === m); seg.append(b); });
+      wrap.append(seg, el("p", "fsmnote", esc(r.m === "side" ? "Optional. Never needed to finish your day." : bin ? "The newest file, start to finish, every day." : "One reading on your list every day."))); }
+    box.append(wrap);
   });
-  // Pace: one row for every goal; each pace shows when the last goal lands
-  const live = GS.filter(G => fsMeasure(G));
-  if (live.length) {
-    box.append(lab("Pace"));
-    const fc = el("div", "fscard"), cur = fsCurPace(f);
-    const seg = el("div", "fspace"); PACE_ORDER.forEach(k => { const ds = live.map(G => { const M = fsMeasure(G); return M.now >= M.total ? "done" : fsFinish(f, fsWeekAt(f, k), G); }), never = ds.some(d => d === "" || d == null), open = ds.filter(d => d && d !== "done").sort(), d = never ? "never" : open.length ? fsDate(open.pop()) : "done";
-      const b = el("button", k === cur ? "on" : "", `<b lang="zh">${DAY_PACES[k].zh}</b>${esc(DAY_PACES[k].en)}<small>${esc(d)}</small>`); b.type = "button"; b.onclick = () => { f.week = fsWeekAt(f, k); paintFs(); }; seg.append(b); });
-    fc.append(seg, el("p", "fshint", live.length > 1 ? "The date is when your last goal lands. Paces set every day of your week; change single days below." : "The paces set every day of your week. Change single days below."));
-    box.append(fc);
-  }
-  // Your week
-  const tot = f.week.reduce((a, w) => a + (w.k === "rest" ? 0 : w.m), 0), rests = f.week.filter(w => w.k === "rest" || !w.m).length;
-  box.append(lab("Your week", el("span", "fsr", "tap a day")));
-  const wk = el("div", "fsweek"), td = fsWd(localDay());
-  f.week.forEach((w, i) => { const r = w.k === "rest" || !w.m, b = el("button", "fsday" + (r ? " rest" : "") + (i === td ? " today" : ""), `<i>${FS_DAYS[i][0]}</i><b>${r ? "–" : w.m}</b><small>${r ? "rest" : "min"}</small>${r ? "" : `<em>${FS_SHORT[w.k]}</em>`}`); b.type = "button"; b.onclick = () => fsDaySheet(i); wk.append(b); });
-  box.append(wk, el("p", "fsnote", `${num(tot)} min a week${rests ? ` · ${numWord(rests, true)} rest day${rests > 1 ? "s" : ""}` : ""}`));
-  // Flash cards from
-  const ds = Object.entries(f.decks || {});
-  box.append(lab("Flash cards from", btn("+ Add deck", "linkbtn fsadd", () => fsAddSheet("deck"))));
-  box.append(fsMix(ds.map(([L, p]) => ({ id: L, name: keyName(L), sub: fsDeckSub(L), p })), (id, p) => { if (p == null) delete f.decks[id]; else f.decks[id] = p; }, "No decks yet. New words wait until you add one."));
-  // Reading from
-  box.append(lab("Reading from", btn("+ Add", "linkbtn fsadd", () => fsAddSheet("read"))));
-  box.append(fsMix((f.reads || []).map(r => ({ id: r.s, name: fsSourceName(r.s), sub: fsSourceSub(r.s), p: r.p })), (id, p) => { const r = f.reads.find(x => x.s === id); if (p == null) f.reads = f.reads.filter(x => x.s !== id); else r.p = p; }, "No reading. Your reading days become card days."));
-  // Lessons alongside
-  box.append(lab("Lessons alongside"));
-  const c = courseNow0(), ln = el("button", "fsles"); ln.type = "button";
-  ln.innerHTML = `<i lang="zh">課</i><span><b><span lang="zh">${esc(gName())}</span>'s lessons</b><small>${c ? `${esc(courseL(c))} · Lesson ${c.lesson} · 10 new words and a story` : "Pick a course first"}</small></span><span class="switch" role="switch" aria-checked="${!!f.lessons}"><span class="track"><span class="knob"></span></span></span>`;
-  ln.onclick = () => { if (!c) { courseSheet(); return; } f.lessons = !f.lessons; paintFs(); }; box.append(ln);
-  // Next 7 days
-  box.append(lab("Next 7 days", el("span", "fsr", "tap one to change it")));
-  const nx = el("div", "fscard fsnext");
-  for (let i = 0; i < 7; i++) {
-    const d = fsDayAdd(localDay(), i), F = fsDayOf(f, d), dt = new Date(d + "T12:00:00"), src = F.read ? fsSource(f, d) : null;
-    const chips = F.k === "rest" ? `<span class="fsmn">Rest day</span>` : [F.cards ? `<span class="fschip"><i lang="zh">練</i> ${F.cards} word${F.cards === 1 ? "" : "s"}${F.k === "review" ? " · review" : ""}</span>` : "", src ? `<span class="fschip"><i lang="zh">讀</i> ${esc(fsSourceName(src))}</span>` : "", f.lessons && c && F.k !== "rest" ? `<span class="fschip"><i lang="zh">課</i> lesson</span>` : ""].join("");
-    const b = el("button", "fsnx", `<span class="fswhen"><i>${dt.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</i><b>${dt.getDate()}</b></span><span class="fswhat">${chips}<small>${F.k === "rest" ? "" : `${F.m} min`}${F.over ? ` · <em>${F.over === "light" ? "lighter" : "rest"}, just this day</em>` : ""}</small></span>`); b.type = "button";
-    b.onclick = () => { f.over = f.over || {}; const o = f.over[d], w = f.week[fsWd(d)], r0 = w.k === "rest" || !w.m; f.over[d] = !o ? (r0 ? "" : "light") : o === "light" ? "rest" : ""; if (!f.over[d]) delete f.over[d]; paintFs(); };
-    nx.append(b);
-  }
-  box.append(nx);
-  // Plan vs done
-  const pv = fsPlanVs(f); if (pv) { box.append(lab("Plan vs. what you did")); box.append(pv); }
-  // Save
-  const save = btn(on ? "Save" : "Start Freestyle", "btn wide fssave", () => {
-    const was = fsGet(), turning = !was || !fsWants(); Object.keys(f.over || {}).forEach(d => { if (d < localDay()) delete f.over[d]; });
-    if (turning) { f.on = false; delete f.at; } else f.on = true;
-    fsSave(f); history.back(); if (turning) fsSwitch(true); else { store.set("radical-today-read", null); try { if (!planNow().items.some(x => x.done)) { store.set("radical-today-plan", null); planMem = null; } } catch (e) {} planChanged(true); updateCounts(); if (!$("todayScreen").hidden) renderToday(); setTimeout(() => gsay(esc("Saved. I'll follow your plan."), { ms: 4000, anyScr: true }), 300); }
-  });
-  box.append(save);
-  if (on) box.append(btn(`Back to ${gName()}'s plan`, "linkbtn fsback", () => { history.back(); fsSwitch(false); }));
+  box.append(lab("How hard"));
+  const pc = el("div", "fstiers"); PACE_ORDER.forEach(k => { const P = DAY_PACES[k], b = btn("", "fstier" + (f.pace === k ? " on" : ""), () => { f.pace = k; paintFs(); }); b.innerHTML = `<b lang="zh">${P.zh}</b><small>${esc(P.en)} · ${P.min} min</small>`; b.setAttribute("aria-pressed", f.pace === k); pc.append(b); });
+  box.append(pc);
+  const bar = el("div", "fssavebar"); bar.append(btn("Save plan", "btn wide", fsSaveDraft)); box.append(bar);
   inkify(box); $("fsScreen").scrollTop = sc;
 }
-function fsDeckSub(L) { const ws = myWords.filter(w => inList(w, L)), n = ws.length, lv = isLevel(L) || L === "top" || isReady(L); return lv ? `${num(ws.filter(practiced).length)} studied${levelData[L] ? ` of ${num(levelData[L].length)}` : ""}` : `${num(n)} word${n === 1 ? "" : "s"}`; }
-var FS_COLORS = ["#7FD3B6", "#7EA2F2", "#E7C46F", "#B79CF2", "#E07A5F", "#9BD36B"];
-function fsMix(items, set, none) {
-  const card = el("div", "fscard fsmix"); if (!items.length) { card.append(el("p", "fsnote", esc(none))); return card; }
-  const tot = items.reduce((a, x) => a + x.p, 0) || 1, bar = el("div", "fsbar"), segs = [], pcts = [];
-  // v262: whole-number shares that always add to 100; ± step by 1 and speed up while held
-  const pcs = items.map(x => Math.round(x.p / tot * 100)); pcs[pcs.length - 1] += 100 - pcs.reduce((a, v) => a + v, 0);
-  items.forEach((x, i) => { const s = el("span"); s.style.width = pcs[i] + "%"; s.style.background = FS_COLORS[i % FS_COLORS.length]; bar.append(s); segs.push(s); });
-  card.append(bar);
-  const show = () => items.forEach((x, i) => { segs[i].style.width = pcs[i] + "%"; pcts[i].textContent = pcs[i] + "%"; });
-  const step = (i, d) => {
-    if (items.length < 2) return false;
-    const nv = Math.max(0, Math.min(100, pcs[i] + d)); if (nv === pcs[i]) return false;
-    const rest = 100 - nv, oth = items.map((_, j) => j).filter(j => j !== i), ot = oth.reduce((a, j) => a + pcs[j], 0);
-    const raw = oth.map(j => ot ? rest * pcs[j] / ot : rest / oth.length), fl = raw.map(Math.floor);
-    let left = rest - fl.reduce((a, v) => a + v, 0);
-    raw.map((v, k) => [v - fl[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0) { fl[k]++; left--; } });
-    oth.forEach((j, k) => { pcs[j] = fl[k]; }); pcs[i] = nv;
-    items.forEach((x, j) => set(x.id, pcs[j])); show(); return true;
-  };
-  const done = () => { items.forEach((x, j) => { if (!pcs[j]) set(x.id, null); }); paintFs(); };
-  const hold = (b, i, d) => {
-    let t = 0, n = 0, used = false;
-    const stop = () => { if (!t) return; clearTimeout(t); t = 0; done(); };
-    const tick = () => { n++; if (!step(i, d)) { stop(); return; } t = setTimeout(tick, n < 4 ? 260 : n < 12 ? 120 : n < 30 ? 60 : 30); };
-    b.addEventListener("pointerdown", e => { e.preventDefault(); used = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} if (!step(i, d)) return; n = 0; t = setTimeout(tick, 450); });
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach(k => b.addEventListener(k, () => { if (t) stop(); else if (used) done(); used = false; }));
-    b.onclick = () => { if (used) return; if (step(i, d)) done(); };  // keyboard
-    b.oncontextmenu = e => e.preventDefault();
-  };
-  items.forEach((x, i) => {
-    const r = el("div", "fssrc");
-    r.innerHTML = `<i class="fsdot2" style="background:${FS_COLORS[i % FS_COLORS.length]}"></i><span class="fsnm"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span><b class="fspc">${pcs[i]}%</b>`;
-    pcts.push(r.querySelector(".fspc"));
-    const st = el("span", "fsst"), mi = btn("−", ""), pl = btn("+", ""); mi.setAttribute("aria-label", "Less"); pl.setAttribute("aria-label", "More");
-    hold(mi, i, -1); hold(pl, i, 1); st.append(mi, pl);
-    const rm = btn("✕", "fsrm", () => { set(x.id, null); paintFs(); }); rm.setAttribute("aria-label", "Remove");
-    r.append(st, rm); card.append(r);
-  });
-  return card;
-}
-const fsEven = rs => rs.length ? rs.reduce((a, r) => a + r.p, 0) / rs.length : 100;  // v262: a new source gets an even share
-function fsAddSheet(kind) {
-  const f = openFreestyle.d, sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove();
-  const head = el("div", "sheethead"); head.append(el("h3", "", kind === "deck" ? "Add a deck" : "Add reading"), btn("✕", "iconbtn", close)); card.append(head);
-  const add = (id, name, sub) => { const b = el("button", "bk", `<span class="bt"><b>${esc(name)}</b><small>${esc(sub)}</small></span><i class="bc">＋</i>`); b.type = "button";
-    b.onclick = () => { if (kind === "deck") { const v = Object.values(f.decks); f.decks[id] = v.length ? v.reduce((a, x) => a + x, 0) / v.length : 100; } else { f.reads = f.reads || []; f.reads.push({ s: id, p: fsEven(f.reads) }); } close(); paintFs(); }; card.append(b); };
-  if (kind === "deck") {
-    const have = new Set(Object.keys(f.decks || {})); allLists().filter(([L]) => L !== "all" && !isGroup(L) && !have.has(L)).forEach(([L, n]) => add(L, n, fsDeckSub(L)));
-    levelSystems().forEach(sys => LEVEL_N.forEach(n => { const L = LEVELS[sys].name(n); if (!have.has(L) && !allLists().some(x => x[0] === L)) add(L, L, "A level deck"); }));
-  } else {
-    const have = new Set((f.reads || []).map(r => r.s));
-    Object.keys(books.list || {}).filter(n => !have.has("b:" + n)).forEach(n => add("b:" + n, n, "Binder · next page, then reread"));
-    const nb = el("button", "bk fsnewb", `<span class="bt"><b>New binder</b><small>Name it now, add pages later</small></span><i class="bc">＋</i>`); nb.type = "button";
-    nb.onclick = () => {
-      const inp = el("input", "srcname"); inp.type = "text"; inp.maxLength = 40; inp.placeholder = "Binder name"; inp.autocomplete = "off";
-      const go = () => { const v = inp.value.trim(); if (!v) return; if (!books.list[v]) books.list[v] = { pages: 0, cast: [], story: "", upto: 0, t: Date.now() };
-        books.last = v; saveBooks(); paintBookChip();
-        if (!have.has("b:" + v)) { f.reads = f.reads || []; f.reads.push({ s: "b:" + v, p: fsEven(f.reads) }); }
-        close(); paintFs(); };
-      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
-      const r = el("div", "row fsnbrow"); r.append(inp, btn("Add", "btn", go)); nb.replaceWith(r); inp.focus();
-    };
-    card.append(nb);
-    ["texts", "picks", "stories"].filter(s => !have.has(s)).forEach(s => add(s, fsSourceName(s), fsSourceSub(s)));
-  }
-  if (card.childElementCount === 1) card.append(el("p", "fsnote", "Everything is in your plan already."));
-  sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet);
-}
-function fsDaySheet(i) {
-  const f = openFreestyle.d, w = f.week[i], sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove();
-  const paint = () => {
-    card.replaceChildren();
-    const head = el("div", "sheethead"); head.append(el("h3", "", ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][i]), btn("✕", "iconbtn", close)); card.append(head);
-    const ks = el("div", "pills fsdk"); FS_KINDS.forEach(([k, n]) => { const b = btn(n, "", () => { w.k = k; if (k !== "rest" && !w.m) w.m = 15; if (k === "rest") w.m = 0; paint(); }); b.setAttribute("aria-pressed", w.k === k || (k === "rest" && !w.m)); ks.append(b); });
-    card.append(el("p", "cflab", "What kind of day"), ks);
-    if (w.k !== "rest" && w.m) { const ms = el("div", "pills fsdm"); FS_MINS.forEach(m => { const b = btn(`${m}`, "", () => { w.m = m; paint(); }); b.setAttribute("aria-pressed", w.m === m); ms.append(b); }); card.append(el("p", "cflab", "Minutes"), ms);
-      const F = { cards: fsCards(w.m, w.k), read: fsReadN(w.m, w.k) }; card.append(el("p", "fsnote", [F.cards ? `${F.cards} flash card words${w.k === "review" ? ", reviews only" : ""}` : "", F.read ? `${num(F.read)} words read` : ""].filter(Boolean).join(" and ") + ".")); }
-    card.append(btn("Done", "btn wide", () => { close(); paintFs(); }));
-  };
-  sheet.onclick = e => { if (e.target === sheet) { close(); paintFs(); } }; sheet.append(card); document.body.append(sheet); paint();
-}
-// Planned against done, a bar pair a week (cards, plus reading at one card for ten words)
-function fsPlanVs(f) {
-  const log = f.log || {}, ks = Object.keys(log).filter(d => d < localDay()).sort(); if (ks.length < 3) return null;
-  const days = store.get("radical-days", {}), weeks = new Map();
-  ks.forEach(d => { const mon = fsDayAdd(d, -fsWd(d)), L = log[d], t = days[d] || {}, w = weeks.get(mon) || { p: 0, d: 0 };
-    w.p += (L.c || 0) + (L.r || 0) / 10; w.d += Math.min(t.c || 0, (L.c || 0) * 2) + Math.min(t.w || 0, (L.r || 0) * 2) / 10; weeks.set(mon, w); });
-  const ws = [...weeks.entries()].slice(-6), mx = Math.max(1, ...ws.map(([, w]) => Math.max(w.p, w.d))), card = el("div", "fscard");
-  const g = el("div", "fsweeks"); ws.forEach(([mon, w]) => { const short = w.d < w.p * .7; g.append(el("div", "fswk", `<span class="fsbars"><u style="height:${w.p / mx * 60}px"></u><s class="${short ? "short" : ""}" style="height:${w.d / mx * 60}px"></s></span>${esc(fsDate(mon))}`)); });
-  const last = ws[ws.length - 1][1], ds = fsGoals(f).map(G => fsFinish(f, null, G)).filter(d => d != null), fin = ds.length && ds.every(Boolean) ? ds.sort().pop() : "";
-  card.append(g, el("p", "fslegend", `<i class="lp"></i>planned <i class="ld"></i>done <i class="ls"></i>short week`),
-    el("p", "fsverdict", esc(last.d >= last.p * .9 ? "You're keeping to your plan." : last.d >= last.p * .6 ? "A bit under plan last week. That's fine." : "A short week. Your forecast moves with you, no catching up needed.") + (fin ? ` Finish about <b class="fsok">${esc(fsDate(fin))}</b>.` : "")));
-  return card;
-}
-// ---- on the daily list: the goal line (Freestyle), or her course's forecast (her plan)
-const fsDayName = () => { const M = fsMeasure(fsG0(fsGet())); return M ? M.name : "your own plan"; };
-function fsGoalLine() {
-  const f = fsGet(), GS = fsGoals(f).filter(G => fsMeasure(G)), row = el("button", "fsgoal"); row.type = "button"; row.onclick = openFreestyle;
-  if (!GS.length) { row.innerHTML = `<span><b>Freestyle</b><small>No goal set</small></span><em>Plan ›</em>`; return row; }
-  const G = GS[0], M = fsMeasure(G), fin = fsFinish(f, null, G), gd = G.date, ok = fin && (!gd || fin <= gd), more = GS.length - 1;
-  row.innerHTML = `<span><b>${esc(M.name)}${gd ? ` by ${esc(fsDate(gd))}` : ""}</b><small>${M.pct ? `${num(M.now)}% through` : `${num(M.now)} of ${num(M.total)} ${esc(M.unit)}`}${fin ? ` · <i class="${ok ? "fsok" : "fswarn"}">${gd ? (ok ? "on track" : `about ${esc(fsDate(fin))}`) : `done about ${esc(fsDate(fin))}`}</i>` : ""}${more ? ` · +${more} more goal${more > 1 ? "s" : ""}` : ""}</small></span><em>Plan ›</em>`;
-  return row;
-}
-async function courseFinish(c, paceK) { const tot = await courseLessons(c), per = DAY_PACES[paceK].lesson / 10, left = Math.max(0, tot - c.lesson + 1 - (c.at || 0) / 10); return { tot, day: fsDayAdd(localDay(), Math.ceil(left / per)) }; }
-function courseGoalLine(c) {
-  const row = el("button", "fsgoal"); row.type = "button"; row.innerHTML = `<span><b>${esc(courseL(c))} · Lesson ${c.lesson}</b><small>&nbsp;</small></span><em>Forecast ›</em>`;
-  courseFinish(c, paceKey()).then(r => { row.querySelector("small").innerHTML = `Lesson ${c.lesson} of ${num(r.tot)} · done about <i class="fsok">${esc(fsDate(r.day, true))}</i>`; }).catch(() => {});
-  row.onclick = () => courseForecast(c); return row;
-}
-async function courseForecast(c) {
-  const sheet = el("div", "sheet"), card = el("div", "sheetcard plans"), close = () => sheet.remove(), cur = paceKey();
-  const head = el("div", "sheethead"); head.append(el("h3", "", `${courseL(c)} forecast`), btn("✕", "iconbtn", close)); card.append(head);
-  const rs = await Promise.all(PACE_ORDER.map(k => courseFinish(c, k)));
-  card.append(el("p", "fsnote", `Lesson ${c.lesson} of ${num(rs[0].tot)}. When you'd finish at each pace:`));
-  PACE_ORDER.forEach((k, i) => { const P = DAY_PACES[k], b = el("button", "bk" + (k === cur ? " on" : ""), `<i class="bi crs" lang="zh">${P.zh}</i><span class="bt"><b>${esc(P.en)}</b><small>About ${P.min} min a day · done about ${esc(fsDate(rs[i].day, true))}</small></span><i class="bc">${k === cur ? "✓" : ""}</i>`); b.type = "button"; b.onclick = () => { setPace(k); close(); if (!$("todayScreen").hidden) renderToday(); }; card.append(b); });
-  card.append(btn("Make my own plan: Freestyle", "linkbtn fsfree", () => { close(); openFreestyle(); }));
-  sheet.onclick = e => { if (e.target === sheet) close(); }; sheet.append(card); document.body.append(sheet);
+function fsSaveDraft() {
+  const d = openFreestyle.d, f0 = fsGet(); if (!d) return;
+  if (!d.dk.length && !d.rd.length) { gsay(esc("Tick a deck or a reading first."), { ms: 3500 }); return; }
+  d.name = String(d.name || "").trim() || "Freestyle"; d.v = 269;
+  if (f0) { d.on = f0.on; if (f0.at) d.at = f0.at; else delete d.at; }
+  fsSave(d); fsToday.c = null; store.set("radical-fs-side", null);
+  // today's list follows the new plan, except for parts already done (David: a change never undoes what's done)
+  if (fsOn()) { let p = null; try { p = planNow(); } catch (e) {}
+    if (!(p && p.items.some(x => x.done && x.k !== "cards" && x.k !== "tones"))) store.set("radical-today-read", null);
+    if (!doneToday().size) { store.set("radical-today-plan", null); planMem = null; }
+    planChanged(true); updateCounts(); }
+  back();
+  if (!fsWants()) fsSwitch(true);
+  else { if (!$("todayScreen").hidden) renderToday(); if (!$("wordsScreen").hidden) renderWords(); gsay(esc("Saved. Today's list follows your plan."), { ms: 3500, anyScr: true }); }
 }
 // On Practice: Freestyle is always a tap away
 function paintFsPrac() {
   const box = $("fsPrac"); if (!box) return; box.replaceChildren();
   if (!setupDone()) return;
   if (fsOn()) {
-    const f = fsGet(), GS = fsGoals(f).filter(G => fsMeasure(G)), c = el("div", "fsprac");
-    const bar = G => { const M = fsMeasure(G); return `${GS.length > 1 ? `<div class="fspname">${esc(M.name)}${G.date ? ` by ${esc(fsDate(G.date))}` : ""}</div>` : ""}<div class="fspbar"><u style="width:${Math.min(100, M.now / Math.max(1, M.total) * 100)}%"></u></div><div class="fspn"><span>${num(M.now)}${M.pct ? "%" : " " + esc(M.unit)}</span><span>${num(M.total)}${M.pct ? "%" : ""}</span></div>`; };
-    const G0 = GS[0], M0 = G0 && fsMeasure(G0);
-    c.innerHTML = `<div class="fsph"><span class="fsseal big">${esc(fsInitial())}</span><span><b>Freestyle</b><small>${GS.length > 1 ? `${numWord(GS.length, true)} goals` : M0 ? `${esc(M0.name)}${G0.date ? ` by ${esc(fsDate(G0.date))}` : ""}` : "Your own plan"}</small></span></div>${GS.map(bar).join("")}`;
+    const f = fsGet(), P = fsPace(f), c = el("div", "fsprac");
+    c.innerHTML = `<div class="fsph"><span class="fsseal big">${esc(fsInitial())}</span><span><b>${esc(fsName())}</b><small><span lang="zh">${P.zh}</span> ${esc(P.en)} · ${num(fsDecks(f).length)} deck${fsDecks(f).length === 1 ? "" : "s"}</small></span></div>`;
     c.querySelector(".fsph").append(btn("Edit plan", "fsedit", openFreestyle)); box.append(c);
   } else {
-    const b = el("button", "fsprac slim", `<span class="fsseal">${esc(fsInitial())}</span><span><b>Freestyle</b><small>Plan your own study: goal, week, decks</small></span><em>›</em>`); b.type = "button"; b.onclick = openFreestyle; box.append(b);
+    const b = el("button", "fsprac slim", `<span class="fsseal">${esc(fsInitial())}</span><span><b>Freestyle</b><small>Plan your own study: decks, reading, pace</small></span><em>›</em>`); b.type = "button"; b.onclick = openFreestyle; box.append(b);
   }
 }
 
