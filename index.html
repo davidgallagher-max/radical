@@ -9862,9 +9862,10 @@ async function openReviewWith(ws, run = null) {
   if (!payOk("cards")) return;
   noListen = false; lastSet = null; curHow = revHow; rq = ws.slice(); if (!tourCard.on) for (let i = rq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rq[i], rq[j]] = [rq[j], rq[i]]; }
   assignModes(rq, curHow); listenFirst(rq); drecNote.at = Date.now();
-  rDone = 0; revHist = []; rScore = newScore(); scoreShown = null; go("reviewScreen");
-  await ensure(rq.map(w => w.word + conv(w.word)).join(""));
-  showFront();
+  rDone = 0; revHist = []; rScore = newScore(); scoreShown = null;
+  const go2 = async () => { go("reviewScreen"); await ensure(rq.map(w => w.word + conv(w.word)).join("")); showFront(); };
+  if (tourCard.on) return go2();
+  lessonFirst(rq, go2);  // v268 (David: Basecamp words, never seen, no lesson): picked words and list rounds get the lesson too
 }
 async function openReview(mode = "today", count = "all", again) {
   tourCard.on = false;
