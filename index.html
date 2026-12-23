@@ -3112,7 +3112,7 @@ setInterval(() => {
     const k = lineKey((document.querySelector("#reader .line") || {})._text || "");
     if (!readNoted.has(k)) { readNoted.add(k);  // v155 (David): say "all" only when it's all
       const ls = [...document.querySelectorAll("#reader .line")].filter(l => /\p{Script=Han}/u.test(l._text || "")), all = ls.length && ls.every(l => readBefore(l));
-      if (!all && !roundReading) gsay("The ticked lines are ones you've read today. The rest add to your count.", { ms: 6000 }); }  // v220: a full reread says nothing here (her reread line covers it)
+      if (!all && !roundReading) gsay("Ticked lines you've read already. The rest add to your count.", { ms: 6000, key: "rtip" }); }  // v268 (David): quiet in the reader, behind her face  // v220: a full reread says nothing here (her reread line covers it)
   }
   if (!readArm.on) { readBank = 0; readTop = null; return; }
   const band = readBand(), st = $("readScreen").scrollTop, moved = readTop == null ? 0 : Math.abs(st - readTop); readTop = st;
