@@ -1119,6 +1119,12 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 .eddeck{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
 .eddeck>span:first-child{color:var(--muted);font-size:.92rem}
 .dplist{display:grid;margin:4px -6px 10px}
+/* v268 (David): about ten rows show, the rest scroll with a fade that says there's more; Save stays on screen */
+.sheetcard.deckpick{display:flex;flex-direction:column;overflow:hidden}
+.deckpick .dplist{flex:0 1 auto;min-height:0;max-height:min(504px,calc(88dvh - 210px));overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.deckpick .dplist.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+.deckpick .dpmore{margin:-6px 0 6px;text-align:center;font-size:.85rem;color:var(--muted)}
+.deckpick .dpacts,.deckpick .dprm,.deckpick .sheethead{flex:none}
 .dprow{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--fg);font:inherit;font-size:1rem;text-align:left;cursor:pointer}
 .dprow.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .dprow i{font-style:normal;color:var(--accent)}
@@ -9127,7 +9133,9 @@ function deckPicker({ w, title, start, save, remove, cancel }) {
   const head = el("div", "sheethead"); head.append(el("h3", "", esc(title)), btn("✕", "iconbtn", close)); head.lastChild.setAttribute("aria-label", "Cancel");
   const acts = el("div", "row dpacts");
   acts.append(btn("Save", "btn", () => { sheet.remove(); let a = [...sel]; if (a.length === 1 && a[0] === BASE_TAG && !(w && (w.common || w.set))) a = []; setLastDecks(a); save(a); }), btn("Cancel", "btn ghost", close));
-  card.append(head, list, acts);
+  const hint = el("p", "dpmore", "Scroll for more ⌄"), more = () => { const m = list.scrollHeight - list.clientHeight - list.scrollTop > 8; list.classList.toggle("more", m); hint.hidden = !m; };
+  list.addEventListener("scroll", more, { passive: true }); requestAnimationFrame(more);
+  card.append(head, list, hint, acts);
   if (remove) { const rm = btn("Remove word", "btn ghost wide dprm"); rm.onclick = () => armConfirm(rm, on => rm.textContent = on ? "Remove it from your words?" : "Remove word", () => { sheet.remove(); remove(); }); card.append(rm); }
   sheet.append(card); sheet.onclick = e => { if (e.target === sheet) close(); };
   document.body.append(sheet);
