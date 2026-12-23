@@ -14151,7 +14151,16 @@ async function lvOpen(x) {
   setText(y.text, false, "story", y.title);
   const h = curHist(); if (h) { h.lv = y.id; if (y.en && !h.en) h.en = y.en; saveHistory(); store.set("radical-lvread-today", { ...lvToday(), hid: h.id }); planChanged(); }
 }
+// v268 (David: "Why is there a reading in a box and then her words and then a different reading?"): a file with your
+// ribbon in it is today's reading. Its row takes the place of the picked reading (the frozen pick comes back once it's finished).
 function readRows() {
+  const rows = readRows0(), m = bookmarkFor(); readRows.marked = false;
+  if (!m || !Array.isArray(rows) || rows.some(r => r.hid === m.h.id)) { readRows.marked = !!(m && Array.isArray(rows) && rows.length); return rows; }
+  const i = rows.findIndex(r => READ_ROWS.includes(r.k) && r.k !== "did"); if (i < 0) return rows;
+  readRows.marked = true;
+  const out = rows.slice(); out[i] = { k: "read", hid: m.h.id, title: `Keep reading ${histName(m.h)}`, sub: `Ribbon at ${conv(m.w)}`, mark: true }; return out;
+}
+function readRows0() {
   if (fsOn()) return fsReadRows();  // v261: Freestyle reads from your sources
   const d = localDay(), fr = store.get("radical-today-read", null), c0 = courseNow();
   // v248 (David: today's lesson showed done though he never did it): the list could freeze before the course moved on
@@ -16224,7 +16233,7 @@ function renderToday() {
   if (todayBack) hh.append(btn(backName(todayBack), "linkbtn tback", goBack));  // v139: back to exactly where you were
   hh.append(hide); box.append(hh, fsOn() ? el("h2", "dltitle fsdl", `Freestyle <small>· planned by you</small>`) : el("h2", "dltitle", esc(dlName())));  // v141 (David): the screen says what it is
   box.append(fsToggle());  // v261: her plan or Freestyle, every day
-  const mark = bookmarkFor(); if (mark && !p.all) box.append(pickUpRow(mark));
+  const mark = bookmarkFor(); if (mark && !p.all && !readRows.marked) box.append(pickUpRow(mark));  // v268: the ribbon's file is the reading row instead
   box.append(gl);
   const mt = masteredToday(); if (mt.length) box.append(mastPills(mt));
   // the plan, or (done) a bar for it and the next round
