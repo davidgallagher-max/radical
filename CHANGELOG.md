@@ -2,6 +2,15 @@
 
 
 
+## v269
+
+- Freestyle is simpler. Name your plan, tick your decks, tick your readings and pick one of her four paces: 佛系 Zen mode, 打卡 Check-in, 加油 Hit the gas! or 拼了 All in. Save plan stays at the bottom of the screen.
+- Each reading is Every day or On the side. Every day means a binder's newest file, start to finish, every day from the top. Your cards get the rest of your minutes. On the side readings are optional and sit under your list. Their words still count.
+- No more goals, finish dates or forecasts, in Freestyle or in her plan.
+- The daily list shows your plan's name, with "Change what I study ›" under the switch. The Plan box is gone.
+- Your old Freestyle settings carry over. Ticked decks share new words evenly, and your week's minutes become the nearest pace.
+- A file with your ribbon in it is today's reading on her list. In Freestyle it shows on the side. The separate "Pick up where you left off" box is gone.
+
 ## v268
 
 - Her daily list opens every time the app starts, and when you come back after 30 minutes or more away.
