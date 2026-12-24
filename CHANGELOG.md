@@ -2,6 +2,12 @@
 
 
 
+## v272
+
+- App updates no longer get stuck: pulling down reloads into any newer version already downloaded, the app checks every hour (was every 6), a failed check doesn't count, and a version is given up only after 3 failed starts (was 1).
+- Pull down works on the daily list too.
+- Admin tools (Sounds) shows an Updates line: the version running, the one saved, and what the last update check did.
+
 ## v271
 
 - Freestyle readings are one list: tick up to three, and read any of them each day until your words are in. The daily list shows them with "and/or" between, and they tick together. No more Every day / On the side.
