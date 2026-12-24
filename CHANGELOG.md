@@ -2,6 +2,15 @@
 
 
 
+## v270
+
+- Freestyle flash cards come only from the decks you ticked. Cards due in other decks wait until you study that deck.
+- New words with no flash card yet now get the lesson before the cards too.
+- A word's first Write card only traces the characters you haven't written before. Characters you already know are written from memory.
+- The word that plays by itself on Write cards follows the Chimes setting: in the app it plays only with Chimes on Always, so silent mode stays silent.
+- The gray character outline on the writing pad is easier to see in every theme, Observatory especially.
+- She no longer repeats the answer when you tap Show answer.
+
 ## v269
 
 - Freestyle is simpler. Name your plan, tick your decks, tick your readings and pick one of her four paces: 佛系 Zen mode, 打卡 Check-in, 加油 Hit the gas! or 拼了 All in. Save plan stays at the bottom of the screen.
