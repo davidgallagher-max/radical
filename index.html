@@ -2701,7 +2701,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v271";
+const APP_VERSION = "v272";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -12132,7 +12132,7 @@ document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
 // that are stuck (over twice their usual time) and retries failures still on screen. Calls that are only slow keep going.
 (function pullToRefresh() {
   // v201 (David: pulling About did nothing, and About shows the version): the menu pages pull too
-  const TABS = ["readScreen", "wikiScreen", "wordsScreen", "trackScreen", "adminScreen", "aboutScreen", "settingsScreen", "basicsScreen", "aroundScreen", "notesScreen"], PULL = 70;
+  const TABS = ["todayScreen", "readScreen", "wikiScreen", "wordsScreen", "trackScreen", "adminScreen", "aboutScreen", "settingsScreen", "basicsScreen", "aroundScreen", "notesScreen"], PULL = 70;
   const ptr = el("div", "ptr"); ptr.setAttribute("aria-hidden", "true");
   document.body.append(ptr);
   const markUp = () => { if (ptr.firstChild) return; try { const m = goldMark(); m.classList.add("ptrmark"); ptr.append(m); } catch (e) { ptr.append(el("b", "ptrmark", "部")); } };
@@ -12157,7 +12157,7 @@ document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
     try {
       myWords.filter(w => !w.card).forEach(queueCard); pumpCards();
       if (online()) await Promise.race([syncNow(true), new Promise(ok => setTimeout(ok, 8000))]).catch(() => {});
-      updateCounts(); paintReadGoal(); checkGoalToday(); if (!$("trackScreen").hidden) renderTrack();
+      updateCounts(); paintReadGoal(); checkGoalToday(); if (!$("trackScreen").hidden) renderTrack(); if (!$("todayScreen").hidden) renderToday();
       showNotice();
       if (!$("adminScreen").hidden) { paintTally(store.get("radical-ai-tally", null)); noticePanel(); topicPanel(true); giftPanel(); hitsPanel(); judgePanel(); soundPanel(); prebuildPanel(); aiTally(); }
       if (await newerVersion()) { const pg = ["about", "admin", "settings", "basics", "around", "notes"].find(k => $(k + "Screen") && !$(k + "Screen").hidden); if (pg) store.set("radical-place-page", { k: pg, at: Date.now() }); reloadKeep(); return; }
