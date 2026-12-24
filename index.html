@@ -10452,7 +10452,7 @@ function writeFront(w) {
     if (!box.isConnected || revSide) return;
     if (idx >= chars.length) { setBar(false, false); return; }
     // v267 (David: "when they're writing the character, it should be playing the sound"): the word plays 1s after each character's pad shows
-    { const at = idx, cur = w; clearTimeout(writeFront._say); writeFront._say = setTimeout(() => { if (box.isConnected && !revSide && rq[0] === cur && idx === at) try { sayPaced(conv(cur.word)); } catch (e) {} }, 1000); }
+    if (chimeMode === "always" || (!NATIVE && chimeMode !== "off")) { const at = idx, cur = w; clearTimeout(writeFront._say); writeFront._say = setTimeout(() => { if (box.isConnected && !revSide && rq[0] === cur && idx === at) try { sayPaced(conv(cur.word)); } catch (e) {} }, 1000); }
     const ch = chars[idx], d = cache[ch], my = ++gen;  // v253: a character skipped with I know this character stops its old trace demo
     slotEls.forEach((x, i) => x.classList.toggle("now", i === idx));
     if (!d || typeof HanziWriter === "undefined") { fill(idx++); nextChar(); return; }  // nothing to write (no stroke data)
