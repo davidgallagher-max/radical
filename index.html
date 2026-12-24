@@ -9,8 +9,11 @@
   var BUNDLED = /*BUNDLED*/"", SHELL = 6, ls = localStorage, num = function (x) { return parseInt(String(x || "").replace(/\D/g, ""), 10) || 0; };
   try { ls.setItem("radical-shell", SHELL); var v = ls.getItem("radical-live-v"); } catch (e) { return; }
   if (!v || num(v) <= num(BUNDLED) || v === ls.getItem("radical-live-bad")) return;
-  if (ls.getItem("radical-live-tried") === v && ls.getItem("radical-live-ok") !== v) { ls.setItem("radical-live-bad", v); return; }  // it never started last time
-  ls.setItem("radical-live-tried", v); ls.removeItem("radical-live-ok");  // the live page says ok once it starts
+  // v272 (David stuck on v270 after closing and opening the app a dozen times): a live page is given up only after it
+  // failed to start 3 times; one closed mid-start used to block that version for good
+  var tries = ls.getItem("radical-live-tried") === v && ls.getItem("radical-live-ok") !== v ? (+ls.getItem("radical-live-tries") || 1) : 0;
+  if (tries >= 3) { ls.setItem("radical-live-bad", v); return; }
+  ls.setItem("radical-live-tries", tries + 1); ls.setItem("radical-live-tried", v); ls.removeItem("radical-live-ok");  // the live page says ok once it starts
   document.write('<plaintext style="display:none">');  // the rest of this page is never run
   var fail = function () { ls.setItem("radical-live-bad", v); location.reload(); };
   var r = indexedDB.open("radical-live", 1);
@@ -2580,11 +2583,12 @@ function askBadge() {
 // Live updates: the app checks the web for a newer page (at most every 6 hours) and keeps it for the next launch.
 // A page that needs more of the app than this one has (NEEDS_SHELL) waits for the App Store update.
 const NEEDS_SHELL = 1;
+// v272: checks hourly (was 6h), and a failed fetch doesn't count as a check, so the next resume tries again
 async function liveUpdate() {
-  if (!NATIVE || Date.now() - store.get("radical-live-check", 0) < 6 * 36e5) return;
-  store.set("radical-live-check", Date.now());
+  if (!NATIVE || Date.now() - store.get("radical-live-check", 0) < 36e5) return;
   try {
     const r = await fetch(`${WEB}/index.html?live=${Date.now()}`, { cache: "no-store" }); if (!r.ok) return;
+    store.set("radical-live-check", Date.now());
     let h = await r.text();
     const v = (h.match(/const APP_VERSION = "(v\d+)"/) || [])[1], need = +((h.match(/const NEEDS_SHELL = (\d+)/) || [])[1] || 1), num = x => parseInt(String(x).slice(1), 10) || 0;
     if (!v || num(v) <= num(APP_VERSION) || need > +(localStorage.getItem("radical-shell") || 0) || v === localStorage.getItem("radical-live-bad")) return;
@@ -2638,7 +2642,7 @@ function noZoom() {
 }
 if (NATIVE) { noZoom(); document.addEventListener("visibilitychange", () => { if (!document.hidden) noZoom(); }); }
 if (NATIVE) document.addEventListener("visibilitychange", () => { if (document.hidden) { hiddenAt = Date.now(); nativeBadge(); } else { if (hiddenAt && Date.now() - hiddenAt > 6e4) takeLive(); liveUpdate(); } });
-if (window.__radicalLive) try { localStorage.setItem("radical-live-ok", window.__radicalLive); } catch (e) {}  // this live page started
+if (window.__radicalLive) try { localStorage.setItem("radical-live-ok", window.__radicalLive); localStorage.removeItem("radical-live-tries"); } catch (e) {}  // this live page started
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const btn = (label, cls, fn) => { const b = el("button", cls); b.type = "button"; b.textContent = label; if (fn) b.onclick = fn; return b; };
@@ -6033,7 +6037,7 @@ async function sandOff() {
 // v147: Start as a new user (test). Your real data is copied away (as Sandbox does; if Sandbox is already on, that copy
 // stays), then every radical-* key goes except the device's own (free tries, live page), so the app opens at first-run
 // setup, signed out, with nothing syncing. Sandbox off (Admin tools, or tap the gold Sandbox tag) puts your account back.
-const SAND_KEEP = ["radical-device", "radical-live-v", "radical-live-ok", "radical-live-bad", "radical-live-tried", "radical-live-check", "radical-shell"];
+const SAND_KEEP = ["radical-device", "radical-live-v", "radical-live-ok", "radical-live-bad", "radical-live-tried", "radical-live-tries", "radical-live-check", "radical-shell"];
 async function sandNew() {
   if (!SANDBOX) {
     const snap = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("radical-")) snap[k] = localStorage.getItem(k); }
@@ -12159,7 +12163,9 @@ document.querySelectorAll("#ruleSeg [data-r]").forEach(b => {
   // A newer version: the app takes it through the live update; the website just reloads
   async function newerVersion() {
     const n = x => parseInt(String(x).slice(1), 10) || 0;
-    if (NATIVE) { const was = localStorage.getItem("radical-live-v"); store.set("radical-live-check", 0); await liveUpdate(); const now = localStorage.getItem("radical-live-v"); return !!now && now !== was && n(now) > n(APP_VERSION); }
+    // v272: a pull reloads whenever a newer page is stored (it used to need one fetched by this very pull), and gives a
+    // version marked bad another chance
+    if (NATIVE) { try { localStorage.removeItem("radical-live-bad"); localStorage.removeItem("radical-live-tries"); } catch (e) {} store.set("radical-live-check", 0); await liveUpdate(); const now = localStorage.getItem("radical-live-v"); return !!now && n(now) > n(APP_VERSION); }
     try { const h = await (await fetch(`${location.pathname}?v=${Date.now()}`, { cache: "no-store" })).text(); const v = (h.match(/const APP_VERSION = "(v\d+)"/) || [])[1]; return !!v && n(v) > n(APP_VERSION); } catch (e) { return false; }
   }
 })();
