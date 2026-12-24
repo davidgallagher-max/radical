@@ -3709,7 +3709,8 @@ function applyPalette() {
   const root = document.documentElement.style, ui = uiOf(palette);
   root.setProperty("--sw", labFx().weight + "px");
   for (const k in ui) root.setProperty(`--${k}`, ui[k]);
-  root.setProperty("--muted", mixHex(ui.muted, ui.fg, .2));  // grey text a step closer to the text color (v38: easier to read)
+  root.setProperty("--muted", mixHex(ui.muted, ui.fg, .2));
+  root.setProperty("--ghost", mixHex(ui.surface, ui.fg, .18));  // v270 (David: strokes very hard to see in Observatory): the character outline on writing pads, a fixed step from the page  // grey text a step closer to the text color (v38: easier to read)
   const mt = metalOf(ui.accent); for (const k in mt) root.setProperty(`--${k}`, mt[k]);
   ROLES.forEach((r, i) => root.setProperty(`--${r}`, noColor(palette) ? "var(--fg)" : roleColor(palette, i)));
   document.documentElement.classList.toggle("fontmode", palette === "font");
@@ -4026,7 +4027,7 @@ function animate(svg, ch, speed = 1, onDone) {
   const lines = d.s.map((p, i) => {
     const cp = document.createElementNS(NS, "clipPath"); cp.id = `${id}-${i}`;
     const sp = document.createElementNS(NS, "path"); sp.setAttribute("d", p); cp.append(sp); defs.append(cp);
-    const ghost = document.createElementNS(NS, "path"); ghost.setAttribute("d", p); ghost.setAttribute("fill", "var(--grid)"); ghosts.append(ghost);
+    const ghost = document.createElementNS(NS, "path"); ghost.setAttribute("d", p); ghost.setAttribute("fill", "var(--ghost)"); ghosts.append(ghost);
     const pl = document.createElementNS(NS, "polyline");
     pl.setAttribute("points", d.md[i].map(pt => pt.join(",")).join(" "));
     pl.setAttribute("fill", "none"); pl.setAttribute("stroke", fill(i));
@@ -8411,7 +8412,7 @@ function practice(top, ch, onBack, onCard) {
     width: size, height: size, padding: 12,
     charDataLoader: (c, onLoad) => onLoad({ strokes: d.s, medians: d.md }),
     showCharacter: false, showOutline: false,
-    outlineColor: col("--grid"), strokeColor: col("--surface"), drawingColor: "rgba(0,0,0,0)", highlightColor: strokeCol(d, 0),
+    outlineColor: col("--ghost"), strokeColor: col("--surface"), drawingColor: "rgba(0,0,0,0)", highlightColor: strokeCol(d, 0),
     drawingWidth: 22, leniency: 1.3, showHintAfterMisses: 5, markStrokeCorrectAfterMisses: false
   });
   // Each stroke you get right appears in its component color with the same 3D finish as the big characters.
@@ -10480,7 +10481,7 @@ function writeFront(w) {
       width: size, height: size, padding: 12,
       charDataLoader: (c, onLoad) => onLoad({ strokes: d.s, medians: d.md }),
       showCharacter: false, showOutline: false,
-      outlineColor: col("--grid"), strokeColor: col("--surface"), drawingColor: "rgba(0,0,0,0)", highlightColor: strokeCol(d, 0),
+      outlineColor: col("--ghost"), strokeColor: col("--surface"), drawingColor: "rgba(0,0,0,0)", highlightColor: strokeCol(d, 0),
       drawingWidth: 22, leniency: 1.3, showHintAfterMisses: 3, markStrokeCorrectAfterMisses: false
     });
     const ink = inkSvg = svgFor(ch, false, true); ink.setAttribute("class", "inkover");
@@ -15124,7 +15125,7 @@ async function traceDemo(r, memory, o = {}) {
         await ensure(ch); const d = cache[ch]; if (!d) continue;
         pad.querySelectorAll(".tourtrace").forEach(n => n.remove());
         const lay = el("div", "tourtrace"), ghost = svgFor(ch, false, true), ink = svgFor(ch, false, true); lay.append(ghost, ink); pad.append(lay);
-        ghost.querySelectorAll("g.strokes path").forEach(p => { p.style.fill = "var(--grid)"; p.setAttribute("fill", "var(--grid)"); }); if (memory) ghost.style.display = "none";
+        ghost.querySelectorAll("g.strokes path").forEach(p => { p.style.fill = "var(--ghost)"; p.setAttribute("fill", "var(--ghost)"); }); if (memory) ghost.style.display = "none";
         const ps = [...ink.querySelectorAll("g.strokes path")];
         if (o.preDone && k === 0) { await tWait(1200, r); continue; }  // shown finished
         ps.forEach(p => { p.style.opacity = 0; });
