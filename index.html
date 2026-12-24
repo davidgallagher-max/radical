@@ -2587,11 +2587,11 @@ const NEEDS_SHELL = 1;
 async function liveUpdate() {
   if (!NATIVE || Date.now() - store.get("radical-live-check", 0) < 36e5) return;
   try {
-    const r = await fetch(`${WEB}/index.html?live=${Date.now()}`, { cache: "no-store" }); if (!r.ok) return;
+    const r = await fetch(`${WEB}/index.html?live=${Date.now()}`, { cache: "no-store" }); if (!r.ok) { liveLog(`fetch ${r.status}`); return; }
     store.set("radical-live-check", Date.now());
     let h = await r.text();
     const v = (h.match(/const APP_VERSION = "(v\d+)"/) || [])[1], need = +((h.match(/const NEEDS_SHELL = (\d+)/) || [])[1] || 1), num = x => parseInt(String(x).slice(1), 10) || 0;
-    if (!v || num(v) <= num(APP_VERSION) || need > +(localStorage.getItem("radical-shell") || 0) || v === localStorage.getItem("radical-live-bad")) return;
+    if (!v || num(v) <= num(APP_VERSION) || need > +(localStorage.getItem("radical-shell") || 0) || v === localStorage.getItem("radical-live-bad")) { liveLog(!v ? "no version in page" : num(v) <= num(APP_VERSION) ? `site ${v}, up to date` : v === localStorage.getItem("radical-live-bad") ? `site ${v} marked bad` : `site ${v} needs a newer app`); return; }
     h = h.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/(opencc-js|hanzi-writer)@[^"]*?\/([\w.-]+\.js)"/g, 'vendor/$2"');  // the libraries in the app
     await new Promise((ok, no) => {
       const q = indexedDB.open("radical-live", 1);
@@ -2599,9 +2599,11 @@ async function liveUpdate() {
       q.onerror = no;
       q.onsuccess = () => { const tx = q.result.transaction("f", "readwrite"); tx.objectStore("f").put(h, "index.html"); tx.oncomplete = ok; tx.onerror = no; };
     });
-    localStorage.setItem("radical-live-v", v);
-  } catch (e) {}
+    localStorage.setItem("radical-live-v", v); liveLog(`stored ${v}`);
+  } catch (e) { liveLog(`error: ${(e && (e.message || e.name || e.type)) || e}`); }
 }
+// v272: what the last update check did, shown in Admin tools (Sounds panel) so a stuck phone can be read
+function liveLog(res) { try { localStorage.setItem("radical-live-log", JSON.stringify({ at: Date.now(), res })); } catch (e) {} }
 // v63: iOS rarely starts the app fresh, so a page fetched earlier could wait days. Back in the app (or the moment a
 // check finds one), a newer page is taken by reloading, unless you're mid-card, typing, listening or in a sheet.
 // v109: your place (tab, scroll, and the open text's page) is kept when the app goes to the back and before any reload
@@ -3515,6 +3517,8 @@ function soundPanel() {
   const paint = () => line.textContent = !NATIVE ? "Web: chimes use web audio (the silent switch mutes them)."
     : `App shell ${L.shell ?? "?"} · plugin ${L.plugin ? "found" : "missing"} · ${L.loaded} of 24 loaded${L.ms ? ` in ${(L.ms / 1000).toFixed(1)}s` : ""} · ${L.plays} played natively${L.err ? ` · load error: ${L.err}` : ""}${L.playErr ? ` · play error: ${L.playErr}` : ""}${L.plugin ? "" : ` · bridge: ${bridgeInfo()}`}`;
   paint();
+  if (NATIVE) { const ll = (() => { try { return JSON.parse(localStorage.getItem("radical-live-log")) || {}; } catch (e) { return {}; } })(), g = k => localStorage.getItem(k) || "none";
+    box.append(el("p", "note", esc(`Updates: running ${APP_VERSION}${window.__radicalLive ? " (live)" : " (bundled)"} · stored ${g("radical-live-v")} · bad ${g("radical-live-bad")} · last check ${ll.at ? new Date(ll.at).toLocaleString() : "never"}: ${ll.res || "?"}`))); }
   box.append(line, btn("Play a chime", "btn ghost small", () => { play("right"); setTimeout(paint, 400); }));
 }
 const lastPlayed = {};
