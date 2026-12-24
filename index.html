@@ -7985,9 +7985,9 @@ function todayList(ms, at) {
     if (met.length) { const ms0 = new Set(met.map(w => w.word)), rvDone = [...done].filter(x => !ms0.has(x)).length;
       const revs = [...dues(lw), ...dues(other)].filter(w => !ms0.has(w.word) && !done.has(w.word) && (!plan || plan.has(w.word)));
       return [...met.filter(w => !done.has(w.word)), ...revs.slice(0, Math.max(0, Math.max(met.length, dailyMax()) - met.length - rvDone))]; } }  // v251: the pace is the day (lesson words first, reviews fill the rest)
-  // v261: Freestyle: reviews from everything, then new words shared out between your plan's decks (none on a review day)
+  // v261: Freestyle: reviews from your plan's decks (v270), then new words shared out between your plan's decks (none on a review day)
   if (fsOn()) { const ds = fsDecks(), F = fsToday(at), keep = w => !done.has(w.word) && (!plan || plan.has(w.word));
-    const fl = myWords.filter(w => !paused(w) && fsIn(w, ds)), rest = myWords.filter(w => !paused(w) && !fsIn(w, ds)), dv = [...dues(fl), ...dues(rest)].filter(keep);
+    const fl = myWords.filter(w => !paused(w) && fsIn(w, ds)), dv = dues(fl).filter(keep);  // v270 (David: "I chose Basecamp and Yunchen. Not Top 500"): only your plan's decks
     const nw = F.k === "review" ? [] : fsNews(ws => news(ws).filter(keep), Math.max(0, room - dv.length), ds);
     return [...dv, ...nw].filter(() => room-- > 0); }
   return [...dues(lw), ...news(lw), ...dues(other), ...news(other)].filter(w => !done.has(w.word) && (!plan || plan.has(w.word)) && room-- > 0);
