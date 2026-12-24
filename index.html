@@ -9912,7 +9912,8 @@ const freshWord = w => w && !w._tour && !w.kana && !w.srs && !w.wsrs && !w.lsrs 
 async function lessonFirst(ws, run) {
   const fresh = [...new Set(ws.filter(freshWord))].slice(0, 10);
   if (!fresh.length) return run();
-  const entry = w => ({ w: w.word, p: [wPinyin(w), wPinyin(w)], m: wMeaning(w) || w.meaning || "", ex: [], deck: w.set || "" });
+  await ensure(fresh.map(w => w.word).join("")).catch(() => {});
+  const entry = w => { const d = wPinyin(w) && (wMeaning(w) || w.meaning) ? {} : dictInfo(w.word), py = wPinyin(w) || d.pinyin || ""; return { w: w.word, p: [py, py], m: wMeaning(w) || w.meaning || d.meaning || "", ex: [], deck: w.set || "" }; };  // v270: a word with no card yet takes the dictionary's reading (it was left out of the lesson)
   const es = fresh.map(entry).filter(e => e.p[0] && e.m);
   if (!es.length) return run();
   const id = es.length === 1 ? "New word" : "New words";
@@ -10866,7 +10867,7 @@ function cardSay(w, how, suggest, fb, ex) {
   // v224 (David: "card 19 done, 9 right" with 10 traced): only graded cards count, never traces
   // v260 (David): she never counts cards or right answers (the header does); a dry bank starts over
   const gLine = (kind) => gFresh(kind, {}, 5, true) || gFresh(kind, {}, 5) || "";
-  if (how === "show") return `Here it is: ${zh} is ${py}, and it means “${mean}”.${sent}`;
+  if (how === "show") return "";  // v270 (David: "pointless redundant commentary"): the answer is already on the card
   if (how === "know" || suggest === "good" || suggest === "easy") return esc(dataSay(dataRight(w)) || gLine("right", {}, true));  // v153: a real fact about this word, now and then
   if (how === "write") return suggest === "hard" ? `${esc(gLine("close", {}, true))} A few strokes slipped. Tap 🖌 to watch it drawn.` : `Let's watch it drawn with 🖌, and then you'll have it! ${zh} is ${py}.`;
   const g = fb && fb.guess, rp = fb && fb.rp, rm = fb && fb.rm, bits = [];
