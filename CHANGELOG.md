@@ -2,6 +2,13 @@
 
 
 
+## v271
+
+- Freestyle readings are one list: tick up to three, and read any of them each day until your words are in. The daily list shows them with "and/or" between, and they tick together. No more Every day / On the side.
+- Freestyle's "Readings at your level" opens again (the reading screen froze with lessons off).
+- Write cards: on a character you already know, Strokes is there again (off) and Replay draws it. Either is a peek, so that card doesn't count toward Mastered.
+- In the word quiz, her line after both parts no longer stays on "Now, how do you say it?".
+
 ## v270
 
 - Freestyle flash cards come only from the decks you ticked. Cards due in other decks wait until you study that deck.
