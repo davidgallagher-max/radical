@@ -2,6 +2,10 @@
 
 
 
+## v273
+
+- The Home Screen icon number changes the moment your daily list does, so it no longer shows 1 after you finish everything and swipe the app away.
+
 ## v272
 
 - App updates no longer get stuck: pulling down reloads into any newer version already downloaded, the app checks every hour (was every 6), a failed check doesn't count, and a version is given up only after 3 failed starts (was 1).
