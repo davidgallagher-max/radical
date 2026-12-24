@@ -10493,9 +10493,10 @@ function writeFront(w) {
     pad.append(ink); brushLayer(pad, size, () => d.r[current]);
     // v127: Grid and Strokes here too. Writing over the Strokes shape still rates as usual, but never counts toward
     // Write Mastered (stats.guided). v128: only strokes drawn while Strokes is on count; a peek costs nothing.
-    const guides = padGuides(pad, () => writer, v => { if (trace) { if (!v && !tourCard.on) { if (phase === "trace" && (current > 0 || idx > 0)) { trace = false; setBar(true); say("Keep going from memory."); } else toMemory(); } return; }  // v266 (David: "turning off strokes mid way deletes my strokes"): strokes already drawn stay; the rest is from memory (the traced part keeps it off Mastered)  // v260 (David): on the trace, Strokes off = draw from memory
-      if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides); guides.append(hint); guides.append(cardTools);  // v267 (David): the bin and Replay join this row too, so the word's line gets the full width  // v266: Hint joins the row, clear of the bin and ↻ on the right
     const old = trace && oldCh(ch);
+    const sPref = store.get("radical-strokes", false), guides = padGuides(pad, () => writer, v => { if (old) { store.set("radical-strokes", sPref); return; }  // v271 (David: "Where are strokes?"): a known character keeps the switch, off; it doesn't change your setting
+      if (trace) { if (!v && !tourCard.on) { if (phase === "trace" && (current > 0 || idx > 0)) { trace = false; setBar(true); say("Keep going from memory."); } else toMemory(); } return; }  // v266 (David: "turning off strokes mid way deletes my strokes"): strokes already drawn stay; the rest is from memory (the traced part keeps it off Mastered)  // v260 (David): on the trace, Strokes off = draw from memory
+      if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides); guides.append(hint); guides.append(cardTools);  // v267 (David): the bin and Replay join this row too, so the word's line gets the full width  // v266: Hint joins the row, clear of the bin and ↻ on the right
     if (trace && !old) { pad.classList.remove("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = phase === "watch" || tourCard.on; x.setAttribute("aria-checked", "true"); }); }  // tracing: the outline is the point; v260: Strokes shows (on) while you trace
     const traced = () => { if (!pad.classList.contains("noguide")) stats.guided = true; };
     const total = d.s.length; stats.strokes += total;
@@ -10520,8 +10521,13 @@ function writeFront(w) {
       }
     }); };
     if (old) {  // v270: an old character skips the watching and is written without the outline
-      pad.classList.add("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => x.hidden = true);
+      pad.classList.add("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = false; x.setAttribute("aria-checked", "false"); }); const hideO = () => { if (writer) try { writer.hideOutline(); } catch (e) {} }; hideO(); setTimeout(hideO, 30);
       if (phase === "watch") { if (idx + 1 < chars.length) idx++; else { idx = 0; if (++watchRound >= 2) phase = "trace"; } nextChar(); return; }
+      // v271 (David: "replay isn't working"): Replay plays this character too (a peek: it keeps the card off Mastered)
+      cardTools.querySelectorAll(".padreplay").forEach(x => x.remove());
+      const rp = btn("\u25B6\uFE0E Replay", "revdel cardico padreplay", e => { e.stopPropagation(); if (rp.disabled || !box.isConnected || !pad.isConnected) return; rp.disabled = true; stats.guided = true;
+        const demo = svgFor(ch, false, true); demo.setAttribute("class", "inkover tracedemo"); demo.style.cssText = ink.style.cssText; pad.append(demo);
+        animate(demo, ch, 1, () => setTimeout(() => { demo.remove(); rp.disabled = false; }, 450)); }); rp.setAttribute("aria-label", "Watch it drawn"); cardTools.insertBefore(rp, cardBrush);
       say("You know this one. Write it from memory."); startQuiz();
     } else if (trace) {  // v152 (David): watch it drawn twice, then trace; ↻ Replay stays, while tracing too
       // v154 (David): her bubble (when she spoke on this card) follows each stage; else the line under the pad does
@@ -11959,7 +11965,7 @@ async function pathQuiz(id, C) {
         const res = it.again ? "" : gLine(miss ? "quizres_miss" : "quizres_ok", { word, py });
         const line = [res, news].filter(Boolean).join(" "); lastNews = line ? line.slice(0, 30) : "";
         setFaceNews(line ? () => esc(line) : null); if (line && sayNow && !sayNow._gone && sayNow._unfade) { sayNow._unfade(); sayNow._stay = true; }
-        if (line) document.querySelectorAll(".gsay").forEach(sy => { if (sy.offsetParent && ((partSaid && sy.textContent.includes(partSaid)) || (sayNow && !sayNow._gone && sayNow._key === "quiznews" && sayNow.contains(sy)))) { const hb = sy.closest(".gsays"); if (hb) hb._quiz = true; gType(sy, esc(line)); } });  // v196: also while the part line is still typing
+        if (line) document.querySelectorAll(".gsay").forEach(sy => { if (sy.isConnected && sy.getClientRects().length && ((partSaid && sy.textContent.includes(partSaid)) || (sayNow && !sayNow._gone && sayNow._key === "quiznews" && sayNow.contains(sy)))) { const hb = sy.closest(".gsays"); if (hb) hb._quiz = true; gType(sy, esc(line)); } });  // v196: also while the part line is still typing  // v271 (David screenshot: "Now, how do you say it?" stayed after both parts): her box is position:fixed, so offsetParent is null; test the rects
         if (line && (!sayNow || sayNow._gone)) gsay(esc(line), { key: "quiznews", stay: true, list: false });  // v180 (David: "she could fit, she shouldn't collapse"): quiz news stays until the next news or a face tap  // v155 (David): a word finished is news: she says it even when tucked
         $("pathBar").replaceChildren(btn(q.length ? "Next ›" : "Done", "btn wide", show));
       });
