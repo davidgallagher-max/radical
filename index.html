@@ -8107,6 +8107,7 @@ function updateCounts() {
   checkGoalToday(); paintReadGoal();
   const n = listLeft();
   $("dueBadge").textContent = n && store.get("radical-badge", true) ? n : "";
+  if (NATIVE && n !== updateCounts.icon) { updateCounts.icon = n; nativeBadge(); }  // v273 (David: list done, icon still 1): the icon follows the list at once, not only when the app goes to the back
   if (!$("wordsScreen").hidden) renderWords();
   if (typeof feedCommon === "function") feedCommon();  // a new day, or new words studied: the common set tops up
   if (todayReady) paintDock();
