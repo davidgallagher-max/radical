@@ -2044,6 +2044,7 @@ rect.tbar.sel{fill:var(--gold2)}
 .fstoggle button{min-width:0}.fsnm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fsname{width:100%;box-sizing:border-box;font:inherit;font-size:1.1rem;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .fslist{display:grid;gap:2px;margin:0 -6px}.fslist .dprow small{white-space:nowrap}
+.tandor{text-align:center;font-size:.8rem;font-style:italic;color:var(--muted);margin:-2px 0}.fsrdnote{margin:-2px 12px 8px}
 .fsmode{display:flex;gap:6px;margin:4px 12px 2px}.fsmode button{flex:1;font:inherit;font-size:.92rem;color:var(--fg);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 8px;cursor:pointer}
 .fsmode button.on{border:2px solid #7FD3B6;color:#7FD3B6;font-weight:600;padding:6px 7px}
 .fsmnote{margin:2px 18px 10px;font-size:.85rem;color:var(--muted)}
@@ -8091,7 +8092,9 @@ function dueText(w) {
 }
 // v244 (David): the red number sits on 今 Daily list, not Practice: how many items on her list are still to do
 // (cards and reading alike). Same number on the Home Screen icon.
-function listLeft() { try { if (!todayReady || typeof planNow !== "function") return 0; return planNow().items.filter(x => !x.done).length; }  /* David (Dec 11): assignments only, never cards */ catch (e) { return 0; } }
+// v271: Freestyle's and/or readings count as one item
+function planCount(items) { return items.filter((x, i, a) => !(x.alt && i > 0 && a[i - 1].alt)).length; }
+function listLeft() { try { if (!todayReady || typeof planNow !== "function") return 0; return planNow().items.filter((x, i, a) => !x.done && !(x.alt && i > 0 && a[i - 1].alt)).length; }  /* David (Dec 11): assignments only, never cards */ catch (e) { return 0; } }
 function updateCounts() {
   checkGoalToday(); paintReadGoal();
   const n = listLeft();
@@ -12361,7 +12364,7 @@ function faceEl(k, cls = "") { const d = el("span", "gface noink " + cls); d.inn
 // v140: one bubble everywhere (the approved card layout): her face, with the plan's gold ring, inside the bubble's top
 // right; the text wraps beside and under it; reply chips underneath. Tap her name for the name card.
 const gNameHTML = k => `<span class="gnmrow"><b class="gnm" lang="zh">${esc(conv(GUIDES[k].zh))}</b><i class="gpy">${esc(GUIDES[k].py)}</i></span>`;
-function planPct() { try { if (!guideOn()) return 0; const p = planNow(); return p.items.length ? Math.round(100 * p.done / p.items.length) : 0; } catch (e) { return 0; } }
+function planPct() { try { if (!guideOn()) return 0; const p = planNow(); return p.n ? Math.round(100 * p.done / p.n) : 0; } catch (e) { return 0; } }
 const RING = f => `<svg class="gring" viewBox="0 0 40 40" aria-hidden="true"><circle class="g0" cx="20" cy="20" r="19" pathLength="100"/><circle class="g1" cx="20" cy="20" r="19" pathLength="100" stroke-dasharray="${f} 100"/></svg>`;
 function ringFace(k, cls = "") { const w = el("span", "gfw noink " + cls); w.append(faceEl(k)); w.insertAdjacentHTML("beforeend", RING(planPct())); return w; }
 function chipRow(chips, done) {
@@ -14324,7 +14327,7 @@ const niceMin = m => m <= 2.5 ? Math.max(1, Math.round(m)) : m < 7.5 ? 5 : Math.
 // v215: Sandbox "Finish today's list" marks every row done for today
 function planNow() {
   const p = planNow0(); let sd = null; try { sd = typeof SANDBOX !== "undefined" && SANDBOX && localStorage.getItem("rsandbox-done"); } catch (e) {}
-  if (sd && sd === "c:" + localDay()) { p.items.forEach(x => { if (x.k === "cards") x.done = true; }); p.done = p.items.filter(x => x.done).length; p.all = p.items.every(x => x.done); }  // v217: only the cards are skipped; reading stays real
+  if (sd && sd === "c:" + localDay()) { p.items.forEach(x => { if (x.k === "cards") x.done = true; }); p.done = planCount(p.items.filter(x => x.done)); p.all = p.items.every(x => x.done); }  // v217: only the cards are skipped; reading stays real
   return p;
 }
 function planNow0() {
@@ -14381,11 +14384,11 @@ function planNow0() {
   // v181 (David: "it just showed the story again"): never for a text you finished; a short story she picked is the day's reading
   if (rdone && read < readGoal() && rows.length && last && last.hid && textHistory.some(y => y.id === last.hid && !y.fin)) items.push({ k: "more", hid: last && last.hid, t: `Read ${num(readGoal() - read)} more words`, s: last && last.title ? `Keep going with ${last.title}` : "Any text counts", n: read, of: readGoal(), done: false });
   // v261: Freestyle's rest day: nothing on the list (it isn't a goal day; rest days keep the streak as always)
-  if (fsOn()) { const F = fsToday(); fsLog(total); if (F.k === "rest" && !items.some(x => x.k !== "cards" && x.k !== "tones") && !(items[0] && items[0].k === "cards" && items[0].of)) return { items: [{ k: "rest", t: "Rest day", s: "Nothing planned today. Enjoy it.", done: true }], all: false, done: 1, ws, rest: true, off: null, offCards: false, offDeck: "" }; }
+  if (fsOn()) { const F = fsToday(); fsLog(total); if (F.k === "rest" && !items.some(x => x.k !== "cards" && x.k !== "tones") && !(items[0] && items[0].k === "cards" && items[0].of)) return { items: [{ k: "rest", t: "Rest day", s: "Nothing planned today. Enjoy it.", done: true }], all: false, done: 1, n: 1, ws, rest: true, off: null, offCards: false, offDeck: "" }; }
   const all = items.every(x => x.done) && (rulesOn(localDay()).rule === "plan" || goalMet(t));
   const pw = todayPlan(), offW = pw ? [...done].filter(w => !pw.has(w)) : [], offCards = !!offW.length;  // v141: cards studied outside her list
   let offDeck = ""; if (offCards) { const n = {}; offW.forEach(x => { const w = myWords.find(y => y.word === x); if (w) { const k = keyOf(w); n[k] = (n[k] || 0) + 1; } }); const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; offDeck = k ? keyName(k) : ""; }
-  return { items, all, done: items.filter(x => x.done).length, ws, off, offCards, offDeck };
+  return { items, all, done: planCount(items.filter(x => x.done)), n: planCount(items), ws, off, offCards, offDeck };
 }
 function rowState(r) {
   const d = localDay(), x = { ...r, k: r.k };
@@ -14409,6 +14412,7 @@ function rowState(r) {
     const h = (r.hid && textHistory.find(y => y.id === r.hid)) || (["story", "pick"].includes(r.k) && textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title))) || readMost() || (r.title && textHistory.find(y => histName(y) && String(r.title).endsWith(histName(y))));
     if (h) { x.t = histName(h) + (h.en && h.en !== histName(h) ? ` ${h.en}` : ""); x.s = "Done"; }
   }
+  if (r.alt) { const w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); x.done = w >= g; if (!x.done && w > 0) { x.n = w; x.of = g; } }  // v271: any of them, until today's words are in
   return x;
 }
 // The text you read most today
@@ -16161,7 +16165,7 @@ function taskEnd(k, leave) {
   if (i >= 0 && list.children[i]) list.children[i].classList.add("nx");
   list.querySelectorAll("button").forEach(b => { b.tabIndex = -1; b.onclick = null; });
   const mini = el("div", "tmini"); mini.setAttribute("role", "button"); mini.tabIndex = 0; mini.setAttribute("aria-label", `Open ${dlName().replace(/<[^>]+>/g, "")}`);
-  mini.append(el("div", "tmhead", `<span>${dlName()}</span><b>${p.items.filter(x => x.done).length}/${p.items.length}</b>`), list);  // v191 (David): no "Tap the list to open it"; Back to home goes there too
+  mini.append(el("div", "tmhead", `<span>${dlName()}</span><b>${p.done}/${p.n}</b>`), list);  // v191 (David): no "Tap the list to open it"; Back to home goes there too
   mini.onclick = () => leave(() => { todayJust = k; openToday(); });
   // v260 (David: tapped the next reading in this list and landed on the daily list): a row still to do opens that item
   [...list.children].forEach((r, j) => { const it = p.items[j]; if (!it || it.done) return; r.addEventListener("click", e => { e.stopPropagation(); leave(() => doRow(it)); }); });
@@ -16276,7 +16280,7 @@ function renderToday() {
   // the plan, or (done) a bar for it and the next round
   if (p.all) {
     const db = el("button", "donebar noink"); db.type = "button";
-    db.innerHTML = `<i class="dcb">✓</i><b>${esc(dlName())}</b><span>${esc(p.items.map(x => x.t).join(" · "))}</span><em>${p.items.length}/${p.items.length}</em>`;
+    db.innerHTML = `<i class="dcb">✓</i><b>${esc(dlName())}</b><span>${esc(p.items.map(x => x.t).join(" · "))}</span><em>${p.n}/${p.n}</em>`;
     db.onclick = () => { db.classList.toggle("open"); list.hidden = !list.hidden; };
     const list = planList(p, true); list.hidden = true;
     box.append(db, list);
@@ -16295,7 +16299,7 @@ function renderToday() {
   } else {
     const hero = el("div", "thero"), head = el("div", "thhead");
     const chip = btn("", "pchip", fsOn() ? openFreestyle : plansSheet); chip.innerHTML = fsOn() ? `Today: <b>${fsToday().m ? `${fsToday().m} min` : "rest"}</b> <i>›</i>` : `${esc(gName())}'s plan: <b>${esc(planTitle())}</b> <i>▾</i>`;  // v152: it's her plan, named for what it is
-    head.append(chip, el("span", "tcount", `${p.done}<small>/${p.items.length}</small>`));
+    head.append(chip, el("span", "tcount", `${p.done}<small>/${p.n}</small>`));
     hero.append(head, el("p", "anyo", p.rest ? "Rest day" : "Any order"), planList(p));
     if (fsOn()) { const sb = fsSideBox(); if (sb) hero.append(sb); }  // v269: On the side
     const nx = p.items.find(x => !x.done);
@@ -16325,34 +16329,27 @@ const fsDayAdd = (day, n) => localDay(Date.parse(day + "T12:00:00") + n * DAY + 
 // her four paces (f.pace). No goals, dates or forecasts (David: "the finish date is fantasy"). The older fields (goals,
 // week, decks shares, reads shares, over) stay in the saved object, unread, so nothing is lost.
 function fsNorm(f) {
-  if (!f || f.v === 269) return f;
+  if (!f || f.v === 271) return f;
   const ms = (f.week || []).filter(w => w && w.k !== "rest" && w.m).map(w => w.m), m = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
   if (!f.pace) { let best = paceKey(); if (m) PACE_ORDER.forEach(k => { if (Math.abs(DAY_PACES[k].min - m) < Math.abs(DAY_PACES[best].min - m)) best = k; }); f.pace = best; }
   if (!f.name) f.name = "Freestyle";
   if (!Array.isArray(f.dk)) f.dk = Object.entries(f.decks || {}).filter(([, p]) => p > 0).map(([L]) => L);
   if (!Array.isArray(f.rd)) { const rs = (f.reads || []).filter(r => r && r.p > 0).sort((a, b) => b.p - a.p), top = rs.find(r => r.s.startsWith("b:")) || rs[0];
     f.rd = rs.map(r => ({ s: r.s, m: r === top ? "day" : "side" })); }
-  f.v = 269; return f;
+  // v271 (David: "Make it just a list of readings. Up to three." with and/or): no Every day / On the side; any of them fills the words
+  f.rd = [...f.rd.filter(r => r.m !== "side"), ...f.rd.filter(r => r.m === "side")].slice(0, 3).map(r => ({ s: r.s }));
+  f.v = 271; return f;
 }
 function fsName() { const f = fsGet(); return (f && String(f.name || "").trim()) || "Freestyle"; }
 function fsPace(f) { return DAY_PACES[f && f.pace] || dayPace(); }
 // A binder's newest file (the last one added)
 function fsNewest(name) { let h = null; bookPages(name).forEach(p => { if (!h || madeOf(p) >= madeOf(h)) h = p; }); return h; }
 function fsMinOf(w) { return Math.max(1, Math.round(w * 1.7 / (readPace() * 60))); }
-// The day: the pace's minutes. A binder read Every day is its whole newest file, first; cards get the rest of the
-// minutes (never under 5). The file can run past the pace: David asked for all of it (his class doc is a review).
+// The day: the pace's minutes, split between cards and reading as in her plan
 function fsToday() {
   const now = Date.now(); if (fsToday.c && now - fsToday.c.t < 2000 && fsToday.c.d === localDay()) return fsToday.c.v;
-  const f = fsGet() || {}, P = fsPace(f); let files = 0, fw = 0, other = 0;
-  (f.rd || []).filter(r => r.m === "day").forEach(r => {
-    if (r.s.startsWith("b:")) { const h = books.list && books.list[r.s.slice(2)] ? fsNewest(r.s.slice(2)) : null; if (h) { files++; fw += textWords(h); } }
-    else other++;
-  });
-  let v;
-  if (!files && !other) v = { m: P.min, k: "cards", cards: P.noread, read: 0 };
-  else if (!files) v = { m: P.min, k: "both", cards: P.cards, read: P.read };
-  else { const rmin = fsMinOf(fw) + (other ? Math.round(P.min * (1 - P.cards / P.noread)) : 0), cmin = Math.max(5, P.min - rmin);
-    v = { m: Math.max(P.min, rmin + cmin), k: "both", cards: Math.max(3, Math.round(P.noread * cmin / P.min)), read: Math.max(10, fw) + (other ? P.read : 0) }; }
+  const f = fsGet() || {}, P = fsPace(f), any = (f.rd || []).length > 0;
+  const v = any ? { m: P.min, k: "both", cards: P.cards, read: P.read } : { m: P.min, k: "cards", cards: P.noread, read: 0 };  // v271: the pace's words, from any reading
   fsToday.c = { t: now, d: localDay(), v }; return v;
 }
 // The decks it draws from (only ones that still exist), each an even share
@@ -16411,15 +16408,15 @@ function fsRowFor(s) {
 }
 function fsReadRows() {
   const d = localDay(), fr = store.get("radical-today-read", null), f = fsGet();
-  if (fr && fr.day === d && fr.v === 269) return fr.rows;
+  if (fr && fr.day === d && fr.v === 271) return fr.rows;
   const rows = [], c = courseNow();
   if (c && c.on && f.lessons) {
     if (c.day !== d && !readRows.rolling) { readRows.rolling = true; courseRoll().catch(() => {}).finally(() => { readRows.rolling = false; planChanged(true); if (!$("todayScreen").hidden) renderToday(); }); return []; }
     const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } });
     if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });
   }
-  (f.rd || []).filter(r => r.m === "day").forEach(r => { const x = fsDayRow(r.s); if (x) rows.push(x); });
-  if (!rows.some(r => r.nofreeze)) store.set("radical-today-read", { day: d, rows, v: 269 });
+  (f.rd || []).forEach(r => { const x = fsDayRow(r.s); if (x) rows.push({ ...x, alt: true }); });  // v271: shown as A and/or B and/or C
+  if (!rows.some(r => r.nofreeze)) store.set("radical-today-read", { day: d, rows, v: 271 });
   return rows;
 }
 // Every day: a binder's newest file, whole, from the top each new day (until a newer file is added); else one reading
@@ -16440,9 +16437,7 @@ function fsFresh(hid) {
 function fsSideRows() {
   const f = fsGet(), d = localDay(); if (!fsOn() || !f) return [];
   const fr = store.get("radical-fs-side", null); let out;
-  if (fr && fr.day === d && fr.v === 269) out = fr.rows.slice();
-  else { out = []; (f.rd || []).filter(r => r.m === "side").forEach(r => { const x = fsRowFor(r.s); if (x && x.k !== "addpage") out.push({ ...x, side: true }); });
-    if (!out.some(r => r.nofreeze)) store.set("radical-fs-side", { day: d, rows: out, v: 269 }); }
+  out = [];  // v271: no On the side readings; only a ribbon in a text that isn't on the list
   // a ribbon in a text that isn't on the list yet
   const m = bookmarkFor(), main = readRows();
   if (m && ![...main, ...out].some(r => r.hid === m.h.id)) out.unshift({ k: "read", hid: m.h.id, title: `Keep reading ${histName(m.h)}`, sub: `Ribbon at ${conv(m.w)}`, side: true });
@@ -16485,13 +16480,13 @@ function fsDeckChoices(f) { return [...new Set([...allLists().map(x => x[0]).fil
 function fsDefault() {
   const ls = fsDeckChoices(), cur = ls.includes(curList) ? curList : ls[0], lv = levelsOn().find(L => !isStarter(L) || levelsOn().length === 1);
   const bk = Object.keys(books.list || {}).find(n => !books.list[n].ended), easy = beginnerish() ? "stories" : "wiki";
-  return { v: 269, on: false, name: "Freestyle", pace: paceKey(), dk: [...new Set([cur, lv].filter(Boolean))], rd: bk ? [{ s: "b:" + bk, m: "day" }, { s: easy, m: "side" }] : [{ s: easy, m: "day" }], lessons: false, log: {}, made: localDay() };
+  return { v: 271, on: false, name: "Freestyle", pace: paceKey(), dk: [...new Set([cur, lv].filter(Boolean))], rd: bk ? [{ s: "b:" + bk }, { s: easy }] : [{ s: easy }], lessons: false, log: {}, made: localDay() };
 }
 function openFreestyle() {
   const f0 = fsGet(); openFreestyle.d = JSON.parse(JSON.stringify(f0 ? fsNorm(f0) : fsDefault()));
   closeMenu(); go("fsScreen"); paintFs();
 }
-// The setup page: a name, decks, readings (Every day / On the side), how hard, and Save plan pinned at the bottom
+// The setup page: a name, decks, up to three readings (v271: any of them), how hard, and Save plan pinned at the bottom
 function paintFs() {
   const f = openFreestyle.d, box = $("fsBody"), sc = $("fsScreen").scrollTop; if (!f || !box) return;
   box.replaceChildren();
@@ -16507,14 +16502,11 @@ function paintFs() {
   fsDeckChoices(f).forEach(L => { const on = f.dk.includes(L); dl.append(row(esc(keyName(L)), fsDeckSub(L), on, () => { f.dk = on ? f.dk.filter(x => x !== L) : [...f.dk, L]; paintFs(); })); });
   const c = courseNow0(); if (c) dl.append(row(`<span lang="zh">${esc(gName())}</span>'s lessons`, courseL(c), !!f.lessons, () => { f.lessons = !f.lessons; paintFs(); }));
   box.append(dl);
-  box.append(lab("Reading from"));
+  box.append(lab("Reading from"), el("p", "fsmnote fsrdnote", esc("Up to three. Read any of them each day until your words are in.")));
   const has = s => f.rd.some(r => r.s === s), bs = Object.keys(books.list || {}).filter(n => !books.list[n].ended || has("b:" + n));
   [...bs.map(n => "b:" + n), "stories", "wiki", "texts", ...(has("picks") ? ["picks"] : [])].forEach(s => {
     const r = f.rd.find(x => x.s === s), bin = s.startsWith("b:"), wrap = el("div", "fslist");
-    wrap.append(row(esc(fsSrcName(s)), bin ? fsFilesSub(s.slice(2)) : "", !!r, () => { if (r) f.rd = f.rd.filter(x => x !== r); else f.rd.push({ s, m: bin && !f.rd.some(x => x.m === "day") ? "day" : "side" }); paintFs(); }));
-    if (r) { const seg = el("div", "fsmode");
-      [["day", "Every day"], ["side", "On the side"]].forEach(([m, t]) => { const b = btn(t, r.m === m ? "on" : "", () => { r.m = m; paintFs(); }); b.setAttribute("aria-pressed", r.m === m); seg.append(b); });
-      wrap.append(seg, el("p", "fsmnote", esc(r.m === "side" ? "Optional. Never needed to finish your day." : bin ? "The newest file, start to finish, every day." : "One reading on your list every day."))); }
+    wrap.append(row(esc(fsSrcName(s)), bin ? fsFilesSub(s.slice(2)) : "", !!r, () => { if (r) f.rd = f.rd.filter(x => x !== r); else if (f.rd.length >= 3) { gsay(esc("Up to three readings. Untick one first."), { ms: 3500 }); return; } else f.rd.push({ s }); paintFs(); }));
     box.append(wrap);
   });
   box.append(lab("How hard"));
@@ -16526,7 +16518,7 @@ function paintFs() {
 function fsSaveDraft() {
   const d = openFreestyle.d, f0 = fsGet(); if (!d) return;
   if (!d.dk.length && !d.rd.length) { gsay(esc("Tick a deck or a reading first."), { ms: 3500 }); return; }
-  d.name = String(d.name || "").trim() || "Freestyle"; d.v = 269;
+  d.name = String(d.name || "").trim() || "Freestyle"; d.v = 271;
   if (f0) { d.on = f0.on; if (f0.at) d.at = f0.at; else delete d.at; }
   fsSave(d); fsToday.c = null; store.set("radical-fs-side", null);
   // today's list follows the new plan, except for parts already done (David: a change never undoes what's done)
@@ -16588,7 +16580,8 @@ const numWord = (n, lower) => { const w = NUM_EN[n] || num(n); return lower ? w 
 const greetHead = () => withName(`Good ${partOfDay()}, {name}.`) + ` ${hiZh()}！`;
 function planList(p, quiet) {
   const list = el("div", "tlist");
-  p.items.forEach(x => {
+  p.items.forEach((x, i) => {
+    if (x.alt && i > 0 && p.items[i - 1].alt) list.append(el("div", "tandor", "and/or"));  // v271
     const b = el("button", "trow" + (x.done ? " done" : "") + (x.done && todayJust && x.k === todayJust ? " pop" : "")); b.type = "button";
     const icon = { rest: "休", tones: "聲", cards: "練", lesson: "課", lstory: "故", story: "故", lvstory: "故", pick: "探", wait: "探", did: "讀", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
     b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b><span class="stk">${esc(x.t)}</span></b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="trbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${x.done ? "✓" : x.add ? "＋" : "›"}</i>`;
@@ -16692,7 +16685,7 @@ function planChanged(reset) {
   if ($("todayScreen") && !$("todayScreen").hidden) renderToday();
   paintDock();
   const p = planNow();
-  { const ds = store.get("radical-days", {}), d0 = localDay(), pf = p.items.length ? Math.round(p.items.filter(x => x.done).length / p.items.length * 100) / 100 : 0; if (((ds[d0] || {}).pf || 0) !== pf && (pf || ds[d0])) { ds[d0] = { ...(ds[d0] || {}), pf }; store.set("radical-days", ds); } }  // v151: how much of her list is done (the calendars fill to it)
+  { const ds = store.get("radical-days", {}), d0 = localDay(), pf = p.n ? Math.round(p.done / p.n * 100) / 100 : 0; if (((ds[d0] || {}).pf || 0) !== pf && (pf || ds[d0])) { ds[d0] = { ...(ds[d0] || {}), pf }; store.set("radical-days", ds); } }  // v151: how much of her list is done (the calendars fill to it)
   { const ds = store.get("radical-days", {}), d0 = localDay(), grp = f => { const xs = p.items.filter(f); return xs.length > 0 && xs.every(x => x.done); };
     const c = grp(x => ["cards", "lesson", "tones"].includes(x.k)), r = grp(x => READ_ROWS.includes(x.k) || x.k === "lstory"), ph = (c ? "c" : "") + (r ? "r" : "");
     if (((ds[d0] || {}).ph || "") !== ph && (ph || (ds[d0] || {}).ph)) { ds[d0] = { ...(ds[d0] || {}), ph }; store.set("radical-days", ds); } }  // v157: which half of her list is done
