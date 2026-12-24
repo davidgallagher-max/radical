@@ -3,7 +3,7 @@ so it runs the same on a Mac and on Vercel's build machines.
 
 Usage: python3 scripts/fetch_data.py
 """
-import gzip, os, urllib.request
+import gzip, os, time, urllib.request
 
 SOURCES = {
     "raw/dictionary.txt": "https://raw.githubusercontent.com/skishore/makemeahanzi/master/dictionary.txt",
@@ -15,8 +15,17 @@ os.makedirs("raw", exist_ok=True)
 for path, url in SOURCES.items():
     print(f"Downloading {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "radical-build"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = r.read()
+    # A source can blip for a moment (a v271 deploy failed this way): try four times, waiting longer each time
+    for n in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            break
+        except Exception as e:
+            if n == 3:
+                raise
+            print(f"  try {n + 1} failed ({e}); retrying")
+            time.sleep(5 * (n + 1))
     if url.endswith(".gz"):
         data = gzip.decompress(data)
     with open(path, "wb") as f:
