@@ -10406,7 +10406,9 @@ function writeFront(w) {
   const stats = { strokes: 0, first: 0, hints: 0 };
   // v151 (David): a word's first Write card is Watch + Trace: each character plays its stroke order, then you trace it
   // over the outline. Not graded (no 對半錯, no Recognized/Mastered credit); Write comes back tomorrow, from memory.
-  let trace = !w.wsrs && chars.some(c => cache[c]) && typeof HanziWriter !== "undefined";
+  // v270 (David: "should only be for new characters"): a character you've already written in another word is drawn from memory
+  const wrote = new Set(myWords.filter(x => x !== w && x.wsrs).flatMap(x => [...conv(x.word)])), oldCh = c => wrote.has(c);
+  let trace = !w.wsrs && chars.some(c => cache[c] && !oldCh(c)) && typeof HanziWriter !== "undefined";
   // v255 (David): the first card watches the whole word drawn (twice), then you trace the whole word. "Skip to tracing"
   // and "Draw from memory" jump ahead; from memory makes it an ordinary Write card, graded.
   let phase = trace ? "watch" : "trace", watchRound = 0, watched = false;
@@ -10493,13 +10495,14 @@ function writeFront(w) {
     // Write Mastered (stats.guided). v128: only strokes drawn while Strokes is on count; a peek costs nothing.
     const guides = padGuides(pad, () => writer, v => { if (trace) { if (!v && !tourCard.on) { if (phase === "trace" && (current > 0 || idx > 0)) { trace = false; setBar(true); say("Keep going from memory."); } else toMemory(); } return; }  // v266 (David: "turning off strokes mid way deletes my strokes"): strokes already drawn stay; the rest is from memory (the traced part keeps it off Mastered)  // v260 (David): on the trace, Strokes off = draw from memory
       if (v && guideOn() && !trace && !store.get("radical-coach-wheels", false)) { store.set("radical-coach-wheels", true); cardLine(esc(gLine("wheels"))); } }); guides.classList.add("incorner"); wrap.append(guides); guides.append(hint); guides.append(cardTools);  // v267 (David): the bin and Replay join this row too, so the word's line gets the full width  // v266: Hint joins the row, clear of the bin and ↻ on the right
-    if (trace) { pad.classList.remove("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = phase === "watch" || tourCard.on; x.setAttribute("aria-checked", "true"); }); }  // tracing: the outline is the point; v260: Strokes shows (on) while you trace
+    const old = trace && oldCh(ch);
+    if (trace && !old) { pad.classList.remove("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => { x.hidden = phase === "watch" || tourCard.on; x.setAttribute("aria-checked", "true"); }); }  // tracing: the outline is the point; v260: Strokes shows (on) while you trace
     const traced = () => { if (!pad.classList.contains("noguide")) stats.guided = true; };
     const total = d.s.length; stats.strokes += total;
     lead = chars.length > 1 ? `<b>${idx + 1} of ${chars.length}</b> · ` : "";
     if (idx > 0 && wNextCoach()) cardLine(esc(gLine("wc_now", { c: ch, nth: ORDINAL[idx] || `number ${idx + 1}` })));  // v157 (David): she says which character is next
     const say = m => { coach.innerHTML = lead + m; };
-    const startQuiz = () => { if (!writer) return; if (trace) try { writer.showOutline(); } catch (e) {}
+    const startQuiz = () => { if (!writer) return; if (trace && !old) try { writer.showOutline(); } catch (e) {}
     writer.quiz({
       onCorrectStroke: s => { traced(); if (inkStrokes[s.strokeNum]) inkStrokes[s.strokeNum].style.opacity = 1; if (!s.mistakesOnStroke && !hinted.has(s.strokeNum)) { stats.first++; firstHere++; } current = s.strokeNum + 1; if (current < total && writer) writer.updateColor("highlightColor", strokeCol(d, current)); say(`Stroke ${Math.min(current + 1, total)} of ${total}`); },
       onMistake: s => { traced(); const n = s.mistakesOnStroke; if (n >= 3 && !hinted.has(s.strokeNum)) { hinted.add(s.strokeNum); stats.hints++; } say(n >= 3 ? "Here's where it goes. Trace it." : "Not quite. Try that stroke again."); },
@@ -10516,7 +10519,11 @@ function writeFront(w) {
         if (!more && wNextCoach()) store.set("radical-coach-wnext", store.get("radical-coach-wnext", 0) + 1);
       }
     }); };
-    if (trace) {  // v152 (David): watch it drawn twice, then trace; ↻ Replay stays, while tracing too
+    if (old) {  // v270: an old character skips the watching and is written without the outline
+      pad.classList.add("noguide"); guides.querySelectorAll(".pg-strokes").forEach(x => x.hidden = true);
+      if (phase === "watch") { if (idx + 1 < chars.length) idx++; else { idx = 0; if (++watchRound >= 2) phase = "trace"; } nextChar(); return; }
+      say("You know this one. Write it from memory."); startQuiz();
+    } else if (trace) {  // v152 (David): watch it drawn twice, then trace; ↻ Replay stays, while tracing too
       // v154 (David): her bubble (when she spoke on this card) follows each stage; else the line under the pad does
       const stage = (m, k) => { if (guideOn() && box.querySelector(".cardcoach")) { cardLine(esc(gLine(k))); coach.innerHTML = lead.replace(/ · $/, ""); } else say(m); };
       say(phase === "trace" ? "Now trace over it." : watchRound ? "Once more." : "Watch how it's drawn."); if (guideOn() && box.querySelector(".cardcoach")) coach.innerHTML = lead.replace(/ · $/, "");
