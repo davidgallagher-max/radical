@@ -14464,7 +14464,10 @@ function rowState(r) {
     const h = (r.hid && textHistory.find(y => y.id === r.hid)) || (["story", "pick"].includes(r.k) && textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title))) || readMost() || (r.title && textHistory.find(y => histName(y) && String(r.title).endsWith(histName(y))));
     if (h) { x.t = histName(h) + (h.en && h.en !== histName(h) ? ` ${h.en}` : ""); x.s = "Done"; }
   }
-  if (r.alt) { const w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); x.done = w >= g; if (!x.done && w > 0) { x.n = w; x.of = g; } }  // v271: any of them, until today's words are in
+  if (r.alt) { const w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); x.done = w >= g; if (!x.done && w > 0) { x.n = w; x.of = g; }  // v271: any of them, until today's words are in
+    // v275 (David: "looks weird to be crossed out when I didn't read"): once the words are in, only a reading you opened today is struck and ticked; the others stay plain (the list still counts the and/or group done)
+    if (x.done) { const h = (r.hid && textHistory.find(y => y.id === r.hid)) || (["story", "pick"].includes(r.k) && textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)));
+      if (!(h && (readToday(h.id) > 0 || h.stopDay === d || h.finDay === d))) { x.plain = true; x.t = r.title || x.t; x.s = r.sub || ""; } } }
   return x;
 }
 // The text you read most today
@@ -16635,9 +16638,10 @@ function planList(p, quiet) {
   const list = el("div", "tlist");
   p.items.forEach((x, i) => {
     if (x.alt && i > 0 && p.items[i - 1].alt) list.append(el("div", "tandor", "and/or"));  // v271
-    const b = el("button", "trow" + (x.done ? " done" : "") + (x.done && todayJust && x.k === todayJust ? " pop" : "")); b.type = "button";
+    const dn = x.done && !x.plain;  // v275: a plain and/or reading you didn't read
+    const b = el("button", "trow" + (dn ? " done" : "") + (dn && todayJust && x.k === todayJust ? " pop" : "")); b.type = "button";
     const icon = { rest: "休", tones: "聲", cards: "練", lesson: "課", lstory: "故", story: "故", lvstory: "故", pick: "探", wait: "探", did: "讀", reread: "讀", addpage: "＋", nextstory: "故", read: "讀", more: "讀", next: "讀" }[x.k] || "讀";
-    b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b><span class="stk">${esc(x.t)}</span></b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="trbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${x.done ? "✓" : x.add ? "＋" : "›"}</i>`;
+    b.innerHTML = `<i class="ri" lang="zh">${icon}</i><span class="tt"><b><span class="stk">${esc(x.t)}</span></b><small>${esc(x.s || "")}</small>${x.of && !x.done ? `<em class="trbar"><u style="width:${Math.min(100, x.n / x.of * 100)}%"></u></em>` : ""}</span><i class="tick">${dn ? "✓" : x.add ? "＋" : "›"}</i>`;
     b.onclick = () => doRow(x); list.append(b);
     if (!quiet && !list._own) { const k = ownLink(x); if (k) { list._own = true; b.querySelector(".tt").append(k); } }
     if (x.k === "tones" && !x.done && !quiet) {  // v155 (David): skip it if you know your tones already
@@ -16891,7 +16895,8 @@ function trackLine() {
   return parts.join(" ");
 }
 // v141 (David): Today is called "<her name>'s daily list" everywhere the user sees it (her list, never "my")
-const dlName = () => guideOn() ? `${conv(guide().zh)}'s daily list` : "Daily list";
+// v275: under Freestyle the list is yours, so it carries your plan's name (the task-end mini list said "安安's daily list")
+const dlName = () => fsOn() ? esc(fsName()) : guideOn() ? `${conv(guide().zh)}'s daily list` : "Daily list";
 const dlChip = () => `${dlName()} ›`;
 // Show me Today: Today opens with a way back to exactly where you were
 function showMeToday() {
