@@ -13581,6 +13581,18 @@ const dAgo = gap => gap < 60 ? `${Math.round(gap / 7)} weeks ago` : `${Math.roun
 const dOrd = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const dSeen = () => wordStages().seen;
 // Opening the app (her daily list)
+// v274 (David: "I read the entire article", "no way to answer yes/no"): the binder file to pick up is one you
+// haven't finished, the bookmarked one first, else the newest unfinished; none means she doesn't ask
+// a file whose last line (or 90% of its lines) shows read in the last 30 days counts as finished too
+function readAll(h) {
+  try { const t = h.text || (h.doc && (h.doc.pages || []).map(x => typeof x === "string" ? x : (x && x.text) || "").join("\n")) || "";
+    const ls = t.split(/[\n\r\u2028\u2029]+/).filter(l => /\p{Script=Han}/u.test(l)), rd = readLines(); if (!ls.length) return false;
+    const got = ls.map(l => !!rd[lineKey(fullPunct(l))]); return got[got.length - 1] || got.filter(Boolean).length >= ls.length * .9; } catch (e) { return false; }
+}
+function bookResume(name) {
+  const fs = bookPages(name).filter(h => !h.fin && !readAll(h)), mk = store.get("radical-marks", {}) || {};
+  return fs.find(h => mk[h.id]) || fs.sort((a, c) => (c.t || 0) - (a.t || 0))[0] || null;
+}
 function dataOpen() {
   const days = store.get("radical-days", {}), y = days[dYest()] || {}, out = [];
   if ((y.c || 0) >= 5) out.push(["d_cards", { cards: num(y.c) }]);
@@ -13588,7 +13600,7 @@ function dataOpen() {
     for (let i = 0; i <= dow; i++) { a += lifeW(days[localDay(Date.now() - i * DAY)]); b += lifeW(days[localDay(Date.now() - (i + 7) * DAY)]); }
     if (a - b >= 20 && dow >= 1) out.push(["d_week", { words: num(a), more: num(a - b) }]); }
   { const bo = store.get("radical-book-open", {}) || {}, ns = Object.keys(bo).filter(n => books.list[n] && !books.list[n].ended).sort((p, q) => bo[q].localeCompare(bo[p]));
-    const n = ns[0], gap = n ? dayGap(bo[n], localDay()) : 0; if (n && gap >= 2 && gap <= 30) out.push(["d_book", { days: num(gap), book: n }]); }
+    const n = ns[0], gap = n ? dayGap(bo[n], localDay()) : 0, f = n && bookResume(n); if (f && gap >= 2 && gap <= 30) { dataOpen.hid = f.id; out.push(["d_book", { days: num(gap), book: n }]); } }
   { const s = streakStats().now; if (s >= 3) out.push(["d_streak", { streak: num(s) }]); }
   { const seen = dSeen(), ws = todayList(goal); const w = ws.find(x => { const d = seen.get(x.word), g = d ? dayGap(d, localDay()) : 0; return g >= 2 && g <= 6; });
     if (w) out.push(["d_met", { word: conv(w.word), weekday: dWeekday(seen.get(w.word)) }]); }
@@ -13606,7 +13618,7 @@ function listenFirst(q) {
   const a = q.filter(w => cardMode.get(w) === "listen"), b = q.filter(w => cardMode.get(w) !== "listen"); q.splice(0, q.length, ...a, ...b);
 }
 function dataOpenLine() {
-  const v = dataMemo("open", () => { const s = dataSay(dataOpen()); if (!s) return ""; if (dataSay.last === "d_listen") store.set("radical-listen-first", localDay()); return dataSay.last + "|" + s; });
+  const v = dataMemo("open", () => { const s = dataSay(dataOpen()); if (!s) return ""; if (dataSay.last === "d_listen") store.set("radical-listen-first", localDay()); if (dataSay.last === "d_book") store.set("radical-dbook", { day: localDay(), hid: dataOpen.hid }); return dataSay.last + "|" + s; });
   const i = v.indexOf("|"); return i < 0 ? ["", ""] : [v.slice(0, i), v.slice(i + 1)];
 }
 // The rest-days line: once ever, the first day a missed day is covered by a rest day
@@ -16275,7 +16287,7 @@ function renderToday() {
   $("todayDate").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", " ·");
   box.replaceChildren();
   // the guide: face and one line
-  const lineTxt = todayLine(p, rs), gl = gSpeech(g.key, lineTxt, "tguide", "xl", { profile: true });  // v141: her profile opens only here
+  todayLine.chips = null; const lineTxt = todayLine(p, rs), gl = gSpeech(g.key, lineTxt, "tguide", "xl", { profile: true, ...(todayLine.chips ? { chips: todayLine.chips } : {}) });  // v141: her profile opens only here
   // v150 (David): the first time, she says hello, then (typing) how her daily list works
   if (todayLine.first) { todayLine.first = false; store.set("radical-hello-said", localDay()); const sy = gl.querySelector(".gsay"), l2 = gLine("first2", {}, true); clearTimeout(renderToday._first);
     renderToday._first = setTimeout(() => { if (sy && sy.isConnected) { todayLine.typed = l2; gType(sy, esc(l2)); } }, 2600); }
@@ -16579,7 +16591,8 @@ function todayLine(p, rs) {
   }
   { const rl = restLine(); if (rl) return esc(`${greetHead()} ${rl}`); }  // v153 (David): once ever, rest days explained
   if (away >= 3) return esc(gLine("back", { cards: p.items[0].of || 10 }));
-  { const [id, dl] = dataOpenLine(); if (dl) return esc(id === "d_cards" ? dl : `${greetHead()} ${dl}`); }  // v153: a real fact (d_cards greets you itself)
+  { const [id, dl] = dataOpenLine(); const bk = id === "d_book" && store.get("radical-dbook", null), bh = bk && bk.day === localDay() && !bk.no && textHistory.find(y => y.id === bk.hid && !y.fin && !readAll(y));
+    if (dl && !(id === "d_book" && !bh)) { if (bh) todayLine.chips = [["Yes, open it ›", () => { hideToday(); openHistory(bh); }], ["Not now", () => { store.set("radical-dbook", { ...bk, no: true }); renderToday(); }]]; return esc(id === "d_cards" ? dl : `${greetHead()} ${dl}`); } }  // v153: a real fact (d_cards greets you itself)
   if (c && c.on && p.items.some(x => x.k === "lesson")) return esc(`${greetHead()} ${gLine("lessonday", { lesson: c.lesson, new: Math.min(lessonSize(), 10 - (lessonSize() < 10 ? c.at || 0 : 0)) }).replace(/^Lesson/, "Lesson")}`);
   if (p.rest) return esc(`${greetHead()} It's a rest day on your plan. See you tomorrow.`);  // v261
   if (fsOn()) return esc(`${greetHead()} You made today's plan. I'm right here if you need me.`);
