@@ -3608,20 +3608,49 @@ const PLAIN = {};
 "āáǎàa ēéěèe īíǐìi ōóǒòo ūúǔùu ǖǘǚǜv".split(" ").forEach(g => [...g].forEach(c => PLAIN[c] = g[4]));
 PLAIN["ü"] = "v";
 const SYL = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|van|ai|ei|ao|ou|an|en|in|un|vn|ia|ie|iu|io|ua|uo|ui|ve|ue|er|a|o|e|i|u|v|n|ng|m)/;
+// v275 (David: "tǔěrqíyǔ" only took tones with a space): the whole word is split so every piece is a real syllable
+// (t + ue isn't one, so "tuer" is tu + er, not tue + r); a trailing n/g still goes to a following vowel first (dàngé → dàn + gé)
+const SYLX = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|van|ai|ei|ao|ou|an|en|in|un|vn|ia|ie|iu|io|ua|uo|ui|ve|ue|er|a|o|e|i|u|v|n|ng|m)$/;
+function sylOk(x) {
+  const m = x.match(SYLX); if (!m) return false;
+  const [, ini = "", fin] = m;
+  if (/^(er|n|ng|m)$/.test(fin)) return !ini;
+  if (fin === "ue") return /^[jqxynl]$/.test(ini);
+  if (/^(v|ve|van|vn)$/.test(fin)) return /^[nljqxy]$/.test(ini);
+  return true;
+}
 function sylls(word) {
-  const plain = [...word.toLowerCase()].map(c => PLAIN[c] || c).join(""), out = [];
+  const plain = [...word.toLowerCase()].map(c => PLAIN[c] || c).join(""), memo = {};
+  const go = i => {
+    if (i >= plain.length) return [];
+    if (i in memo) return memo[i];
+    const lens = [];
+    for (let L = Math.min(6, plain.length - i); L > 0; L--) if (sylOk(plain.slice(i, i + L))) lens.push(L);
+    const L0 = lens[0], nx = plain[i + L0];
+    if (L0 && nx && /[aeiouv]/.test(nx) && /[ng]$/.test(plain.slice(i, i + L0)) && lens.includes(L0 - 1)) lens.unshift(lens.splice(lens.indexOf(L0 - 1), 1)[0]);
+    for (const L of lens) { const r = go(i + L); if (r) return memo[i] = [L, ...r]; }
+    return memo[i] = null;
+  };
+  const ls = go(0);
+  if (!ls) return sylls0(word, plain);
+  const out = []; let i = 0; ls.forEach(L => { out.push(word.slice(i, i + L)); i += L; });
+  return out;
+}
+function sylls0(word, plain) {
+  const out = [];
   let i = 0;
   while (i < plain.length) {
     const m = plain.slice(i).match(SYL);
     if (!m) { out.push(word.slice(i)); break; }
     let len = m[0].length;
-    const next = plain[i + len];  // give back a trailing n/g when a vowel follows (dàngé → dàn + gé)
+    const next = plain[i + len];
     if (next && /[aeiouv]/.test(next) && /[ng]$/.test(m[0])) { const cut = m[0].slice(0, -1), mm = cut.match(SYL); if (mm && mm[0] === cut) len -= 1; }
     out.push(word.slice(i, i + len)); i += len;
   }
   return out;
 }
-const pyWordHTML = s => String(s || "").split(/(\s+|['’-])/).map(p => /^[\s'’-]*$/.test(p) ? esc(p) : sylls(p).map(x => pyHTML(esc(x))).join("")).join("");
+// v275: a syllable starting with a, e or o after another gets the apostrophe (Tǔ'ěrqíyǔ), as standard pinyin writes it
+const pyWordHTML = s => String(s || "").split(/(\s+|['’-])/).map(p => /^[\s'’-]*$/.test(p) ? esc(p) : sylls(p).map((x, k) => (k && /^[aeoāáǎàēéěèōóǒò]/i.test(x) ? "'" : "") + pyHTML(esc(x))).join("")).join("");
 
 // ================= colors
 const ROLES = ["meaning","sound","idea","idea2","radical","whole","part1","part2","part3"];
