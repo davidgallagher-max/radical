@@ -2,6 +2,10 @@
 
 
 
+## v274
+
+- The guide asks you to pick up a binder only when it has a file you haven't finished, and the question now has Yes, open it › and Not now.
+
 ## v273
 
 - The Home Screen icon number changes the moment your daily list does, so it no longer shows 1 after you finish everything and swipe the app away.
