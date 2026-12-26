@@ -2,6 +2,11 @@
 
 
 
+## v275
+
+- Pinyin answers split into real syllables: tǔěrqíyǔ takes its tones without a space, and spaces or apostrophes never make a right answer wrong. Answers show the standard apostrophe (Tǔ'ěrqíyǔ).
+- Freestyle's and/or readings: once your words are in, only the one you read is ticked; the others stay plain. The list after a task carries your plan's name.
+
 ## v274
 
 - The guide asks you to pick up a binder only when it has a file you haven't finished, and the question now has Yes, open it › and Not now.
