@@ -2,6 +2,10 @@
 
 
 
+## v277
+
+- Her daily list opens on a morning return, including right after the app updates itself, and a list left open overnight is redrawn (no more "good evening" at breakfast).
+
 ## v276
 
 - Reading checks no longer fill in lines hidden under an open 解 or ENG sentence box.
