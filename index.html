@@ -2611,7 +2611,7 @@ function liveLog(res) { try { localStorage.setItem("radical-live-log", JSON.stri
 const PLACE_TABS = ["readScreen", "wikiScreen", "wordsScreen", "trackScreen"];
 function savePlace(reload) {
   try { const t = PLACE_TABS.includes(tab) ? tab : "readScreen", sc = document.getElementById(t);
-    localStorage.setItem("radical-place", JSON.stringify({ at: Date.now(), tab: t, top: sc ? sc.scrollTop : 0, reload: !!reload })); } catch (e) {}
+    localStorage.setItem("radical-place", JSON.stringify({ at: Date.now(), tab: t, top: sc ? sc.scrollTop : 0, reload: !!reload, today: tab === "todayScreen" })); } catch (e) {}
 }
 function restorePlace(p) {
   try {
@@ -16323,6 +16323,7 @@ const DOW = ["S", "M", "T", "W", "T", "F", "S"];
 function renderToday() {
   const box = $("todayBody"); if (!box) return;
   const p = planNow(), t = store.get("radical-days", {})[localDay()] || {}, rs = roundState(), g = guide();
+  renderToday.day = localDay();  // v277: a list left open overnight is redrawn for the new day
   if (p.all) { const ds = store.get("radical-days", {}), d0 = localDay(); if (!(ds[d0] || {}).p) { ds[d0] = { ...(ds[d0] || {}), p: 1 }; store.set("radical-days", ds); } }  // v141: a list finished before v140 still fills the day
   $("todayDate").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", " ·");
   box.replaceChildren();
@@ -17057,13 +17058,25 @@ addEventListener("resize", () => dockPlace());
 if (window.visualViewport) visualViewport.addEventListener("resize", () => dockPlace());
 // A new day while the app was away: Today opens again
 // v268 (David: "Should be her list anyways on opening"): back after 30+ minutes away, her list opens too
-let awayAt = 0;
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { awayAt = Date.now(); return; }
-  const long = awayAt && Date.now() - awayAt > 30 * 60e3; awayAt = 0;
-  if (!guideOn() || !$("reviewScreen").hidden || document.querySelector(".sheet") || $("setup")) return;
-  if (long || store.get("radical-today-seen", "") !== localDay()) openToday(true); else paintDock();
-});
+// v277 (David: next morning the app wasn't on her list and still said good evening): iOS doesn't always send
+// visibilitychange when the app comes back, so Capacitor's resume, pageshow and focus check too, and a minute timer
+// catches a new day while the app sits open (or her list from last night is still on screen)
+let awayAt = 0, backAt = 0;
+function backCheck(timer) {
+  if (document.hidden || $("splash") || !guideOn() || !setupDone()) return;
+  const long = awayAt && Date.now() - awayAt > 30 * 60e3, newDay = store.get("radical-today-seen", "") !== localDay();
+  if (!timer) { if (Date.now() - backAt < 1500) return; backAt = Date.now(); awayAt = 0; }
+  const busy = !$("reviewScreen").hidden || !$("pathScreen").hidden || document.querySelector(".sheet") || document.querySelector(".lead") || $("setup") || (window.speechSynthesis && speechSynthesis.speaking) || reading;
+  if (busy) return;
+  if (timer) { if (todayOpenNow && renderToday.day && renderToday.day !== localDay()) openToday(true); return; }  // the timer never pulls you off a screen
+  if (newDay || long) openToday(true); else paintDock();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { awayAt = Date.now(); return; } backCheck(); });
+document.addEventListener("pause", () => { if (!awayAt) awayAt = Date.now(); });
+["document", "window"].forEach(t => (t === "window" ? window : document).addEventListener("resume", () => setTimeout(() => backCheck(), 50)));
+window.addEventListener("pageshow", e => { if (e.persisted) backCheck(); });
+window.addEventListener("focus", () => backCheck());
+setInterval(() => backCheck(true), 60e3);
 if (!store.get("radical-first-day", null)) store.set("radical-first-day", localDay());
 
 // ---- Wikipedia: three picks a day at your level (intermediate and advanced). Each from a different area, the areas
@@ -17228,6 +17241,9 @@ todayReady = true; syncGoalRule();
     if (big.isConnected) animate(big, "部", 1.4, () => sp0.classList.add("ready"));
     await render(); fitLegend();
     if (place) restorePlace(place);
+    // v277: an update the app takes on its own (often the first thing on a morning return) used to land on Read; her
+    // list comes back if it was open, or if the day is new
+    if (place && place.reload && done && setupDone() && guideOn() && (place.today || store.get("radical-today-seen", "") !== localDay())) setTimeout(() => openToday(true), 300);
     { const pg = store.get("radical-place-page", null); if (pg) { store.set("radical-place-page", null); if (Date.now() - pg.at < 60000) setTimeout(() => { const b = document.querySelector(`#menu [data-go="${pg.k}"]`); if (b) b.click(); }, 300); } }  // v201: a pull that updated reopens the menu page you were on
   } catch (e) {
     sp0.classList.add("ready");
