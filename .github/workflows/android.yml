@@ -33,7 +33,7 @@ jobs:
         shell: bash
     env:
       RADICAL_VERSION_CODE: ${{ github.run_number }}
-      RADICAL_VERSION_NAME: "1.0"
+      RADICAL_VERSION_NAME: "1.0.1"
     steps:
       - uses: actions/checkout@v4
 
