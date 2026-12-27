@@ -2,6 +2,12 @@
 
 
 
+## v276
+
+- Reading checks no longer fill in lines hidden under an open 解 or ENG sentence box.
+- Reading checks come about a third slower.
+- Freestyle: a level reading you read now gets its tick (v275 left it plain).
+
 ## v275
 
 - Pinyin answers split into real syllables: tǔěrqíyǔ takes its tones without a space, and spaces or apostrophes never make a right answer wrong. Answers show the standard apostrophe (Tǔ'ěrqíyǔ).
