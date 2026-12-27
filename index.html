@@ -14473,7 +14473,8 @@ function rowState(r) {
   }
   if (r.alt) { const w = (store.get("radical-days", {})[d] || {}).w || 0, g = readGoal(); x.done = w >= g; if (!x.done && w > 0) { x.n = w; x.of = g; }  // v271: any of them, until today's words are in
     // v275 (David: "looks weird to be crossed out when I didn't read"): once the words are in, only a reading you opened today is struck and ticked; the others stay plain (the list still counts the and/or group done)
-    if (x.done) { const h = (r.hid && textHistory.find(y => y.id === r.hid)) || (["story", "pick"].includes(r.k) && textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)));
+    // v276 (David: read a TOCFL 3 reading, neither row ticked): a level reading's text is today's pick (lvToday), a next story is found by story
+    if (x.done) { const lv = r.k === "lvread" && lvToday(), h = (r.hid && textHistory.find(y => y.id === r.hid)) || (lv && textHistory.find(y => y.id === lv.hid)) || (r.k === "nextstory" && textHistory.find(y => y.kind === "story" && sameStory(storyOf(y), r.st))) || (["story", "pick"].includes(r.k) && textHistory.find(y => r.k === "story" ? y.kind === "story" && y.title === r.title : y.kind === "wiki" && (y.title === r.t || y.title === r.title)));
       if (!(h && (readToday(h.id) > 0 || h.stopDay === d || h.finDay === d))) { x.plain = true; x.t = r.title || x.t; x.s = r.sub || ""; } } }
   return x;
 }
