@@ -2835,7 +2835,8 @@ function knownWords() {
 }
 function readPace(line, row) {
   const v = readSpeed(); if (v !== "auto") return READ_PACES[v];
-  const known = knownWords(), base = 1.4 + 1.5 * Math.min(1, known.size / 3000);  // v94 started slower; v95 about 15% back up
+  const known = knownWords(), base = 1.2 + 1.3 * Math.min(1, known.size / 3000);  // v276: back to v94's slower pace
+    // v94 started slower; v95 about 15% back up
   if (!line || !row) return base;
   const t = line._text || ""; let at = 0, n = 0, k = 0;
   for (const x of line._spans || []) {
@@ -2879,6 +2880,11 @@ const lifeW = v => Math.max(0, ((v || {}).w || 0) - ((v || {}).wa || 0));
 const markCounted = line => { line._counted = true; line.classList.add("counted"); paintTicks(line); };
 // v86: a line's visual rows (cells grouped by their top), each with its Chinese characters and where they sit in
 // the line's count ([start, end) in characters), so credit and ticks can go row by row.
+// v276 (David: the checks ran down the page under a long 解): a row under an open sentence box (解, ENG) isn't on view
+function hidRow(r) {
+  for (const p of document.querySelectorAll("#reader .sentpop")) { const b = p.getBoundingClientRect(); if (b.height && r.bottom > b.top + 2 && r.top < b.bottom - 2) return true; }
+  return false;
+}
 function rowsOf(line) {
   const items = line.querySelectorAll(".cell,.glyph"), rows = [];
   let cur = null;
@@ -3109,7 +3115,8 @@ const readNoted = new Set();
 // v86: credit goes only to rows actually on screen (between the reading bar and the tab bar) that have stayed there
 // about 2 seconds, in reading order; a row scrolled past unread is skipped, not paid later; a second in which the
 // page moved more than a third of the screen pays nothing (skimming).
-const READ_DWELL = 1, READ_GEN = 1.5, READ_HOLD = 60;  // v104: seen after 1s; credit up to 1.5x pace; at most a minute banked
+const READ_DWELL = 1, READ_GEN = 1.15, READ_HOLD = 60;  // v276 (David: "always a little behind the checks"): was 1.5
+  // v104: seen after 1s; credit up to 1.5x pace; at most a minute banked
 function readBand() {
   const H = innerHeight, bar = $("readBar"), tb = $("tabbar"); let top = 0, bottom = H;
   if (bar) { const r = bar.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.bottom < H / 2) top = r.bottom; }
@@ -3168,7 +3175,7 @@ setInterval(() => {
     const rows = rowsOf(l), prev = l._dwell || new Map(), now = new Map(), seen = l._owed || (l._owed = new Set());
     rows.forEach(r => {
       const d0 = prev.get(r.start) || 0;
-      if (!flick && r.han && r.top >= band.top - 4 && r.bottom <= band.bottom + 4) { const d = d0 + 1; now.set(r.start, d); if (d >= READ_DWELL) seen.add(r.start); }
+      if (!flick && r.han && r.top >= band.top - 4 && r.bottom <= band.bottom + 4 && !hidRow(r)) { const d = d0 + 1; now.set(r.start, d); if (d >= READ_DWELL) seen.add(r.start); }
       else if (d0) now.set(r.start, d0);
     });
     l._dwell = now; rowMap.set(l, rows);
