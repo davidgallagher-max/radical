@@ -7,5 +7,15 @@
     "contentInset": "never",
     "backgroundColor": "#0E0A09",
     "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "includePlugins": [
+      "@capacitor-community/in-app-review",
+      "@capacitor-community/text-to-speech",
+      "@capacitor/keyboard",
+      "@capacitor/screen-orientation",
+      "@capawesome/capacitor-badge",
+      "@revenuecat/purchases-capacitor"
+    ]
   }
 }
