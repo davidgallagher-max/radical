@@ -2,6 +2,11 @@
 
 
 
+## v278
+
+- iPhone app 1.0.2: the Home Screen number shows your daily list at the start of each day, without opening the app (needs the new App Store build).
+- Android app 1.0.1: haptics work (the app now has the vibrate permission).
+
 ## v277
 
 - Her daily list opens on a morning return, including right after the app updates itself, and a list left open overnight is redrawn (no more "good evening" at breakfast).

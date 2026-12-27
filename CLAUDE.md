@@ -280,6 +280,8 @@ Radical is a Mandarin reading app for adult learners. Every character is drawn f
 
 - v265 notes (fix): `readerTap` unpicks on a slow second tap in any reader (card `miniReader` too); `back()` from wordScreen lets go of any connected pick and keeps the scroll of the screen underneath.
 
+- v278 notes (iPhone 1.0.2, boot `SHELL = 7`, NEEDS_SHELL stays 1; Android 1.0.1): `badgeAhead()` (from `nativeBadge`, iOS shell >= 7) cancels and schedules `AHEAD_IDS` (7701..7707) LocalNotifications with empty title/body, `silent`, `badge` = `planCount(planNow().items)` (min 1) a minute into each of the next 7 app days (`midnight() + DAY`); iOS shows nothing and only sets the icon. `@capacitor/local-notifications` 8.3.2 in app/ (iOS only: capacitor.config.json `android.includePlugins` lists the other plugins, so Android gets no exact-alarm permission). Android manifest adds VIBRATE; android.yml `RADICAL_VERSION_NAME` 1.0.1; iOS MARKETING_VERSION 1.0.2.
+
 - v277 notes: `backCheck(timer)` runs on visibilitychange, Capacitor `resume` (document and window), `pageshow` (persisted) and `focus`: her list opens on a new day or after 30+ min away (`awayAt`, also set by `pause`); a 60s timer only redraws an open list whose `renderToday.day` is stale. `savePlace` stores `today`; an own reload (splash skipped) reopens her list when `place.today` or the day is new.
 
 - v276 notes: `hidRow(r)` (a row overlapping an open `#reader .sentpop`) is never seen in the reading tick. `READ_GEN` 1.15 (was 1.5); Auto pace base 1.2 + 1.3 x min(1, recognized/3000). `rowState` alt rows find their text through `lvToday()` (lvread) and the story match (nextstory) before deciding `plain`.
