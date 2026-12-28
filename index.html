@@ -5145,7 +5145,7 @@ function record(entry) {
   // v90: opening it again keeps its name, its English title and when it was first added
   const was = textHistory.find(x => histKey(x) === key);
   // v199 (David: the story's cross-out went away after a reread): reopening keeps the same id (and fin), so her list still knows it
-  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson", "finDay", "evDay", "stopDay", "lv"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
+  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson", "finDay", "evDay", "stopDay", "lv", "rrDay"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
   histGone(textHistory.filter(x => histKey(x) === key && x.id !== h.id).map(x => x.id));  // v223: this call had ended up inside the comment above; never tombstone the id we keep
   textHistory = [h, ...textHistory.filter(x => histKey(x) !== key)].slice(0, 100);
   saveHistory(); scheduleSync(); return h.id;
@@ -14241,6 +14241,20 @@ async function lvPool(c, fresh) {
 }
 // v271 (David: a frozen blank "Today's reading"): Freestyle without lessons hides the course from courseNow(), but its
 // level readings still come from that course
+// v279 (David: "if the most appropriate reading it could be repeated - once... by default under hit the gas and all in"):
+// at those paces a level reading read on an earlier day (in the last 3) comes back once as a reread beside today's new one
+function lvRereadOn(fsp) { const k = fsp ? (fsGet() || {}).pace || paceKey() : paceKey(); return k === "fast" || k === "fly"; }
+function lvReread(c) {
+  const d = localDay(), wk = localDay(Date.now() - 3 * DAY);
+  const h = textHistory.find(y => y.lv && y.text && (!y.rrDay || y.rrDay === d) && (y.at || "") < d && (y.at || "") >= wk); if (!h) return null;
+  if (!h.rrDay) { h.rrDay = d; saveHistory(); }
+  return { k: "reread", hid: h.id, title: `Re-read ${histName(h)}`, sub: h.at === localDay(Date.now() - DAY) ? "Review · yesterday's reading" : "Review · a recent reading", lr: d };
+}
+function binderYesterday(ps, nx) {
+  const d = localDay(), yd = localDay(Date.now() - DAY), h = ps.slice().reverse().find(p => p !== nx && (!p.rrDay || p.rrDay === d) && [p.finDay, p.stopDay, p.evDay].includes(yd));
+  if (!h) return null; if (!h.rrDay) { h.rrDay = d; saveHistory(); }
+  return { k: "reread", hid: h.id, title: `Re-read ${fileName(h).replace(/^File /, "file ")}`, sub: "Review · yesterday's file", lr: d };
+}
 function lvCourse() { return courseNow() || (fsOn() ? courseNow0() : null); }
 async function lvChoose(x) {
   const t = lvToday(); if (t && t.y) return t.y;
@@ -14318,7 +14332,7 @@ function readRows0() {
       if (c.sys === "starter" || !levelData[courseL(c)] || levelData[courseL(c)].length > c.lesson * 10) {
         rows.push({ k: "lesson", c: c2, plus: true }); if (readOn() && courseStory(c2)) rows.push({ k: "lstory", c: c2, plus: true }); } }
     if (own || !readOn()) {}
-    else if (lvOn(c)) rows.push({ k: "lvread", title: "Today's reading", sub: `${courseL(c)} · a reading at your level` });  // v255 (David): a new reading every day from level 2
+    else if (lvOn(c)) { const rr = lvRereadOn() && lvReread(c); if (rr) rows.push(rr); rows.push({ k: "lvread", title: "Today's reading", sub: `${courseL(c)} · a reading at your level` }); }  // v255 (David): a new reading every day from level 2
     else if (rows.some(r => r.k === "lstory")) {}
     else { // v251 (David: "splitters will reread more often"): a split day with no new story rereads the last lesson story
       const ls = y => y.kind === "story" && y.lesson && y.lesson.sys === c.sys && +y.lesson.level === +c.level, prev = textHistory.find(y => ls(y) && +y.lesson.lesson === c.lesson - 1) || textHistory.find(y => ls(y) && +y.lesson.lesson < c.lesson);
@@ -14330,6 +14344,7 @@ function readRows0() {
     // with every page read, re-read the last one; Add page only when the binder is empty
     const ps = bookPages(r.book), nx = ps.find(p => !p.fin && p.id !== r.hid && (p.bn || 0) > ((textHistory.find(x => x.id === r.hid) || {}).bn || 0)) || ps.find(p => !p.fin);
     const h = textHistory.find(x => x.id === r.hid) || ps.slice(-1)[0];
+    if (nx && lvRereadOn()) { const y = binderYesterday(ps, nx); if (y) rows.push(y); }  // v279 (David): reread yesterday's file first
     if (nx) rows.push({ k: "read", hid: nx.id, title: fileName(nx), sub: `${r.book} · next file in your binder` });
     else if (h) rows.push({ k: "reread", hid: h.id, title: `Re-read ${fileName(h).replace(/^File /, "file ")}`, sub: `${r.book}${r.day < d ? " · " + dayWordOf(r.day) : ""}` });
     else rows.push({ k: "addpage", book: r.book, n: (books.list[r.book].pages || 0) + 1 });
@@ -16504,7 +16519,7 @@ function fsReadRows() {
     const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } });
     if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });
   }
-  (f.rd || []).forEach(r => { const x = fsDayRow(r.s); if (x) rows.push({ ...x, alt: true }); });  // v271: shown as A and/or B and/or C
+  (f.rd || []).forEach(r => { const x = fsDayRow(r.s); if (x && x.k === "lvread" && lvRereadOn(true)) { const rr = lvReread(x.c); if (rr) rows.push({ ...rr, alt: true }); } if (x) rows.push({ ...x, alt: true }); });  // v271: shown as A and/or B and/or C
   if (!rows.some(r => r.nofreeze)) store.set("radical-today-read", { day: d, rows, v: 271 });
   return rows;
 }
