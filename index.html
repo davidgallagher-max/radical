@@ -5145,7 +5145,7 @@ function record(entry) {
   // v90: opening it again keeps its name, its English title and when it was first added
   const was = textHistory.find(x => histKey(x) === key);
   // v199 (David: the story's cross-out went away after a reread): reopening keeps the same id (and fin), so her list still knows it
-  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson", "finDay", "evDay", "stopDay"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
+  if (was) { h.id = was.id; for (const f of ["name", "en", "made", "at", "book", "bn", "fin", "lesson", "finDay", "evDay", "stopDay", "lv"]) if (was[f] && !entry[f]) h[f] = was[f]; if (!entry.made) h.made = was.made || madeOf(was); }  // v107: texts from before v90 kept no date: keep the first one; v223 (full run: a reread lost h.lesson, so its "next story" reopened it): keep the lesson too
   histGone(textHistory.filter(x => histKey(x) === key && x.id !== h.id).map(x => x.id));  // v223: this call had ended up inside the comment above; never tombstone the id we keep
   textHistory = [h, ...textHistory.filter(x => histKey(x) !== key)].slice(0, 100);
   saveHistory(); scheduleSync(); return h.id;
@@ -14245,12 +14245,16 @@ function lvCourse() { return courseNow() || (fsOn() ? courseNow0() : null); }
 async function lvChoose(x) {
   const t = lvToday(); if (t && t.y) return t.y;
   const c = x && x.c || lvCourse(); if (!lvOn(c)) return null;
-  const list = await lvPool(c), seen = new Set(textHistory.filter(h => h.lv).map(h => h.lv)), unread = list.filter(y => !seen.has(y.id));
+  // v279 (David: the same TOCFL 3 reading three days running): reopening a text dropped h.lv, so a read one looked unread.
+  // Readings shown are kept in radical-lv-seen too, and a History text matching a pool reading counts as seen.
+  const list = await lvPool(c), mine = store.get("radical-lv-seen", {}) || {}, texts = new Set(textHistory.filter(h => h.text).map(h => h.text));
+  const seen = new Set([...textHistory.filter(h => h.lv).map(h => h.lv), ...Object.keys(mine)]), unread = list.filter(y => !seen.has(y.id) && !texts.has(conv(y.text)));
   if (unread.length < 2) lvTopUp(c);  /* v256 (David: "we build in real time"): one spare reading is kept ready for tomorrow */
   if (!unread.length) return null;
   const kc = new Set(); try { knownWords().forEach(w => [...String(w)].forEach(ch => kc.add(ch))); } catch (e) {}
   const score = y => { const h = [...y.text].filter(isHan); return h.length ? h.filter(ch => kc.has(ch) || kc.has(conv(ch))).length / h.length : 0; };
   const y = unread.slice(0, 15).map(y => [y, score(y)]).sort((a, b) => b[1] - a[1])[0][0];
+  mine[y.id] = localDay(); store.set("radical-lv-seen", mine);
   store.set("radical-lvread-today", { day: localDay(), y: { ...y, text: conv(y.text), title: conv(y.title) } }); return lvToday().y;
 }
 function lvTopUp(c) {
