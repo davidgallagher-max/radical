@@ -16507,7 +16507,8 @@ function fsReadRows() {
 // Every day: a binder's newest file, whole, from the top each new day (until a newer file is added); else one reading
 function fsDayRow(s) {
   if (s.startsWith("b:")) { const name = s.slice(2); if (!books.list[name]) return null; const h = fsNewest(name);
-    return h ? { k: "reread", hid: h.id, title: fileName(h), sub: `${name} · about ${fsMinOf(textWords(h))} min`, lr: localDay(), every: true } : { k: "addpage", book: name, n: 1 }; }
+    const d = localDay(), again = h && ((h.evDay && h.evDay < d) || (h.finDay && h.finDay < d));  // v279: read on an earlier day -> say it's a reread
+    return h ? { k: "reread", hid: h.id, title: again ? `Re-read ${fileName(h).replace(/^File /, "file ")}` : fileName(h), sub: `${again ? "Review · " : ""}${name} · about ${fsMinOf(textWords(h))} min`, lr: localDay(), every: true } : { k: "addpage", book: name, n: 1 }; }
   return fsRowFor(s) || (s === "wiki" ? fsRowFor("picks") : null);  // offline: a reading at your level instead
 }
 // A new day starts an Every day file from the top; the same day keeps your place (scroll, ribbon, the PDF's page)
