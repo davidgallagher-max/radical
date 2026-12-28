@@ -2,6 +2,12 @@
 
 
 
+## v279
+
+- Level readings never repeat: opening a reading again used to wipe its "read" mark, so the same TOCFL 3 reading came back day after day.
+- At Hit the gas and All in, yesterday's reading comes back once, first on the list, as a Re-read (Review). In a binder, yesterday's file is reread before the next one.
+- Freestyle: a binder file you read on an earlier day shows as "Re-read file N".
+
 ## v278
 
 - iPhone app 1.0.2: the Home Screen number shows your daily list at the start of each day, without opening the app (needs the new App Store build).
