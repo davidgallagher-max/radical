@@ -14245,8 +14245,8 @@ async function lvPool(c, fresh) {
 // at those paces a level reading read on an earlier day (in the last 3) comes back once as a reread beside today's new one
 function lvRereadOn(fsp) { const k = fsp ? (fsGet() || {}).pace || paceKey() : paceKey(); return k === "fast" || k === "fly"; }
 function lvReread(c) {
-  const d = localDay(), wk = localDay(Date.now() - 3 * DAY);
-  const h = textHistory.find(y => y.lv && y.text && (!y.rrDay || y.rrDay === d) && (y.at || "") < d && (y.at || "") >= wk); if (!h) return null;
+  const d = localDay();
+  const h = textHistory.find(y => y.lv && y.text && (!y.rrDay || y.rrDay === d) && y.at === localDay(Date.now() - DAY)); if (!h) return null;  // v280: only yesterday's new reading (one already repeated never comes back)
   if (!h.rrDay) { h.rrDay = d; saveHistory(); }
   return { k: "reread", hid: h.id, title: `Re-read ${histName(h)}`, sub: h.at === localDay(Date.now() - DAY) ? "Review · yesterday's reading" : "Review · a recent reading", lr: d };
 }
