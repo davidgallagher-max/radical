@@ -870,7 +870,7 @@ module.exports = async (req, res) => {
         return null; }));
       const fresh = (await account.storage.getJSON(path).catch(() => null)) || { list: [] }, add = made.filter(Boolean);
       fresh.list.push(...add); await account.storage.putJSON(path, fresh);
-      return res.status(200).json({ added: add.length, total: fresh.list.length });
+      return res.status(200).json({ added: add.length, total: fresh.list.length, items: add.map(x => ({ id: x.id, title: x.title, en: x.en, text: x.text })) });  // v280: the page opens a new one at once
     }
     if (body.action === "lessonstory") {  // v138: a course lesson's story, made once (checked to use only taught words) and shared
       const sys = LEVEL_FILE[body.sys] ? body.sys : "", level = Math.max(1, Math.min(4, parseInt(body.level, 10) || 1)), lesson = Math.max(1, Math.min(200, parseInt(body.lesson, 10) || 1));

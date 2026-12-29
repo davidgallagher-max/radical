@@ -13178,7 +13178,7 @@ const LINES = {
       quizretry: ["Missed ones come back once, so you'll see them again."],
       quizhalf: ["Halfway there! {r} right so far."],
       quiztwo: ["Two left. {r} right so far."],
-      quizlast: ["Last one!"], quiznext: ["Next up: {word}.", "Here's the next one: {word}."],
+      quizlast: ["Last one!"], quiznext: ["Next up: {word}.", "Here's the next one: {word}."], lvwait: ["Finding you a new story at your level. One moment!"],
       quizmiss: ["加油! That one comes back before the end.", "加油! You'll see that one again before we finish."],
       quizswitch: ["Now the ones you missed. Just {n}."],
       quizswitch1: ["Now the one you missed. Just one."],
@@ -13227,7 +13227,7 @@ const LINES = {
       quizretry: ["Missed ones come back once, so you'll see them again."],
       quizhalf: ["Halfway. {r} right so far."],
       quiztwo: ["Two to go. {r} right so far."],
-      quizlast: ["This is the last one."], quiznext: ["Next: {word}."],
+      quizlast: ["This is the last one."], quiznext: ["Next: {word}."], lvwait: ["Finding you a new story at your level. This takes a moment."],
       quizmiss: ["加油. That one comes back before the end.", "加油. You'll see it again before we finish."],
       quizswitch: ["Now the ones you missed. Only {n}."],
       quizswitch1: ["Now the one you missed. Only one."],
@@ -13276,7 +13276,7 @@ const LINES = {
       quizretry: ["Missed ones come back once. Sneaky, I know."],
       quizhalf: ["Halfway! {r} right so far."],
       quiztwo: ["Two left. {r} right so far."],
-      quizlast: ["Last one! Make it count."], quiznext: ["Next: {word}. Go."],
+      quizlast: ["Last one! Make it count."], quiznext: ["Next: {word}. Go."], lvwait: ["Hunting down a new story at your level. Sit tight."],
       quizmiss: ["加油! That one's coming back before the end.", "加油! You'll get another shot at it."],
       quizswitch: ["Now the ones you missed. Just {n}. You've got this."],
       quizswitch1: ["Now the one you missed. Just the one."],
@@ -13325,7 +13325,7 @@ const LINES = {
       quizretry: ["Missed ones come back once, so you'll see them again!"],
       quizhalf: ["Halfway there! {r} right!"],
       quiztwo: ["Two left! {r} right so far!"],
-      quizlast: ["Last one! Finish strong!"], quiznext: ["Next up: {word}!"],
+      quizlast: ["Last one! Finish strong!"], quiznext: ["Next up: {word}!"], lvwait: ["Finding you a brand new story at your level! Hang on!"],
       quizmiss: ["加油! That one comes back before the end!", "加油! You'll get it next time around!"],
       quizswitch: ["Now the ones you missed! Just {n}!"],
       quizswitch1: ["Now the one you missed! Just one!"],
@@ -14278,8 +14278,11 @@ function lvTopUp(c) {
 async function lvOpen(x) {
   let y = await lvChoose(x);
   // v256 (David: "call the one reading build as needed"): no unread reading at this level -> write one now, into the shared pool
-  if (!y) { const c = lvCourse(); if (lvOn(c) && !lvOpen.busy) { lvOpen.busy = true; gsay("I'm writing today's reading for you. One moment...", { ms: 30000 });
-    try { for (let k = 0; k < 2 && !y; k++) { await claude({ action: "levelread", sys: c.sys, level: c.level, n: 2 }); await lvPool(c, true); y = await lvChoose(x); } /* v280: the fresh pool skips the CDN's minute (it served the list from before the new reading) */ } catch (e) {} finally { lvOpen.busy = false; sayClear(); } } }
+  if (!y) { const c = lvCourse(); if (lvOn(c) && !lvOpen.busy) { lvOpen.busy = true; gsay(`${esc(gLine("lvwait"))} <span class="gtyping"><i></i><i></i><i></i></span>`, { ms: 120000, float: true, anyScr: true });  // v280 (David): wait with her words and a waiting mark
+    try { for (let k = 0; k < 3 && !y; k++) { const r = await claude({ action: "levelread", sys: c.sys, level: c.level, n: 2 }).catch(() => null);
+      if (r && (r.items || []).length) { const all = store.get("radical-lvreads", {}) || {}, kk = lvKey(c), have = (all[kk] && all[kk].list) || []; all[kk] = { day: localDay(), list: [...have, ...r.items.filter(i => !have.some(h => h.id === i.id))] }; store.set("radical-lvreads", all); }
+      else { await new Promise(ok => setTimeout(ok, 2500)); await lvPool(c, true); }
+      y = await lvChoose(x); } /* v280 (David: "build some patience into the app"): it keeps at it, up to 3 tries, before giving up;  v280: the fresh pool skips the CDN's minute (it served the list from before the new reading) */ } catch (e) {} finally { lvOpen.busy = false; sayClear(); } } }
   if (!y) { runPick(beginnerish() ? "story" : "wiki"); return; }
   const t = lvToday(), was = t && t.hid && textHistory.find(h => h.id === t.hid);
   if (was) { openHistory(was); return; }
