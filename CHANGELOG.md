@@ -2,6 +2,13 @@
 
 
 
+## v280
+
+- Tapping a reading on the daily list opens it straight away (the "Today's reading" page is gone, except for adding a file to an empty binder).
+- At Hit the gas and All in, yesterday's short reading (200 words or less) comes back once as its own required Re-read row, before today's new one. Only a reading first opened yesterday comes back.
+- When every reading at your level is used up, the app writes a new one and waits for it: your guide says she's finding a new story, with a waiting mark. Before, it gave up and opened the reading list.
+- The green button follows a reading you've started today.
+
 ## v279
 
 - Level readings never repeat: opening a reading again used to wipe its "read" mark, so the same TOCFL 3 reading came back day after day.
