@@ -14246,7 +14246,7 @@ async function lvPool(c, fresh) {
 function lvRereadOn(fsp) { const k = fsp ? (fsGet() || {}).pace || paceKey() : paceKey(); return k === "fast" || k === "fly"; }
 function lvReread(c) {
   const d = localDay();
-  const h = textHistory.find(y => y.lv && y.text && (!y.rrDay || y.rrDay === d) && y.at === localDay(Date.now() - DAY)); if (!h) return null;  // v280: only yesterday's new reading (one already repeated never comes back)
+  const h = textHistory.find(y => y.lv && y.text && (!y.rrDay || y.rrDay === d) && y.at === localDay(Date.now() - DAY) && textWords(y) <= 200); if (!h) return null;  // v280 (David): only short readings, both required  // v280: only yesterday's new reading (one already repeated never comes back)
   if (!h.rrDay) { h.rrDay = d; saveHistory(); }
   return { k: "reread", hid: h.id, title: `Re-read ${histName(h)}`, sub: h.at === localDay(Date.now() - DAY) ? "Review · yesterday's reading" : "Review · a recent reading", lr: d };
 }
@@ -16519,7 +16519,7 @@ function fsReadRows() {
     const qd = ((c.did || {})[c.lesson] || {}).quiz; if (!(qd && qd < d)) rows.push({ k: "lesson", c: { ...c } });
     if (courseStory(c) && (c.at || 0) + lessonSize() >= 10) rows.push({ k: "lstory", c: { ...c } });
   }
-  (f.rd || []).forEach(r => { const x = fsDayRow(r.s); if (x && x.k === "lvread" && lvRereadOn(true)) { const rr = lvReread(x.c); if (rr) rows.push({ ...rr, alt: true }); } if (x) rows.push({ ...x, alt: true }); });  // v271: shown as A and/or B and/or C
+  (f.rd || []).forEach(r => { const x = fsDayRow(r.s); if (x && x.k === "lvread" && lvRereadOn(true)) { const rr = lvReread(x.c); if (rr) rows.push(rr); } if (x) rows.push({ ...x, alt: true }); });  // v271: shown as A and/or B and/or C
   if (!rows.some(r => r.nofreeze)) store.set("radical-today-read", { day: d, rows, v: 271 });
   return rows;
 }
