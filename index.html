@@ -14235,7 +14235,7 @@ function lvToday() { const t = store.get("radical-lvread-today", null); return t
 async function lvPool(c, fresh) {
   const k = lvKey(c), all = store.get("radical-lvreads", {}) || {}, have = all[k];
   if (have && !fresh && have.day === localDay() && (have.list || []).length) return have.list;
-  try { const r = await fetch(`${API}/api/claude?action=readings&sys=${c.sys}&level=${c.level}&m=${Math.floor(Date.now() / 6e4)}`).then(x => x.json());
+  try { const r = await fetch(`${API}/api/claude?action=readings&sys=${c.sys}&level=${c.level}&m=${fresh ? Date.now() : Math.floor(Date.now() / 6e4)}`).then(x => x.json());
     all[k] = { day: localDay(), list: (r.list || []).map(x => ({ id: x.id, title: x.title, en: x.en, text: x.text })) }; store.set("radical-lvreads", all); return all[k].list; }
   catch (e) { return (have && have.list) || []; }
 }
@@ -14279,7 +14279,7 @@ async function lvOpen(x) {
   let y = await lvChoose(x);
   // v256 (David: "call the one reading build as needed"): no unread reading at this level -> write one now, into the shared pool
   if (!y) { const c = lvCourse(); if (lvOn(c) && !lvOpen.busy) { lvOpen.busy = true; gsay("I'm writing today's reading for you. One moment...", { ms: 30000 });
-    try { await claude({ action: "levelread", sys: c.sys, level: c.level, n: 1 }); await lvPool(c, true); y = await lvChoose(x); } catch (e) {} finally { lvOpen.busy = false; sayClear(); } } }
+    try { for (let k = 0; k < 2 && !y; k++) { await claude({ action: "levelread", sys: c.sys, level: c.level, n: 2 }); await lvPool(c, true); y = await lvChoose(x); } /* v280: the fresh pool skips the CDN's minute (it served the list from before the new reading) */ } catch (e) {} finally { lvOpen.busy = false; sayClear(); } } }
   if (!y) { runPick(beginnerish() ? "story" : "wiki"); return; }
   const t = lvToday(), was = t && t.hid && textHistory.find(h => h.id === t.hid);
   if (was) { openHistory(was); return; }
@@ -16408,7 +16408,9 @@ function renderToday() {
     head.append(chip, el("span", "tcount", `${p.done}<small>/${p.n}</small>`));
     hero.append(head, el("p", "anyo", p.rest ? "Rest day" : "Any order"), planList(p));
     if (fsOn()) { const sb = fsSideBox(); if (sb) hero.append(sb); }  // v269: On the side
-    const nx = p.items.find(x => !x.done);
+    // v280 (David: "even though I changed the reading, the green button is still on its original choice"): a reading you've
+    // started today wins the green button over the first open row
+    const nx = p.items.find(x => !x.done && READ_ROWS.includes(x.k) && (() => { try { return !!rowStarted(x); } catch (e) { return false; } })()) || p.items.find(x => !x.done);
     if (nx) { const b = el("button", "bigbtn noink pulse"); b.type = "button";  /* v150: it pulses slowly */ b.innerHTML = `${esc(bigLabel(nx))}<small>${esc(nx.k === "cards" && nx.of ? `${num(nx.of - nx.n)} word${nx.of - nx.n === 1 ? "" : "s"}${nx.cof > nx.of ? ` · ${num(Math.max(0, nx.cof - nx.cn))} cards` : ""} · about ${niceMin((nx.cof - nx.cn || nx.of - nx.n) * .4)} min` : nx.s || "")}</small>`; b.onclick = () => doRow(nx); const pin = el("div", "bigpin"); pin.append(b); hero.append(pin); }
     $("todayScreen").classList.toggle("haspin", !!nx);
     box.append(hero);
