@@ -14534,7 +14534,9 @@ async function doRow(x, from) {
   // v260 (David: "I already started reading it and got check marks. Why would I want to choose something else?"): a reading
   // you've started opens straight at your place; the lead page (her pick + something else) is only for one not started
   if (from !== "lead" && (READ_ROWS.includes(x.k) || x.k === "lstory")) { const h = rowStarted(x); if (h) { todayFrom = "today"; hideToday(); openHistory(h); setTab("readScreen"); readStarted(h); return; } }
-  if (guideOn() && from !== "lead" && (READ_ROWS.includes(x.k) || x.k === "lstory" || x.k === "addpage")) { todayFrom = "today"; return readLead(x); }  // v139: the handoff
+  // v280 (David: "Clicking a reading should go straight to it"): the lead page is only for Add a file and a row with nothing named
+  if (guideOn() && from !== "lead" && (x.k === "addpage" || (READ_ROWS.includes(x.k) || x.k === "lstory") && x.k !== "lvread" && x.k !== "lstory" && !(x.hid || x.title || x.t || x.i != null))) { todayFrom = "today"; return readLead(x); }  // v139: the handoff
+  if (guideOn() && from !== "lead" && (READ_ROWS.includes(x.k) || x.k === "lstory")) { todayFrom = "today"; const h = x.hid ? textHistory.find(y => y.id === x.hid) : null; await doRow(x, "lead"); readStarted(h); readPlanWalk(); return; }
   todayFrom = from || "today";
   if (x.k === "cards") {
     if (x.wait || !x.of && courseNow() && items0().some(y => y.k === "lesson" && !y.done)) { courseWords(); return; }  // v146: the lesson first
