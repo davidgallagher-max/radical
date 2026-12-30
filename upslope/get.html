@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get Radical</title>
-<meta name="description" content="Radical: Read Chinese in Color. Free for 14 days on iPhone and Android.">
+<meta name="description" content="Radical: Read Chinese in Color. Free for 14 days on iPhone. Coming soon to Android.">
 <script>
 (function () {
   var A = "https://apps.apple.com/app/id6828138422";
-  var G = "https://play.google.com/store/apps/details?id=com.upslopelabs.radical";
   var ua = navigator.userAgent || "";
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   if (ios) location.replace(A);
-  else if (/Android/i.test(ua)) location.replace(G);
 })();
 </script>
 <style>
@@ -24,6 +22,7 @@
   h1 { margin: 0; font-size: 1.6rem; font-weight: 600; }
   p { margin: 0; opacity: .8; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  p.soon { font-size: .9rem; opacity: .65; }
   a.b { display: inline-block; padding: 12px 20px; border-radius: 12px; text-decoration: none;
     color: #1A1208; background: linear-gradient(#F4DC9A, #C99A3E); font-weight: 600; }
 </style>
@@ -35,8 +34,9 @@
   <p>Read Chinese in colour. Free for 14 days.</p>
   <div class="row">
     <a class="b" href="https://apps.apple.com/app/id6828138422">App Store</a>
-    <a class="b" href="https://play.google.com/store/apps/details?id=com.upslopelabs.radical">Google Play</a>
+    <a class="b" href="https://radical-tawny.vercel.app/">Try it in your browser</a>
   </div>
+  <p class="soon">Coming soon to Android.</p>
 </main>
 </body>
 </html>
