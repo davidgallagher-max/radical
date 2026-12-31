@@ -4737,11 +4737,18 @@ function fitLatin(root) {
   });
 }
 // Word, pinyin and a short meaning for a tapped word (your saved version first, then the dictionary).
+// v281 (David: 便當 said "convenient; handy" in a story about a bento): the peek shows every sense while it stays short
+// (at least two, about 70 characters), and a single character with no stroke data (溼) takes the dictionary's meaning.
+function shortMean(m) {
+  const all = String(m || "").split(/[\/;]/).map(x => x.trim()).filter(Boolean), out = all.slice(0, 2);
+  for (const x of all.slice(2)) { if (out.concat(x).join("; ").length > 70) break; out.push(x); }
+  return out.join("; ");
+}
 function wordGloss(tok) {
   const word = tok.chars.join(""), saved = findWord(word);
   const py = (saved && region === "tw" && wPinyin(saved)) || (tok.syl || []).join("");
-  let mean = (saved && wMeaning(saved)) || tok.mean || (tok.chars.length === 1 && cache[word] ? cache[word].d : "");
-  mean = String(mean || "").split(/[\/;]/).map(x => x.trim()).filter(Boolean).slice(0, 2).join("; ");
+  let mean = (saved && wMeaning(saved)) || tok.mean || (tok.chars.length === 1 && cache[word] ? cache[word].d : "") || (tok.chars.length === 1 && lookup(word) ? lookup(word)[3] : "");
+  mean = shortMean(mean);
   return { word, py, mean };
 }
 // A sentence with everything the reader has (grid, colors, light, text size, pinyin, listen), for word cards
@@ -4834,8 +4841,8 @@ function pickSpan(line, a, b, tok, hist = []) {
   else {
     const saved = findWord(word), d = lookup(word);
     const py = (saved && region === "tw" && wPinyin(saved)) || (d ? (region === "tw" && d[2] || d[1]).replace(/\s+/g, "") : syl.join(""));
-    let mean = (saved && wMeaning(saved)) || (d && d[3]) || (span.length === 1 && cache[word] ? cache[word].d : "");
-    mean = String(mean || "").split(/[\/;]/).map(x => x.trim()).filter(Boolean).slice(0, 2).join("; ");
+    let mean = (saved && wMeaning(saved)) || (d && d[3]) || (span.length === 1 && cache[word] ? cache[word].d : "");  // d covers a character with no stroke data (溼)
+    mean = shortMean(mean);
     g = { word, py, mean: mean || "Not one dictionary word; Add makes a card for it" };
   }
   const open = () => openWord(word, isTok ? { context: text, syl: tok.syl, mean: tok.mean, tw: tok.tw } : { context: text, syl });
