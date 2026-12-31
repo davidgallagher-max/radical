@@ -2,6 +2,13 @@
 
 
 
+## v281
+
+- The dictionary keeps every short meaning: 便當 now says bento and lunchbox, not only "convenient; handy".
+- The word box under a tapped word shows all of a word's short meanings (it stopped at two).
+- A character with no stroke data (溼) shows its dictionary meaning instead of "Tap again for details".
+- A tap outside the sentence box (from tapping 。) closes it; the tap still picks the word.
+
 ## v280
 
 - Tapping a reading on the daily list opens it straight away (the "Today's reading" page is gone, except for adding a file to an empty binder).
