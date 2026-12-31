@@ -4662,6 +4662,13 @@ function sentenceBar(line, g, sent, r = {}) {
   pop.style.top = Math.round(gr.bottom - lr.top + 2) + "px"; line.append(pop);
 }
 // v122: a tapped number: its Chinese characters, pinyin and a speaker; big ones show their 萬/億 math
+// v281 (David: the sentence box "doesn't seem easy to close"): a tap anywhere outside an open sentence or number box
+// closes it; the tap still does its own job (picks a word etc). Its own 。 or number still toggles it; tours keep theirs.
+document.addEventListener("click", e => {
+  const t = e.target; if (!t || !t.closest || (typeof rwLock !== "undefined" && rwLock.on)) return;
+  if (t.closest(".sentpop, .glyph.sentend, .glyph.phrase, .glyph.num")) return;
+  document.querySelectorAll(".sentpop").forEach(p => { const x = p.querySelector(".sentx"); if (x) x.click(); else p.remove(); });
+}, true);
 function numPop(line, g, nums) {
   const old = line.querySelector(":scope>.sentpop"); if (old) { old.remove(); line.querySelectorAll(".sentend.on,.phrase.on,.glyph.num.on").forEach(x => x.classList.remove("on")); if (old._g === g) return; }
   const pop = el("div", "sentpop numpop"); pop._g = g; g.classList.add("on"); pop.lang = "en";

@@ -61,7 +61,12 @@ for line in open(SRC, encoding="utf-8"):
         tw = to_marks(t.group(1))
     clean = [s for s in senses if not s.startswith("Taiwan pr.")]
     score = len(clean) - 5 * sum(1 for s in clean if s.lower().startswith(PENALTY)) - (3 if py[:1].isupper() else 0)
-    meaning = "; ".join(clean[:3])
+    # v281 (David: 便當 lost "bento"): every sense while the line stays short, at least three
+    keep = clean[:3]
+    for x in clean[3:]:
+        if len("; ".join(keep + [x])) > 80: break
+        keep.append(x)
+    meaning = "; ".join(keep)
     entry = (score, to_marks(py), tw, meaning)
     first = next((x for x in clean if not x.startswith(("CL:", "see ")) and not x.lower().startswith(PENALTY)), "")
     for w in {trad, simp}:
