@@ -1,6 +1,11 @@
 # Changelog
 
+## v283
 
+- Lesson quiz answers fill their tiles.
+- The trace pad stays full width; her line tucks behind her face instead of shrinking it, and the drawing demo follows the pad's size.
+- A male guide with no male Chinese voice on the phone gets "Get a male voice" with the steps (Li-Mu on iPhone).
+- The stroke-order pointer shows once ever.
 
 ## v282
 

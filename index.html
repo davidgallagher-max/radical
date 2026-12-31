@@ -1044,7 +1044,7 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 .qopt{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 10px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);font-size:1rem;text-align:center;overflow-wrap:anywhere;min-height:48px;display:grid;place-items:center}
 .qopt.ok{box-shadow:inset 0 0 0 2px var(--on);color:var(--on);font-weight:700}.qopt.no{box-shadow:inset 0 0 0 2px var(--no,#E5533D);color:var(--no,#E5533D)}
-.qopt:disabled{cursor:default}.qopt.ok .tc1,.qopt.ok .tc2,.qopt.ok .tc3,.qopt.ok .tc4,.qopt.ok .tc5{color:inherit}
+.qopts .qopt{font-size:1.55rem;min-height:64px;line-height:1.25}.qopts.rd .qopt{font-size:1.9rem;min-height:76px;padding:10px 6px}.qopt:disabled{cursor:default}.qopt.ok .tc1,.qopt.ok .tc2,.qopt.ok .tc3,.qopt.ok .tc4,.qopt.ok .tc5{color:inherit}
 .pathok{font-family:var(--font-brand);font-size:1.35rem;font-weight:800;margin:24px 0 6px}
 .pathbar{display:flex;gap:8px;padding:12px 0 calc(var(--bot,0px) + 12px)}.pathbar .btn.wide{flex:1}.pathbar:empty{display:none}
 .pathsheet .pathlv{margin:8px 0 0;font-weight:700}.pathsheet .lvrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -2726,7 +2726,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v282";
+const APP_VERSION = "v283";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2777,7 +2777,7 @@ function pickVoice() {
   // v150 (David): a male guide (阿明, 阿杰) quietly uses a male Chinese voice when the phone has one installed
   // (apps can only use voices already on the phone; iPhones come with female ones). Same region first.
   let male = false; try { const w = (JSON.parse(localStorage.getItem("radical-guide") || "null") || {}).who; male = w === "aming" || w === "ajie"; } catch (e) {}
-  maleVoice = null;
+  maleVoice = null; voiceMale = male;
   if (male) { const M = vs.filter(v => MALE_VOICE && /^(zh|cmn)/i.test(v.lang) && MALE_VOICE.test(`${v.voiceURI || ""} ${v.name || ""}`) && voiceRank(v) > 0);
     const tw = M.find(v => /zh[-_](TW|Hant)/i.test(v.lang)), cn = M.find(v => /zh[-_](CN|Hans)/i.test(v.lang));
     if (tw || cn) { twVoice = tw || (find(/zh[-_]TW/i) ? twVoice : cn); cnVoice = cn || cnVoice; maleVoice = tw || cn; } }
@@ -2792,16 +2792,17 @@ function pickVoice() {
     : "No Chinese voice on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese.";
   // v282: a basic voice gets a button with the exact steps, until a good one is installed
   const vn = $("voiceName");
-  if (vn) { let g = $("voiceGet"); if (!g) { g = el("button", "btn outl small", "Get a better voice"); g.type = "button"; g.id = "voiceGet"; g.onclick = () => voiceSheet(); vn.after(g); } g.hidden = !voiceBasic; }
+  if (vn) { let g = $("voiceGet"); if (!g) { g = el("button", "btn outl small", "Get a better voice"); g.type = "button"; g.id = "voiceGet"; g.onclick = () => voiceSheet(); vn.after(g); } g.hidden = !voiceNeed(); g.textContent = voiceBasic || !voiceMale ? "Get a better voice" : "Get a male voice"; }
 }
 // v282 (from Hanami's v66, Laoshi: "The audio sounds quite mechanical"): apps can't download voices, so this gives the
 // exact taps; Android opens the phone's voice install page. The app switches to the better voice by itself (pickVoice).
 const voiceSteps = () => ANDROID
-  ? ["Tap Open voice settings below.", "Pick Chinese and download the voice data.", "Come back here. Radical switches to it by itself."]
-  : ["Open the Settings app.", "Accessibility › Read & Speak (or Spoken Content) › Voices.", regionNow() === "cn" ? "Chinese (China mainland) › Tingting, and download Premium (or Enhanced)." : "Chinese (Taiwan) › Meijia, and download Premium (or Enhanced).", "Come back here. Radical switches to it by itself."];
+  ? ["Tap Open voice settings below.", voiceMale ? "Pick Chinese, download the voice data and choose a male voice." : "Pick Chinese and download the voice data.", "Come back here. Radical switches to it by itself."]
+  : ["Open the Settings app.", "Accessibility › Read & Speak (or Spoken Content) › Voices.", voiceMale && !maleVoice ? "Chinese (China mainland) › Li-Mu (a male voice), and download Premium (or Enhanced)." : regionNow() === "cn" ? "Chinese (China mainland) › Tingting, and download Premium (or Enhanced)." : "Chinese (Taiwan) › Meijia, and download Premium (or Enhanced).", "Come back here. Radical switches to it by itself."];
 function voiceSheet() {
   const sheet = el("div", "sheet"), card = el("div", "sheetcard");
-  card.append(el("h3", "", "Get a better voice"), el("p", "note", "The phone's basic voice sounds robotic. A free download fixes it."));
+  const male = voiceMale && !maleVoice;
+  card.append(el("h3", "", male && !voiceBasic ? "Get a male voice" : "Get a better voice"), el("p", "note", male ? "Your guide is a guy, but this phone only has a female Chinese voice. A free download fixes it." : "The phone's basic voice sounds robotic. A free download fixes it."));
   const ol = el("ol", "voicesteps"); voiceSteps().forEach(t => ol.append(el("li", "", esc(t)))); card.append(ol);
   const row = el("div", "row");
   if (ANDROID) { const T = plug("TextToSpeech"); if (T && T.openInstall) row.append(btn("Open voice settings", "btn", () => { try { T.openInstall(); } catch (e) {} })); }
@@ -2810,13 +2811,14 @@ function voiceSheet() {
   document.body.append(sheet);
 }
 function voiceOffer() {
-  if (!voiceBasic || store.get("radical-voice-offer", false)) return;
+  if (!voiceNeed() || store.get("radical-voice-offer", false)) return;
   store.set("radical-voice-offer", true);
-  try { gsay("Your phone has a robotic voice for Chinese. A free download makes me sound much better.", { key: "voice", noHide: true, chips: [["Show me how ›", voiceSheet]] }); } catch (e) {}
+  try { gsay(voiceBasic ? "Your phone has a robotic voice for Chinese. A free download makes me sound much better." : "Your phone only has a female Chinese voice. A free download gives me my own voice.", { key: "voice", noHide: true, chips: [["Show me how ›", voiceSheet]] }); } catch (e) {}
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && "speechSynthesis" in window) setTimeout(pickVoice, 400); });
 var MALE_VOICE = /\b(Li-?Mu|Han|Yunxi|Yunjian|Yunyang|Yunze|Yunfeng|Yunhao|Yunye|YunJhe|Zhiwei|Kangkang|Male)\b/i;
-var maleVoice = null;
+var maleVoice = null, voiceMale = false;
+const voiceNeed = () => voiceBasic || (voiceMale && !maleVoice && (ANDROID || IOS_WEB));
 // v126: a basic voice sounds robotic; once, the first time something is said, a tip says how to get a better one.
 const IOS_WEB = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const NOVELTY = /eloquence|novelty|\b(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph)\b/i;
@@ -8550,7 +8552,7 @@ function practice(top, ch, onBack, onCard) {
   // Each stroke you get right appears in its component color with the same 3D finish as the big characters.
   // (The writing engine draws its own strokes underneath in the pad's color; this layer sits exactly on top.)
   const ink = svgFor(ch, false, true); ink.setAttribute("class", "inkover");
-  ink.style.cssText = `position:absolute;left:12px;top:12px;width:${size - 24}px;height:${size - 24}px;pointer-events:none`;
+  ink.style.cssText = "position:absolute;left:12px;top:12px;width:calc(100% - 24px);height:calc(100% - 24px);pointer-events:none";  // v283/v67: ink and demo follow the pad when it grows
   const inkStrokes = [...ink.querySelectorAll("g.strokes path")]; inkStrokes.forEach(x => { x.style.opacity = 0; x.style.transition = "opacity .35s ease"; });
   box.append(ink); brushLayer(box, size, () => d.r[current]);
   const showInk = i => { if (inkStrokes[i]) inkStrokes[i].style.opacity = 1; };
@@ -10556,6 +10558,7 @@ function writeFront(w) {
       // v152 (David): the first trace ever: her praise and the stroke-order pointer in one bubble. Later: a fresh praise, or quiet
       const rl = $("revBar").querySelector(".revbartop .rl"), point = !store.get("radical-basics-pointed", false) && !w._tour;
       const said = point ? gLine("tracepoint") : gFresh("traced", {}, 9, true), line = esc(said);
+      if (point) store.set("radical-basics-pointed", true);  // v283/v67 (David: "came up twice"; tapping Next left it unmarked): once ever
       box.querySelectorAll(".cardcoach").forEach(x => x.remove());
       if (rl && said) { let b; const goB = () => { store.set("radical-basics-pointed", true); saveSession(); todayBack = { k: "card", n: rDone + 1 }; openBasics("strokes"); };
         b = gBubble(guide().key, line, { cls: "gfeed", chips: point ? [["Go there now ›", goB, "gogreen"], ["Not now", () => { store.set("radical-basics-pointed", true);
@@ -10597,11 +10600,12 @@ function writeFront(w) {
     setBar(false, true); const bar1 = $("revBar").getBoundingClientRect().height; setBar(true); const barH = Math.max(bar1, $("revBar").getBoundingClientRect().height);
     $("reviewScreen").scrollTop = 0;
     const tb = $("tabbar").getBoundingClientRect(), tabH = !$("tabbar").hidden && tb.top > innerHeight / 2 ? tb.height : 0;  // the tab bar under the cards (v42)
-    const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - (document.body.classList.contains("cardtour") ? 76 : 50) - (ccl ? ccl.offsetHeight + 10 : 0);  // 76: the key + boxes row, the coach line and a margin (v260: Grid/Strokes sit in the pad's corner)
+    const ccl = box.querySelector(".cardcoach"), top = padHost.getBoundingClientRect().top, room = innerHeight - barH - tabH - top - (document.body.classList.contains("cardtour") ? 76 : 50) ;  // v283/v67 (David: "Smalllllll"): her line no longer shrinks the pad; it tucks behind her face  // 76: the key + boxes row, the coach line and a margin (v260: Grid/Strokes sit in the pad's corner)
     // v170 (David: her box sat over the card's top): in a tour the pad leaves room for her box at the bottom
     // v267 (David: "margin to margin"): the pad may run the full screen width (4px from each edge), out past the card's padding
     const edge = Math.max(0, Math.round(box.getBoundingClientRect().left) - 4); padHost.style.marginLeft = padHost.style.marginRight = -edge + "px";
     const size = Math.max(150, Math.min(560, (box.clientWidth || innerWidth - 32) + 2 * edge, Math.floor(room - (document.body.classList.contains("cardtour") ? 150 : 0))));
+    if (ccl && size + ccl.offsetHeight + 10 > room) { ccl.remove(); try { gfbCueSet(true); } catch (e) {} }
     const { wrap, pad, hint } = padHolder(padHost, size); curWrap = wrap; wrap.classList.add("toolsup");  // v266: Grid, Strokes and Hint sit above the pad
     // v228 (David: "click her face and she shrinks and the writing flashcard grows"): her face closes her line, the pad takes the room
     padHost._grow = () => { if (!writer || !wrap.isConnected) return;
@@ -10620,7 +10624,7 @@ function writeFront(w) {
       drawingWidth: 22, leniency: 1.3, showHintAfterMisses: 3, markStrokeCorrectAfterMisses: false
     });
     const ink = inkSvg = svgFor(ch, false, true); ink.setAttribute("class", "inkover");
-    ink.style.cssText = `position:absolute;left:12px;top:12px;width:${size - 24}px;height:${size - 24}px;pointer-events:none`;
+    ink.style.cssText = "position:absolute;left:12px;top:12px;width:calc(100% - 24px);height:calc(100% - 24px);pointer-events:none";  // v283/v67: ink and demo follow the pad when it grows
     const inkStrokes = [...ink.querySelectorAll("g.strokes path")]; inkStrokes.forEach(x => { x.style.opacity = 0; x.style.transition = "opacity .35s ease"; });
     pad.append(ink); brushLayer(pad, size, () => d.r[current]);
     // v127: Grid and Strokes here too. Writing over the Strokes shape still rates as usual, but never counts toward
@@ -12069,7 +12073,7 @@ async function pathQuiz(id, C) {
     $("pathTitle").innerHTML = R ? `${id} · Quiz <span class="note">Retry ${R - q.length + 1} of ${R}</span>` : `${id} · Quiz <span class="note">${Math.min(done + 1, es.length)}/${es.length}</span>`;
     let miss = false;
     const ask = (label, opts, right, html, then) => {
-      const box = el("div", "qopts"), p = el("p", "qask", label);
+      const box = el("div", html === esc ? "qopts" : "qopts rd"), p = el("p", "qask", label);  // v283/v67 (David: "Small much?"): the answer fills its tile
       opts.forEach(o => { const b = el("button", "qopt", `<span>${html(o)}</span>`); b.type = "button"; b.lang = html === esc ? "en" : "";
         b.onclick = () => {
           box.querySelectorAll(".qopt").forEach(x => x.disabled = true);
