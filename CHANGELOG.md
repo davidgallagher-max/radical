@@ -2,6 +2,11 @@
 
 
 
+## v282
+
+- While you're in flash cards, every other screen has "‹ Back to card N" to take you straight back.
+- A robotic phone voice gets "Get a better voice" in Settings, Speech, with the exact steps (Android opens the voice settings). She mentions it once after setup. Radical switches to the better voice once it's downloaded.
+
 ## v281
 
 - The dictionary keeps every short meaning: 便當 now says bento and lunchbox, not only "convenient; handy".

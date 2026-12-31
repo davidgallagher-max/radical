@@ -1184,6 +1184,10 @@ h3.sec.tabsec .togo{margin-left:auto;text-transform:none;letter-spacing:0;font-s
 body.oncards .revbar{bottom:calc(var(--tabh) + var(--bot));padding-bottom:12px}
 body.oncards #reviewScreen.screen.sub{padding-bottom:calc(var(--bot) + var(--tabh) + max(170px, var(--barh, 0px) + 24px))}
 body.oncards #tabbar{z-index:6}
+.voicesteps{margin:8px 0 14px 1.2em;line-height:1.5}
+.cardback{position:fixed;left:14px;bottom:calc(var(--tabh) + var(--bot) + 12px);z-index:7;padding:9px 16px;border-radius:999px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:600 .95rem/1.2 var(--font-ui);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+body.notab .cardback{bottom:calc(var(--bot) + 14px)}
+@media (orientation:landscape) and (max-height:540px){.cardback{bottom:calc(var(--bot) + 14px)}}
 body.oncards:has(#reviewScreen.typing) #tabbar{display:none}
 #reviewScreen.typing{padding-bottom:12px}
 form.guess{position:relative}
@@ -2722,7 +2726,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v281";
+const APP_VERSION = "v282";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2786,7 +2790,31 @@ function pickVoice() {
     + (male ? (maleVoice ? ` Your guide uses ${short(maleVoice)}, a male voice.` : IOS_WEB ? " For a male voice: Settings → Accessibility → Spoken Content → Voices → Chinese, add Li-Mu." : " For a male voice, add a male Chinese voice in your phone's text-to-speech settings.") : "")
     : ANDROID ? "No Chinese voice on this phone. In Settings, search Text-to-speech, then add Chinese voice data."
     : "No Chinese voice on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese.";
+  // v282: a basic voice gets a button with the exact steps, until a good one is installed
+  const vn = $("voiceName");
+  if (vn) { let g = $("voiceGet"); if (!g) { g = el("button", "btn outl small", "Get a better voice"); g.type = "button"; g.id = "voiceGet"; g.onclick = () => voiceSheet(); vn.after(g); } g.hidden = !voiceBasic; }
 }
+// v282 (from Hanami's v66, Laoshi: "The audio sounds quite mechanical"): apps can't download voices, so this gives the
+// exact taps; Android opens the phone's voice install page. The app switches to the better voice by itself (pickVoice).
+const voiceSteps = () => ANDROID
+  ? ["Tap Open voice settings below.", "Pick Chinese and download the voice data.", "Come back here. Radical switches to it by itself."]
+  : ["Open the Settings app.", "Accessibility › Read & Speak (or Spoken Content) › Voices.", regionNow() === "cn" ? "Chinese (China mainland) › Tingting, and download Premium (or Enhanced)." : "Chinese (Taiwan) › Meijia, and download Premium (or Enhanced).", "Come back here. Radical switches to it by itself."];
+function voiceSheet() {
+  const sheet = el("div", "sheet"), card = el("div", "sheetcard");
+  card.append(el("h3", "", "Get a better voice"), el("p", "note", "The phone's basic voice sounds robotic. A free download fixes it."));
+  const ol = el("ol", "voicesteps"); voiceSteps().forEach(t => ol.append(el("li", "", esc(t)))); card.append(ol);
+  const row = el("div", "row");
+  if (ANDROID) { const T = plug("TextToSpeech"); if (T && T.openInstall) row.append(btn("Open voice settings", "btn", () => { try { T.openInstall(); } catch (e) {} })); }
+  row.append(btn("Close", "btn ghost", () => sheet.remove())); card.append(row); sheet.append(card);
+  sheet.onclick = e => { if (e.target === sheet) sheet.remove(); };
+  document.body.append(sheet);
+}
+function voiceOffer() {
+  if (!voiceBasic || store.get("radical-voice-offer", false)) return;
+  store.set("radical-voice-offer", true);
+  try { gsay("Your phone has a robotic voice for Chinese. A free download makes me sound much better.", { key: "voice", noHide: true, chips: [["Show me how ›", voiceSheet]] }); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && "speechSynthesis" in window) setTimeout(pickVoice, 400); });
 var MALE_VOICE = /\b(Li-?Mu|Han|Yunxi|Yunjian|Yunyang|Yunze|Yunfeng|Yunhao|Yunye|YunJhe|Zhiwei|Kangkang|Male)\b/i;
 var maleVoice = null;
 // v126: a basic voice sounds robotic; once, the first time something is said, a tip says how to get a better one.
@@ -4198,6 +4226,27 @@ function showOnly(id) {
   if (tabbed) document.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === cur ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (id === "readScreen" && typeof fitLegend === "function") requestAnimationFrame(() => fitLegend());
   if (todayReady) { if (id === "todayScreen") renderToday(); paintDock(); }  // v138
+  paintCardBack(id);
+}
+// v282 (from Hanami's v66, Laoshi: "I was in the middle of practicing words, tapped into something else, and then didn't
+// know where I was"): while a card session is open, every other screen has a "‹ Back to card N" pill back to it
+function cardLive() { try { return rq.length > 0 && $("revCard").childElementCount > 0 && !showFront.ended; } catch (e) { return false; } }
+function paintCardBack(id) {
+  let b = $("cardBack");
+  const on = id !== "reviewScreen" && id !== "todayScreen" && id !== "setupScreen" && cardLive() && !(typeof tourCard !== "undefined" && tourCard.on);
+  if (!on) { if (b) b.hidden = true; return; }
+  if (!b) {
+    b = document.createElement("button"); b.type = "button"; b.id = "cardBack"; b.className = "cardback";
+    b.onclick = () => {
+      b.hidden = true;
+      const k = stack.lastIndexOf("reviewScreen");
+      if (k >= 0 && k < stack.length - 1) { history.go(-(stack.length - 1 - k)); return; }  // the card is under this page: go back to it
+      tab = "wordsScreen"; stack.length = 0; endSession(); go("reviewScreen"); if (typeof kbFit === "function") kbFit();
+    };
+    document.body.append(b);
+  }
+  let n = 0; try { n = rDone + 1; } catch (e) {}
+  b.textContent = `‹ Back to card ${n}`; b.hidden = false;
 }
 var todayReady = false;
 var SIDE = matchMedia("(orientation:landscape) and (max-height:540px)");
@@ -13881,6 +13930,7 @@ function setupScreen(existing) {
     store.set("radical-setup", { at: Date.now(), v: 1 }); store.set("radical-palette", palette);
     S.remove(); syncGoalRule();  // v157: the goal is her list from day one (in setup the guide wasn't "on" yet, so the day's rule was "either" and finishing the cards burst early)
     nativeOrient(tab); updateCounts(); paintDock(); setTimeout(() => openToday(true), 150);
+    setTimeout(voiceOffer, 6000);  // v282: once, only with a basic voice
   };
   paint();
 }

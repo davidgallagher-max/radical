@@ -302,6 +302,8 @@ Radical is a Mandarin reading app for adult learners. Every character is drawn f
 
 - v229 notes (cleanup): removed `PATH_ON`, `paintPath`, `pathBox`, `pathPair`, `pathOwn`, `pathStep`, `pathEnd`, `pathStory`, `paintPathRead`, `pathCards`, `pathPick`, `pathAdvance`, `pathDid`, `pathSelf`, `pathRun` (`#pathBox`, `#pathRead`); `pathMeet`/`pathQuiz` always take a course `C`. Removed `readCapped`/`capReader` (`.capnote`, `#reader.capped`), `movingLight` and the reading spark (`lightReader(reader)` has no calm arg; drift keyframes gone), server action `guideline` (`VOICES`, `GUIDE_PROMPT`). Global intervals skip while `document.hidden`.
 
+- v282 notes (from Hanami v66, Laoshi): `paintCardBack(id)` from `showOnly` (`#cardBack` `.cardback` pill, `cardLive()`; history.go back to a card under the page, else go("reviewScreen")). `voiceSheet()`, `voiceSteps()` (Meijia for tw, Tingting for cn), `#voiceGet` (shown while `voiceBasic`), `voiceOffer()` once after setup (`radical-voice-offer`), `pickVoice` on visibilitychange; Android uses TextToSpeech `openInstall()`.
+
 - v57 notes: `ringBurst(ring)` from `paintReadGoal` when the ring turns `.met` after its first paint (`ring._painted`), so never on load: `.readring.burst` (`ringburst` keyframes on `scale`, 2s) and 14 `.rspark` dots in the `.tz` (`--a` angle, `--r` distance, `--s` swirl, `--t`/`--d` timing), removed after 2.2s; nothing with reduced motion.
 
 ## Accounts and sync (v30, v31)
