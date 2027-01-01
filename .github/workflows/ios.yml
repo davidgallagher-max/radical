@@ -54,7 +54,8 @@ jobs:
         run: |
           xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > xb.log 2>&1 || { grep -E "error:" -A3 xb.log | head -80; tail -40 xb.log; exit 1; }
+          tail -20 xb.log
 
       - name: Launch on an iPhone Simulator and take screenshots
         run: |

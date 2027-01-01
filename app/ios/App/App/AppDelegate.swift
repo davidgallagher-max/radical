@@ -142,7 +142,8 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
 
     @objc func voices(_ call: CAPPluginCall) {
         let list: [[String: Any]] = AVSpeechSynthesisVoice.speechVoices().map { v in
-            let q = v.quality == .premium ? "premium" : v.quality == .enhanced ? "enhanced" : "default"
+            var q = v.quality == .enhanced ? "enhanced" : "default"
+            if #available(iOS 16.0, *) { if v.quality == .premium { q = "premium" } }
             let g = v.gender == .male ? "male" : v.gender == .female ? "female" : ""
             return ["voiceURI": v.identifier, "name": v.name, "lang": v.language, "quality": q, "gender": g]
         }
