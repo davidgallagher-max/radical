@@ -116,12 +116,89 @@ extension ChimePlugin {
     }
 }
 
+// 1.0.3 (David, Jan 1 2027: the phone had Kyoko Enhanced but the app only got the compact voice): the web view only
+// lists compact voices, so every short thing the page says (word taps, cards, sentences) goes through here with the
+// phone's full voice list, Enhanced and Premium included. The page puts a speechSynthesis stand-in over these calls.
+// Uses the app's session as it is (.playback mixed with others), so it plays on silent and never stops music.
+// Events through window "radicalsay" {kind: start|word|end|cancel, id, at, len}.
+@objc(SpeechPlugin)
+public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDelegate {
+    public let identifier = "SpeechPlugin"
+    public let jsName = "Speech"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "voices", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "say", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+    ]
+    private let synth = AVSpeechSynthesizer()
+    private var ids: [ObjectIdentifier: Int] = [:]
+
+    override public func load() { synth.delegate = self }
+
+    private func send(_ d: [String: Any]) {
+        guard let j = try? JSONSerialization.data(withJSONObject: d), let t = String(data: j, encoding: .utf8) else { return }
+        bridge?.triggerWindowJSEvent(eventName: "radicalsay", data: t)
+    }
+
+    @objc func voices(_ call: CAPPluginCall) {
+        let list: [[String: Any]] = AVSpeechSynthesisVoice.speechVoices().map { v in
+            let q = v.quality == .premium ? "premium" : v.quality == .enhanced ? "enhanced" : "default"
+            let g = v.gender == .male ? "male" : v.gender == .female ? "female" : ""
+            return ["voiceURI": v.identifier, "name": v.name, "lang": v.language, "quality": q, "gender": g]
+        }
+        call.resolve(["voices": list])
+    }
+
+    @objc func say(_ call: CAPPluginCall) {
+        let id = call.getInt("id") ?? 0
+        let text = call.getString("text") ?? ""
+        let lang = call.getString("lang") ?? ""
+        let vid = call.getString("voice") ?? ""
+        let rate = Float(call.getDouble("rate") ?? 0.5)
+        let pitch = Float(call.getDouble("pitch") ?? 1)
+        let vol = Float(call.getDouble("volume") ?? 1)
+        DispatchQueue.main.async {
+            let u = AVSpeechUtterance(string: text)
+            var voice: AVSpeechSynthesisVoice? = vid.isEmpty ? nil : AVSpeechSynthesisVoice(identifier: vid)
+            if voice == nil && !lang.isEmpty { voice = AVSpeechSynthesisVoice(language: lang) }
+            u.voice = voice
+            u.rate = max(AVSpeechUtteranceMinimumSpeechRate, min(AVSpeechUtteranceMaximumSpeechRate, rate))
+            u.pitchMultiplier = max(0.5, min(2, pitch))
+            u.volume = max(0, min(1, vol))
+            self.ids[ObjectIdentifier(u)] = id
+            self.synth.speak(u)
+            call.resolve()
+        }
+    }
+
+    @objc func stop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if self.synth.isSpeaking || self.synth.isPaused { self.synth.stopSpeaking(at: .immediate) }
+            call.resolve()
+        }
+    }
+
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) {
+        DispatchQueue.main.async { if let i = self.ids[ObjectIdentifier(u)] { self.send(["kind": "start", "id": i]) } }
+    }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, willSpeakRangeOfSpeechString r: NSRange, utterance u: AVSpeechUtterance) {
+        DispatchQueue.main.async { if let i = self.ids[ObjectIdentifier(u)] { self.send(["kind": "word", "id": i, "at": r.location, "len": r.length]) } }
+    }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
+        DispatchQueue.main.async { if let i = self.ids.removeValue(forKey: ObjectIdentifier(u)) { self.send(["kind": "end", "id": i]) } }
+    }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) {
+        DispatchQueue.main.async { if let i = self.ids.removeValue(forKey: ObjectIdentifier(u)) { self.send(["kind": "cancel", "id": i]) } }
+    }
+}
+
 // The app's web view; registers the plugins that live in this file.
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ChimePlugin())
         bridge?.registerPluginInstance(VoicePlugin())
         bridge?.registerPluginInstance(FeelPlugin())
+        bridge?.registerPluginInstance(SpeechPlugin())
     }
 }
 

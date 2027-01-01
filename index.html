@@ -6,7 +6,7 @@
 (function () {
   var C = window.Capacitor, app = !/^https?:$/.test(location.protocol) || !!(C && C.isNativePlatform && C.isNativePlatform());
   if (!app || window.__radicalLive) return;
-  var BUNDLED = /*BUNDLED*/"", SHELL = 7, ls = localStorage, num = function (x) { return parseInt(String(x || "").replace(/\D/g, ""), 10) || 0; };
+  var BUNDLED = /*BUNDLED*/"", SHELL = 8, ls = localStorage, num = function (x) { return parseInt(String(x || "").replace(/\D/g, ""), 10) || 0; };
   try { ls.setItem("radical-shell", SHELL); var v = ls.getItem("radical-live-v"); } catch (e) { return; }
   if (!v || num(v) <= num(BUNDLED) || v === ls.getItem("radical-live-bad")) return;
   // v272 (David stuck on v270 after closing and opening the app a dozen times): a live page is given up only after it
@@ -2601,6 +2601,43 @@ if (ANDROID) (function () {
     if (typeof ss.onvoiceschanged === "function") ss.onvoiceschanged();
   }).catch(() => {});
 })();
+// 1.0.3 (David, Jan 1 2027: "We want the best voice possible"): the iPhone web view only lists compact voices, so in
+// the app (Speech plugin, SHELL 8) everything the page says goes through the phone's own voice list, Enhanced and
+// Premium included, behind the same speechSynthesis calls. Older shells keep web speech.
+if (NATIVE && !ANDROID) (function () {
+  const C = window.Capacitor;
+  if (!C || !(C.PluginHeaders || []).some(h => h && h.name === "Speech")) return;
+  const S = plug("Speech"); if (!S) return;
+  let voices = [], live = new Map(), nid = 0, gen = 0;
+  const fire = (u, k, e) => { try { if (typeof u[k] === "function") u[k](e || {}); } catch (x) {} };
+  const ss = { speaking: false, pending: false, paused: false, onvoiceschanged: null, getVoices: () => voices,
+    speak(u) {
+      const id = ++nid; live.set(id, u); ss.speaking = true; ss.pending = live.size > 1;
+      const v = u.voice && u.voice.voiceURI;
+      Promise.resolve().then(() => S.say({ id, text: String(u.text || ""), lang: u.lang || (u.voice && u.voice.lang) || "", voice: v || "", rate: platRate(u.rate || 1), pitch: u.pitch || 1, volume: u.volume == null ? 1 : u.volume }))
+        .catch(e => { if (live.delete(id)) { fire(u, "onerror", { error: String((e && e.message) || e) }); idle(); } });
+    },
+    cancel() { gen++; live.clear(); ss.speaking = ss.pending = false; Promise.resolve().then(() => S.stop()).catch(() => {}); },
+    pause() {}, resume() {}, addEventListener() {}, removeEventListener() {} };
+  const idle = () => { ss.pending = live.size > 1; if (!live.size) ss.speaking = false; };
+  addEventListener("radicalsay", ev => {
+    const d = ev || {}, u = live.get(d.id); if (!u) return;
+    if (d.kind === "start") fire(u, "onstart");
+    else if (d.kind === "word") fire(u, "onboundary", { name: "word", charIndex: d.at || 0, charLength: d.len || 0, utterance: u });
+    else { live.delete(d.id); idle(); if (d.kind === "end") fire(u, "onend", { utterance: u }); }
+  });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t || ""; this.lang = ""; this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null; };
+  try { Object.defineProperty(window, "speechSynthesis", { value: ss, configurable: true, writable: true }); } catch (e) { window.speechSynthesis = ss; }
+  ss.reload = () => load(4);  // after a trip to Settings, a newly downloaded voice shows up
+  function load(n) {
+    Promise.resolve().then(() => S.voices()).then(r => {
+      voices = ((r && r.voices) || []).map(v => ({ name: v.name, lang: v.lang, voiceURI: v.voiceURI, localService: true, default: false, quality: v.quality, gender: v.gender }));
+      if (!voices.length && n < 4) return setTimeout(() => load(n + 1), 1000);
+      if (typeof ss.onvoiceschanged === "function") ss.onvoiceschanged();
+    }).catch(() => { if (n < 4) setTimeout(() => load(n + 1), 1000); });
+  }
+  load(0);
+})();
 function askBadge() {
   const b = plug("Badge"); if (!b || store.get("radical-badge-asked", false) || !store.get("radical-badge", true)) return;
   store.set("radical-badge-asked", true); b.requestPermissions().catch(() => {});
@@ -2726,7 +2763,7 @@ document.querySelectorAll("#menu [data-go]").forEach(b => b.onclick = () => {
 });
 // Send feedback: a box in the app. The server emails it to the owners (no address shows anywhere) with the app
 // version, device and screen, plus an optional screenshot.
-const APP_VERSION = "v284";
+const APP_VERSION = "v285";
 if ($("aboutVer")) $("aboutVer").textContent = "Radical " + APP_VERSION;
 function metaLine() {
   const ua = navigator.userAgent, dev = /iPhone|iPad|Android|Mac|Windows/.exec(ua), on = [...document.querySelectorAll(".screen")].find(x => !x.hidden);
@@ -2778,7 +2815,7 @@ function pickVoice() {
   // (apps can only use voices already on the phone; iPhones come with female ones). Same region first.
   let male = false; try { const w = (JSON.parse(localStorage.getItem("radical-guide") || "null") || {}).who; male = w === "aming" || w === "ajie"; } catch (e) {}
   maleVoice = null; voiceMale = male;
-  if (male) { const M = vs.filter(v => MALE_VOICE && /^(zh|cmn)/i.test(v.lang) && MALE_VOICE.test(`${v.voiceURI || ""} ${v.name || ""}`) && voiceRank(v) > 0);
+  if (male) { const M = vs.filter(v => MALE_VOICE && /^(zh|cmn)/i.test(v.lang) && (v.gender === "male" || MALE_VOICE.test(`${v.voiceURI || ""} ${v.name || ""}`)) && voiceRank(v) > 0);
     const tw = M.find(v => /zh[-_](TW|Hant)/i.test(v.lang)), cn = M.find(v => /zh[-_](CN|Hans)/i.test(v.lang));
     if (tw || cn) { twVoice = tw || (find(/zh[-_]TW/i) ? twVoice : cn); cnVoice = cn || cnVoice; maleVoice = tw || cn; } }
   const name = v => v ? `${v.name} (${v.lang})` : "none";
@@ -2816,7 +2853,7 @@ function voiceOffer() {
   store.set("radical-voice-offer", true);
   try { gsay(voiceBasic ? "Your phone has a robotic voice for Chinese. A free download makes me sound much better." : "Your phone only has a female Chinese voice. A free download gives me my own voice.", { key: "voice", noHide: true, chips: [["Show me how ›", voiceSheet]] }); } catch (e) {}
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && "speechSynthesis" in window) setTimeout(pickVoice, 400); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && "speechSynthesis" in window) { if (speechSynthesis.reload) speechSynthesis.reload(); else setTimeout(pickVoice, 400); } });
 var MALE_VOICE = /\b(Li-?Mu|Han|Yunxi|Yunjian|Yunyang|Yunze|Yunfeng|Yunhao|Yunye|YunJhe|Zhiwei|Kangkang|Male)\b/i;
 var maleVoice = null, voiceMale = false;
 const voiceNeed = () => voiceBasic || (voiceMale && !maleVoice && (ANDROID || IOS_WEB));

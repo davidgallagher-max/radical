@@ -308,6 +308,8 @@ Radical is a Mandarin reading app for adult learners. Every character is drawn f
 
 - v284 notes (fix): `voiceSheet` sheet has `.voicesheet` (z-index 96) so it opens over her daily list and `.lead` screens.
 
+- v285 notes (iPhone 1.0.3, boot `SHELL = 8`, NEEDS_SHELL stays 1): `SpeechPlugin` (jsName `Speech`: voices / say {id, text, lang, voice, rate, pitch, volume} / stop; events window `radicalsay` {kind start|word|end|cancel, id, at, len}) in AppDelegate.swift, registered in `MainViewController`; the app's session as it is (.playback mixed). WKWebView lists only compact voices, so in the app (PluginHeaders has Speech) a `speechSynthesis` stand-in like Android's sends every utterance there (rate via `platRate`); voices carry `quality`/`gender` (male match also `gender === "male"`); `speechSynthesis.reload()` on visibilitychange. Same in Hanami v70 (iPhone 1.0.1).
+
 - v57 notes: `ringBurst(ring)` from `paintReadGoal` when the ring turns `.met` after its first paint (`ring._painted`), so never on load: `.readring.burst` (`ringburst` keyframes on `scale`, 2s) and 14 `.rspark` dots in the `.tz` (`--a` angle, `--r` distance, `--s` swirl, `--t`/`--d` timing), removed after 2.2s; nothing with reduced motion.
 
 ## Accounts and sync (v30, v31)

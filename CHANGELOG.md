@@ -1,5 +1,9 @@
 # Changelog
 
+## v285
+
+- iPhone app 1.0.3: the app uses the phone's best voice (Enhanced or Premium) instead of the basic one. Needs the App Store update; older app versions keep the basic voice.
+
 ## v284
 
 - "Show me how" for a better voice opens on top, not behind her daily list.
