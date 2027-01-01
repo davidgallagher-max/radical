@@ -306,6 +306,8 @@ Radical is a Mandarin reading app for adult learners. Every character is drawn f
 
 - v283 notes: `.qopts.rd` (pinyin answers) and bigger `.qopts .qopt`. Trace pad no longer subtracts `.cardcoach` (removed with `gfbCueSet(true)` when it won't fit); `.inkover` sized by % so demos follow `_grow`. `voiceMale`, `voiceNeed()` (basic voice, or a male guide with no male voice); `#voiceGet` says Get a male voice, steps name Li-Mu. `radical-basics-pointed` set when the pointer shows.
 
+- v284 notes (fix): `voiceSheet` sheet has `.voicesheet` (z-index 96) so it opens over her daily list and `.lead` screens.
+
 - v57 notes: `ringBurst(ring)` from `paintReadGoal` when the ring turns `.met` after its first paint (`ring._painted`), so never on load: `.readring.burst` (`ringburst` keyframes on `scale`, 2s) and 14 `.rspark` dots in the `.tz` (`--a` angle, `--r` distance, `--s` swirl, `--t`/`--d` timing), removed after 2.2s; nothing with reduced motion.
 
 ## Accounts and sync (v30, v31)

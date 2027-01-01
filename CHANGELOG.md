@@ -1,5 +1,9 @@
 # Changelog
 
+## v284
+
+- "Show me how" for a better voice opens on top, not behind her daily list.
+
 ## v283
 
 - Lesson quiz answers fill their tiles.
